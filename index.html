@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guitar and Music Games | Guitarlessonslb</title>
+<meta name="description" content="Free games from Guitarlessonslb: play a 3D guitar, build chords, learn rhythm, train your ear and write songs.">
+<meta name="theme-color" content="#14061a">
+<link rel="icon" href="assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Readex+Pro:wght@160..700&amp;display=swap">
+<link rel="stylesheet" href="shared/styles.css">
+</head>
+<body class="hub">
+<a class="skip" href="#games">Skip to the games</a>
+<header class="bar">
+  <a class="brand" href="https://guitarlessonslb.com/" aria-label="Guitarlessonslb main site"><img src="assets/logo-mark.png" alt="" width="21" height="46"><span>Guitarlessonslb</span></a>
+  <nav aria-label="On this page"><a href="#path">Start here</a><a href="#games">Games</a></nav>
+  <p class="total" id="total"></p>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Learn guitar <em>by playing.</em></h1>
+      <p class="lead">Strum a 3D guitar, build your first chords, find the beat and write your own songs.</p>
+      <div class="row">
+        <a class="btn primary big" id="main-action" href="guitar.html">Play the guitar</a>
+        <a class="btn big" href="#games">See all games</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="path" aria-labelledby="path-title">
+    <h2 id="path-title">New here? Follow these five steps.</h2>
+    <ol class="path" id="path-list"></ol>
+  </section>
+
+  <section class="wrap" id="games" aria-labelledby="games-title">
+    <h2 id="games-title">What would you like to learn?</h2>
+    <div class="chips" id="filters" role="group" aria-label="Show games for"></div>
+    <p class="sr" id="shown" role="status"></p>
+    <section class="group" data-group="guitar">
+      <div class="group-title"><h3>Guitar games</h3><p>Play these on the 3D guitar.</p></div>
+      <ul class="cards guitar"></ul>
+    </section>
+    <section class="group" data-group="music">
+      <div class="group-title"><h3>Music skills</h3><p>Rhythm, instruments, lyrics and songwriting.</p></div>
+      <ul class="cards music"></ul>
+    </section>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  <p>Stars are saved only on this device.</p>
+  <div class="row">
+    <a href="lyrics/index.html">Teachers: add song lyrics</a>
+    <a href="credits.html">Credits</a>
+    <button class="link" id="reset" type="button">Reset my stars</button>
+  </div>
+</div></footer>
+<script src="shared/ui.js"></script>
+<script src="shared/catalog.js"></script>
+<script src="hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Instrument Memory | Guitarlessonslb</title>
+<meta name="description" content="Match pairs of instruments by picture, name and sound.">
+<meta name="theme-color" content="#14061a">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Readex+Pro:wght@160..700&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/game.css">
+</head>
+<body class="game-memory">
+<header class="bar">
+  <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+  <button class="btn small" id="new" type="button" hidden>New Round</button>
+  <div class="track"></div>
+  <div id="stats"></div>
+  <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
+</header>
+<main>
+<section class="wrap start" id="start-screen"></section>
+<section class="wrap" id="play" aria-label="Instrument Memory" hidden>
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <div class="memory">
+    <div class="board" id="board"></div>
+    <aside class="panel">
+      <div class="row">
+        <button class="btn" id="peek" type="button">Peek <small>(adds 2 tries)</small></button>
+        <button class="btn" id="replay" type="button" hidden disabled>Replay Sound</button>
+      </div>
+      <label class="field" id="face-field" hidden>Match each sound to
+        <select id="face"><option value="picture">A picture</option><option value="name">A name</option></select></label>
+      <h2>Your collection</h2>
+      <p class="note" id="shelf-empty">Instruments you find appear here. Tap one to hear it again.</p>
+      <ul class="shelf" id="shelf"></ul>
+    </aside>
+  </div>
+</section>
+</main>
+
+<script src="../shared/audio.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="../assets/credits.js"></script>
+<script src="../shared/instruments.js"></script>
+<script src="../shared/tutorials.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="../shared/arcade.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

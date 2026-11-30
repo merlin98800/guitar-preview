@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Construct Your Song | Guitarlessonslb</title>
+<meta name="description" content="Write a melody on guitar or piano, hear it and save it.">
+<meta name="theme-color" content="#14061a">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Readex+Pro:wght@160..700&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/game.css">
+</head>
+<body class="game-compose">
+<header class="bar">
+  <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+  <button class="btn small" id="new" type="button" hidden>New Round</button>
+  <div class="track"></div>
+  <div id="stats"></div>
+  <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
+</header>
+<main>
+<section class="wrap start" id="start-screen"></section>
+<section class="wrap" id="play" aria-label="Construct Your Song" hidden>
+  <div class="score" id="scroller"><div id="score"></div></div>
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <div class="transport">
+    <button class="btn small primary" id="play-song" type="button">Play</button>
+    <button class="btn small" id="stop" type="button" disabled>Stop</button>
+    <button class="btn small" id="undo" type="button">Undo</button>
+    <button class="btn small" id="clear" type="button">Clear</button>
+    <div class="row instruments" role="group" aria-label="Instrument">
+      <button class="btn small" id="use-guitar" type="button">Guitar</button>
+      <button class="btn small" id="use-piano" type="button">Piano</button>
+    </div>
+  </div>
+  <div class="palette">
+    <div class="durations" id="durations" role="group" aria-label="Duration in beats"></div>
+    <button class="btn" id="dot" type="button" aria-pressed="false">Dotted</button>
+    <button class="btn" id="rest" type="button">Add Rest</button>
+  </div>
+  <p id="chosen" class="note"></p>
+  <div class="keys-scroll" id="input"></div>
+  <p class="note" id="octave" hidden>Guitar music is written one octave higher than it sounds. The whole song plays on guitar.</p>
+  <div class="row extras">
+    <label class="field tempo"><span>Tempo: <span id="tempo-value">80</span> BPM</span>
+      <input type="range" id="tempo" min="40" max="160" step="2" value="80"></label>
+    <label class="check"><input type="checkbox" id="click"> Click with the beat</label>
+    <button class="btn" id="idea" type="button">Give me an idea</button>
+  </div>
+  <div class="two">
+    <section class="panel">
+      <h2>Song goals</h2>
+      <ul class="goals" id="goals">
+        <li>Fill one measure<span class="sr"></span></li>
+        <li>Use three note lengths and a rest<span class="sr"></span></li>
+        <li>Write four full measures<span class="sr"></span></li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>My songs</h2>
+      <form class="answer" id="save-form">
+        <label class="sr" for="song-name">Song name</label>
+        <input type="text" id="song-name" dir="auto" maxlength="60" autocomplete="off" placeholder="Name your song">
+        <button class="btn primary" id="save" type="submit">Save</button>
+      </form>
+      <p class="note" id="songs-empty">Saved songs stay on this device.</p>
+      <ul class="songs" id="songs"></ul>
+    </section>
+  </div>
+</section>
+</main>
+
+<script src="../shared/audio.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="../shared/vendor/vexflow.js"></script>
+<script src="../shared/notation.js"></script>
+<script src="../shared/tutorials.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="../shared/arcade.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

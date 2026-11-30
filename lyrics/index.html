@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fill in the Lyrics | Guitarlessonslb</title>
+<meta name="description" content="Put the missing word back into the song.">
+<meta name="theme-color" content="#14061a">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Readex+Pro:wght@160..700&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/game.css">
+</head>
+<body class="game-lyrics">
+<header class="bar">
+  <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+  <button class="btn small" id="new" type="button" hidden>New Round</button>
+  <div class="track"></div>
+  <div id="stats"></div>
+  <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
+</header>
+<main>
+<section class="wrap start" id="start-screen"></section>
+<section class="wrap" id="play" aria-label="Fill in the Lyrics" hidden>
+  <div class="karaoke">
+    <p class="song-title" id="song-title" dir="auto"></p>
+    <div class="lyrics" id="lyrics"></div>
+  </div>
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <div class="tiles" id="tiles"></div>
+  <form class="answer" id="form">
+    <label class="sr" for="answer">Missing word</label>
+    <input type="text" id="answer" dir="auto" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the missing word">
+    <button class="btn primary" id="check" type="submit">Check</button>
+  </form>
+  <div class="row center">
+    <button class="btn" id="hint" type="button">Show a letter</button>
+    <button class="btn" id="reveal" type="button">Reveal</button>
+    <button class="btn primary big" id="next" type="button" hidden>Next Word</button>
+  </div>
+</section>
+</main>
+<div id="song-picker" class="panel picker">
+  <h2>Choose a song</h2>
+  <div class="fields">
+    <label class="field">Song <select id="song"></select></label>
+    <label class="field" id="section-field">Section <select id="section"></select></label>
+  </div>
+</div>
+<details id="teacher" class="settings">
+  <summary>For teachers: add your own songs</summary>
+  <p class="note">Songs are saved only in this browser on this device. Leave an empty line between sections so students can practise them separately.</p>
+  <div class="row">
+    <button class="btn" id="add" type="button">Add Song</button>
+    <button class="btn" id="edit" type="button">Edit Song</button>
+    <button class="btn" id="delete" type="button">Delete Song</button>
+  </div>
+  <p class="note" id="teacher-message" role="status"></p>
+  <form class="setup" id="setup" hidden>
+    <label class="field">Song title <input type="text" id="title" dir="auto" maxlength="120" autocomplete="off"></label>
+    <label class="field">Lyrics <textarea id="text" dir="auto" maxlength="20000"></textarea></label>
+    <p class="note" id="setup-message" role="alert"></p>
+    <div class="row"><button class="btn primary" type="submit">Save Song</button><button class="btn" id="cancel" type="button">Cancel</button></div>
+  </form>
+</details>
+<script src="../shared/audio.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/catalog.js"></script>
+
+<script src="../shared/tutorials.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="../shared/arcade.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

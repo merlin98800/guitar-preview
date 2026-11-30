@@ -1,0 +1,128 @@
+/* What every game page shares: the progress bar, banner, level cards and tutorials.
+   Used together with styles.css or studio/studio.css, which set the colours and fonts. */
+.btn.help { flex: none; width: 50px; min-width: 50px; padding: 0; font-size: 1.25rem; font-weight: 600; }
+.btn.small.help { width: 46px; min-width: 46px; }
+
+/* Progress bar at the top */
+.track { flex: 1 1 140px; min-width: 0; display: grid; gap: 5px; }
+.track b { overflow: hidden; font-weight: 500; font-size: .95rem; line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; }
+.track-bar { height: 14px; border-radius: 7px; background: #4a2c57; overflow: hidden; }
+.track-bar i { display: block; width: 0; height: 100%; border-radius: 7px; background: linear-gradient(90deg, var(--coral), var(--gold)); transition: width .4s; }
+
+/* Choosing a level */
+.banner { display: grid; justify-items: start; align-content: center; gap: 10px; min-height: 168px; padding: 20px clamp(20px, 3vw, 36px); border-radius: 22px; background: linear-gradient(90deg, #3a1450 34%, rgb(58 20 80 / .78) 55%, rgb(58 20 80 / .08) 84%), var(--cover) right center / auto 100% no-repeat, #3a1450; }
+.banner h1, .banner h2 { margin: 0 !important; font: 500 clamp(2rem, 1.5rem + 1.8vw, 3.1rem)/1 var(--display); outline: none; }
+.banner p { max-width: 44ch; color: var(--white) !important; font-size: 1.05rem; }
+/* The banner already has a How to play button. */
+.paneled #hud .help, body:not(.is-playing) > .bar .help { display: none; }
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+/* Two or three levels: bigger cards */
+.levels:not(:has(> :nth-child(4))) { grid-template-columns: repeat(auto-fit, minmax(230px, 340px)); }
+.level { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; border: 3px solid transparent; border-radius: 20px; background: #321640; color: inherit; font: inherit; text-align: left; overflow: hidden; cursor: pointer; touch-action: manipulation; transition: transform .2s, border-color .2s; }
+.level:hover { transform: translateY(-4px); border-color: var(--gold); }
+.level.is-next { border-color: var(--coral); background: #54203c; }
+.level-art { display: block; padding: 6px 0; font-family: var(--body); }
+.level-art svg { display: block; width: 100%; }
+.level-art * { animation: none !important; }
+.levels > :nth-child(6n + 1) .level-art { background: #5b2a78; }
+.levels > :nth-child(6n + 2) .level-art { background: #8a2f5c; }
+.levels > :nth-child(6n + 3) .level-art { background: #1f5f73; }
+.levels > :nth-child(6n + 4) .level-art { background: #87502a; }
+.levels > :nth-child(6n + 5) .level-art { background: #256b50; }
+.levels > :nth-child(6n + 6) .level-art { background: #46409c; }
+.level-tag { position: absolute; top: 12px; left: 12px; padding: 5px 13px; border-radius: 999px; background: var(--coral); color: var(--ink); font-weight: 600; font-size: .92rem; }
+.level-copy { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 14px 18px 16px; line-height: 1.3; }
+.level-copy small { color: var(--gold); font-size: .85rem; }
+.level-copy b { font-weight: 600; font-size: 1.15rem; line-height: 1.2; }
+.level-copy > span:not(.stars) { color: #e6cfe0; font-size: .93rem; }
+.level-copy .stars { display: flex; gap: 4px; margin-top: auto; padding-top: 8px; font-size: 1.6rem; line-height: 1; }
+.level .stars span { color: rgb(255 243 230 / .24); text-shadow: none; animation: none; }
+.level .stars .on { color: var(--gold); }
+
+#guide { padding: 0; border: 0; color: var(--white); background: #221029; font: 400 1rem/1.4 var(--body); overscroll-behavior: contain; }
+/* Nearly solid, so the pause cannot be used to study the game. */
+#guide::backdrop { background: rgb(14 4 19 / .9); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+#guide h2 { margin: 0; font: 500 2rem/1.05 var(--display); }
+#guide p { margin: 0; }
+#guide button { color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+
+/* How to play */
+#guide { width: min(620px, calc(100vw - 24px)); max-width: none; max-height: calc(100% - 24px); margin: auto; overflow-y: auto; border: 1px solid var(--gold); border-radius: 22px; }
+#guide[open] { animation: guide-in .3s cubic-bezier(.2, 1, .3, 1); }
+@keyframes guide-in { from { transform: scale(.94); opacity: 0; } }
+#guide header, #guide footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 22px; }
+#guide h2 { font-size: 1.6rem; }
+#guide-skip { flex: none; min-height: 46px; padding: 0 10px; border: 0; background: none; text-decoration: underline !important; text-underline-offset: .25em; }
+#guide-art { background: #14061a; }
+#guide-art svg { display: block; width: 100%; max-height: 46vh; font-family: var(--body); }
+.guide-words { display: grid; align-content: start; min-height: 9.6rem; padding: 18px 22px 0; text-align: center; }
+#guide-count { color: var(--gold); font-weight: 500; }
+#guide-text { margin-top: 4px !important; font-size: clamp(1.2rem, 1.05rem + .7vw, 1.5rem); font-weight: 500; line-height: 1.35; text-wrap: balance; }
+#guide-text small { display: block; margin-top: 8px; color: #e6cfe0; font-size: .95rem; font-weight: 400; }
+#guide .guide-btn { min-width: 112px; min-height: 58px; padding: 8px 22px; border: 1px solid #8d6a98; border-radius: 999px; background: #341841; font-size: 1.1rem; font-weight: 600; }
+#guide .guide-btn.is-main { border-color: var(--coral); background: var(--coral); color: var(--ink); }
+#guide .guide-btn:disabled { visibility: hidden; }
+#guide-dots { display: flex; gap: 8px; }
+#guide-dots i { width: 11px; height: 11px; border-radius: 50%; background: #5d3a68; }
+#guide-dots .on { background: var(--gold); }
+
+/* Moving parts of the pictures. --dx and --dy say where a part starts or ends. */
+.t-tap, .t-swipe, .t-move, .t-on, .t-lit, .t-pulse, .t-glow, .t-curtain { animation: 3s infinite; }
+.t-tap { animation-name: t-tap; }
+.t-swipe { animation-name: t-swipe; }
+.t-move { animation-name: t-move; }
+.t-on { animation-name: t-on; }
+.t-lit { animation-name: t-lit; }
+.t-curtain { animation-name: t-curtain; }
+.t-pulse { animation-name: t-pulse; animation-duration: 1.5s; }
+.t-glow { animation-name: t-glow; animation-duration: 1.5s; }
+@keyframes t-tap {
+  0%, 92%, 100% { transform: translate(16px, 22px); }
+  34%, 50% { transform: none; }
+  43% { transform: scale(.86); }
+  70% { transform: translate(16px, 22px); }
+}
+@keyframes t-swipe { 0%, 34% { transform: none; } 66%, 100% { transform: translate(var(--dx, 0), var(--dy, 0)); } }
+@keyframes t-move { 0% { transform: translate(var(--dx, 0), var(--dy, 0)); animation-timing-function: linear; } 43%, 100% { transform: none; } }
+@keyframes t-on { 0%, 43% { opacity: 0; } 48%, 94% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes t-lit { 0% { opacity: .15; } 5%, 24% { opacity: 1; } 34%, 100% { opacity: .15; } }
+@keyframes t-curtain { 0%, 8%, 80%, 100% { transform: translate(var(--open)); } 38%, 54% { transform: translate(var(--shut)); } }
+@keyframes t-pulse { 50% { transform: scale(1.2); } }
+@keyframes t-glow { 50% { opacity: .75; } }
+
+@media (max-width: 700px) {
+  .bar, #hud .top { flex-wrap: wrap; }
+  /* The progress bar gets its own line. */
+  .bar .track, #hud .track { order: 9; flex-basis: 100%; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+  .track b { font-size: .88rem; }
+  .banner { min-height: 0; gap: 8px; padding: 18px; background-size: auto, cover, auto; background-image: linear-gradient(90deg, #3a1450 20%, rgb(58 20 80 / .72)), var(--cover); }
+  .banner p { font-size: 1rem; }
+  .levels, .levels:not(:has(> :nth-child(4))) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .level-copy { padding: 10px 12px 12px; }
+  .level-copy b { font-size: 1rem; }
+  .level-copy > span:not(.stars) { font-size: .84rem; }
+  .level-copy .stars { font-size: 1.35rem; }
+  .level-tag { top: 8px; left: 8px; padding: 3px 10px; font-size: .8rem; }
+}
+@media (max-width: 430px) {
+  #guide header, #guide footer { padding: 12px 14px; }
+  #guide h2 { font-size: 1.35rem; }
+  .guide-words { min-height: 11.5rem; padding: 14px 16px 0; }
+  #guide .guide-btn { min-width: 96px; padding-inline: 14px; }
+}
+/* Phones held sideways: the picture sits beside the words. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .banner { grid-template-columns: 1fr auto; align-items: center; min-height: 0; padding: 12px 18px; }
+  .banner h1, .banner h2 { font-size: 1.8rem; }
+  .banner p { display: none; }
+  #guide { width: min(820px, calc(100vw - 24px)); }
+  #guide[open] { display: grid; grid-template-columns: 46% 1fr; }
+  #guide header { grid-column: 1 / -1; padding-block: 8px; }
+  #guide-art { grid-row: 2 / 4; display: grid; align-items: center; }
+  .guide-words { min-height: 0; padding-top: 10px; }
+  #guide-text { font-size: 1.1rem; }
+  #guide .guide-btn { min-height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #guide, #guide-art * { animation: none !important; }
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play the Rhythm | Guitarlessonslb</title>
+<meta name="description" content="Clap, pat, tap and snap with your animated rhythm coach.">
+<meta name="theme-color" content="#14061a">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Readex+Pro:wght@160..700&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/game.css">
+</head>
+<body class="game-rhythm">
+<header class="bar">
+  <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+  <button class="btn small" id="new" type="button" hidden>New Round</button>
+  <div class="track"></div>
+  <div id="stats"></div>
+  <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
+</header>
+<main>
+<section class="wrap start" id="start-screen"></section>
+<section class="wrap" id="play" aria-label="Play the Rhythm" hidden>
+  <div class="rhythm">
+    <aside class="coach-box">
+      <div id="coach"></div>
+      <div class="coach-side">
+        <strong id="prompt">Ready</strong>
+        <div class="beats" id="beats" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+        <div class="chips" id="moves-list" role="group" aria-label="See each movement"></div>
+      </div>
+    </aside>
+    <div class="sheet-side">
+      <div class="row trio">
+        <button class="btn" id="listen" type="button"><b aria-hidden="true">1</b> Listen</button>
+        <button class="btn" id="play-along" type="button"><b aria-hidden="true">2</b> Play Along</button>
+        <button class="btn" id="practice" type="button"><b aria-hidden="true">3</b> Tap to Practice</button>
+        <button class="btn" id="stop" type="button" disabled>Stop</button>
+      </div>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      <button class="btn primary big" id="next" type="button" hidden>Next rhythm</button>
+      <div class="score" id="scroller"><div class="score-inner" id="score"></div></div>
+      <button class="tap" id="tap" type="button" hidden disabled>Tap</button>
+      <details class="settings"><summary>Settings: tempo, movements and tap timing</summary>
+        <div class="fields">
+          <label class="field"><span>Tempo: <span id="tempo-value">60</span> BPM</span>
+            <input type="range" id="tempo" min="40" max="100" step="2" value="60"></label>
+          <label class="field">Movements
+            <select id="moves"><option value="0">One more in each rhythm</option><option value="1">One movement</option><option value="2">Two, by measure</option><option value="3">Three, mixed</option><option value="4">All five, mixed</option></select></label>
+          <label class="field">First movement
+            <select id="movement"><option value="any">Surprise me</option></select></label>
+        </div>
+        <p class="note">Do your taps always show as early or late, for example with Bluetooth headphones?</p>
+        <button class="btn" id="calibrate" type="button">Adjust Tap Timing</button>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="../shared/audio.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="../shared/vendor/vexflow.js"></script>
+<script src="../shared/notation.js"></script>
+<script src="../shared/tutorials.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="../shared/arcade.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

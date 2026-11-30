@@ -1,0 +1,223 @@
+/* The steps every music game shares: choose a level, play, see your stars.
+   Also the confetti and spark effects. */
+(function () {
+  'use strict';
+  var MG = window.MG, $ = MG.$, el = MG.el;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Effects ---------- */
+  var COLORS = ['#ff7a59', '#ffc46b', '#ff5fa2', '#b388ff', '#6ff0c0', '#74c7ff'];
+  var canvas = null, pen = null, bits = [], last = 0;
+
+  function drawFx(now) {
+    var dt = Math.min(0.04, (now - last) / 1000);
+    last = now;
+    pen.clearRect(0, 0, canvas.width, canvas.height);
+    bits = bits.filter(function (b) {
+      b.life -= dt;
+      if (b.life <= 0) return false;
+      b.vy += b.gravity * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.angle += b.spin * dt;
+      pen.save();
+      pen.translate(b.x, b.y);
+      pen.rotate(b.angle);
+      pen.globalAlpha = Math.min(1, b.life * 2);
+      pen.fillStyle = b.color;
+      pen.beginPath();
+      if (b.pick) { // confetti shaped like guitar picks
+        pen.scale(1, Math.cos(b.angle * 2));
+        pen.moveTo(0, b.size);
+        pen.quadraticCurveTo(-b.size * 1.2, -b.size * 0.6, -b.size * 0.6, -b.size * 0.8);
+        pen.quadraticCurveTo(0, -b.size * 1.1, b.size * 0.6, -b.size * 0.8);
+        pen.quadraticCurveTo(b.size * 1.2, -b.size * 0.6, 0, b.size);
+      } else pen.arc(0, 0, b.size * Math.min(1, b.life * 2), 0, 7);
+      pen.fill();
+      pen.restore();
+      return true;
+    });
+    if (bits.length) requestAnimationFrame(drawFx);
+  }
+
+  function addBits(list) {
+    if (calm) return;
+    if (!canvas) {
+      canvas = el('canvas', { class: 'fx', 'aria-hidden': 'true' });
+      pen = canvas.getContext('2d');
+    }
+    // An open dialog covers the page, so draw inside it.
+    var host = $('dialog[open]') || document.body;
+    if (canvas.parentNode !== host) host.appendChild(canvas);
+    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    var idle = !bits.length;
+    bits = bits.concat(list).slice(-400);
+    if (idle) {
+      last = performance.now();
+      requestAnimationFrame(drawFx);
+    }
+  }
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  MG.fx = {
+    /* Sparks from the middle of an element. */
+    burst: function (node, color, count) {
+      var r = node.getBoundingClientRect(), list = [];
+      for (var i = 0; i < (count || 22); i++) {
+        var a = rand(0, 6.3), v = rand(60, 330);
+        list.push({
+          x: r.left + r.width / 2, y: r.top + r.height / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+          gravity: 300, life: rand(0.4, 0.9), size: rand(2, 6), angle: 0, spin: 0, color: color || MG.pick(COLORS)
+        });
+      }
+      addBits(list);
+    },
+    confetti: function () {
+      var list = [];
+      for (var i = 0; i < 130; i++) {
+        var left = i % 2 === 0;
+        list.push({
+          x: left ? -10 : window.innerWidth + 10, y: window.innerHeight * rand(0.35, 0.75),
+          vx: (left ? 1 : -1) * rand(0.1, 0.75) * window.innerWidth, vy: -rand(250, 900),
+          gravity: 900, life: rand(1.6, 3), size: rand(6, 12), angle: rand(0, 6), spin: rand(-7, 7),
+          color: MG.pick(COLORS), pick: true
+        });
+      }
+      addBits(list);
+    }
+  };
+
+  /* ---------- Game flow ---------- */
+  function starRow(n, cls) {
+    var row = el('span', { class: 'stars ' + (cls || ''), role: 'img', 'aria-label': n + ' of 3 stars' });
+    for (var i = 0; i < 3; i++) row.appendChild(el('span', { class: i < n ? 'on' : null, 'aria-hidden': 'true' }, '★'));
+    return row;
+  }
+
+  var game = null, current = null, timers = MG.makeTimers();
+
+  function drawLevels() {
+    $('#level-list').replaceChildren.apply($('#level-list'), MG.levelCards(game.id, game.levels, function (level) { play(level); }));
+    MG.starBar(MG.GAMES.filter(function (g) { return g.id === game.id; }));
+  }
+
+  function showLevels() {
+    timers.clear();
+    current = null;
+    game.stop();
+    if ($('#result').open) $('#result').close();
+    drawLevels();
+    document.body.classList.remove('is-playing');
+    $('#play').hidden = true;
+    $('#new').hidden = true;
+    $('#stats').replaceChildren();
+    $('#start-screen').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  /* restart is true when New Round or Play again was pressed. */
+  function play(level, restart) {
+    timers.clear();
+    game.stop();
+    current = level;
+    MG.progress.played(game.id);
+    // This runs from a tap, so it is the moment to allow sound.
+    MG.audio.unlock().catch(function () { /* the game explains if it needs sound */ });
+    if ($('#result').open) $('#result').close();
+    document.body.classList.add('is-playing');
+    $('#start-screen').hidden = true;
+    $('#play').hidden = false;
+    $('#new').hidden = false;
+    window.scrollTo(0, 0);
+    game.start(level, !!restart);
+  }
+
+  /* options: { id, levels: [{ id, name, about }], start(level), stop(), extra: node }
+     pause() and resume() are optional, for anything that runs outside later() and the audio clock. */
+  function init(options) {
+    game = options;
+    var info = MG.GAMES.filter(function (g) { return g.id === options.id; })[0];
+    var screen = $('#start-screen');
+    screen.appendChild(el('div', { class: 'banner', style: '--cover:url("' + MG.base + 'assets/covers/' + info.id + '.jpg")' },
+      el('h1', {}, info.name),
+      el('p', {}, info.about),
+      el('button', { type: 'button', class: 'btn', id: 'how', onclick: MG.guide.howTo }, 'How to play')));
+    var choose = el('div', { class: 'choose' });
+    if (options.extra) choose.appendChild(options.extra);
+    choose.appendChild(el('h2', {}, options.heading || 'Choose a level'));
+    choose.appendChild(el('ul', { class: 'levels', id: 'level-list' }));
+    if (options.after) choose.appendChild(options.after);
+    screen.appendChild(choose);
+
+    document.body.appendChild(el('dialog', { id: 'result', 'aria-labelledby': 'result-title' }));
+    // Escape closes the result and goes back to the levels.
+    $('#result').addEventListener('cancel', function (e) { e.preventDefault(); showLevels(); });
+    $('#new').addEventListener('click', function () { if (current) play(current, true); });
+    MG.guide.init({
+      id: function () { return game.id; },
+      playing: function () { return !!current; },
+      pause: function () {
+        timers.pause();
+        MG.audio.pause();
+        if (game.pause) game.pause();
+      },
+      resume: function () {
+        timers.resume();
+        MG.audio.resume();
+        if (game.resume) game.resume();
+      },
+      /* One step back: a round, then the levels, then the main page. */
+      back: function () {
+        if (current) showLevels();
+        else location.href = MG.base + 'index.html#games';
+      }
+    });
+    showLevels();
+    MG.guide.firstTime();
+  }
+
+  /* result: { stars, title, text } */
+  function finish(result) {
+    if (!current) return;
+    timers.clear();
+    MG.progress.save(game.id, current.id, result.stars);
+    var next = game.levels[game.levels.indexOf(current) + 1];
+    var box = $('#result');
+    var again = el('button', { type: 'button', class: 'btn', onclick: function () { play(current, true); } }, 'Play again');
+    var row = el('div', { class: 'row' });
+    if (next && result.stars) {
+      row.appendChild(el('button', { type: 'button', class: 'btn primary', id: 'next-level', onclick: function () { play(next); } }, 'Next: ' + next.name));
+    } else again.classList.add('primary');
+    row.appendChild(again);
+    row.appendChild(el('button', { type: 'button', class: 'btn', onclick: showLevels }, 'All levels'));
+    box.replaceChildren(starRow(result.stars, 'big'), el('h2', { id: 'result-title' }, result.title), el('p', {}, result.text), row);
+    box.showModal();
+    if (result.stars) MG.fx.confetti();
+  }
+
+  MG.arcade = {
+    init: init,
+    finish: finish,
+    /* Runs later, unless the player has left or restarted by then. */
+    later: timers.later,
+    /* Starts the level again. */
+    restart: function () { if (current) play(current, true); },
+    /* The bar at the top of the screen. */
+    progress: function (value, max, text) { if (current) MG.bar(value, max, text); },
+    stats: function (values) {
+      $('#stats').replaceChildren.apply($('#stats'), Object.keys(values).map(function (k) {
+        return el('div', {}, el('span', {}, k), el('b', {}, values[k]));
+      }));
+    },
+    /* Saves stars during play, without a result screen. Returns true for a new best. */
+    award: function (level, stars) {
+      var before = MG.progress.stars(game.id, level);
+      return MG.progress.save(game.id, level, stars) > before;
+    },
+    calm: calm
+  };
+})();

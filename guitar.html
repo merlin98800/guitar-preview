@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play the Guitar | Guitarlessonslb</title>
+<meta name="description" content="Play a 3D guitar in your browser. Build chords, strum with a band, learn the notes on the neck and train your ear.">
+<meta name="theme-color" content="#14061a">
+<link rel="icon" href="assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Readex+Pro:wght@160..700&amp;display=swap">
+<link rel="stylesheet" href="studio/studio.css">
+<link rel="stylesheet" href="shared/game.css">
+<link rel="modulepreload" href="shared/vendor/three.module.min.js">
+</head>
+<body>
+<canvas id="stage" tabindex="-1" aria-label="Playable 3D guitar"></canvas>
+
+<div class="layer" id="home">
+  <header class="top">
+    <button class="btn go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+    <div class="track"></div>
+    <button class="btn help" type="button" aria-label="How to play" title="How to play">?</button>
+  </header>
+  <main class="main">
+    <h1>Pick a game. <em>Play guitar!</em></h1>
+    <p class="pitch">Choose a game, or swipe across the strings to play.</p>
+    <ul id="setlist"></ul>
+  </main>
+  <p id="hint">Swipe across the strings</p>
+  <div class="play"><div id="chords" role="group" aria-label="Choose a chord"></div></div>
+</div>
+
+<div class="layer" id="hud" hidden>
+  <header class="top">
+    <nav><button class="btn go-back" type="button"><span aria-hidden="true">‹</span> Back</button><button class="btn" id="again" type="button" hidden>New Round</button></nav>
+    <div class="track"></div>
+    <div id="stats"></div>
+    <button class="btn help" type="button" aria-label="How to play" title="How to play">?</button>
+  </header>
+  <section id="sheet" aria-label="Music sheet" hidden>
+    <p><b id="sheet-name"></b> <span id="sheet-tip" role="status"></span></p>
+    <div id="sheet-scroll"><div id="sheet-music"></div></div>
+  </section>
+  <div class="prompt"><div id="big" role="status"></div><div id="small"></div></div>
+  <div id="flash" role="status" aria-live="polite"></div>
+  <div id="dock"></div>
+  <section id="panel" aria-label="Levels" hidden></section>
+</div>
+
+<div id="loading" aria-hidden="true"><img src="assets/logo-mark.png" alt=""></div>
+<div class="notice" id="unsupported" hidden>
+  <h2>This device cannot show the 3D guitar.</h2>
+  <p>Update your browser or turn on hardware acceleration. You can still play the music skills games.</p>
+  <a class="btn primary" style="text-decoration:none" href="index.html#games">See all games</a>
+</div>
+<div class="notice" id="lost" hidden>
+  <h2>The guitar needs a restart.</h2>
+  <button class="btn primary" id="reload" type="button">Restart</button>
+</div>
+<noscript><div class="notice"><h2>Please turn on JavaScript to play.</h2></div></noscript>
+<script src="shared/audio.js"></script>
+<script src="shared/ui.js"></script>
+<script src="shared/catalog.js"></script>
+<script src="shared/tutorials.js"></script>
+<script src="shared/guide.js"></script>
+<script type="module" src="studio/main.js"></script>
+</body>
+</html>

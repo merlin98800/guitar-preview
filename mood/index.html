@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sleepy or Party? | Guitarlessonslb</title>
+<meta name="description" content="Listen to the music. Is it slow or fast, soft or loud, happy or sad?">
+<meta name="theme-color" content="#4a1d4e">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/game.css">
+<link rel="stylesheet" href="../shared/kids.css">
+</head>
+<body class="game-mood">
+<header class="bar">
+  <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+  <button class="btn small" id="new" type="button" hidden>New Round</button>
+  <div class="track"></div>
+  <div id="stats"></div>
+  <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
+</header>
+<main>
+<section class="wrap start" id="start-screen"></section>
+<section class="wrap" id="play" aria-label="Sleepy or Party?" hidden>
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <div class="scene concert" id="concert"><div class="speaker" id="speaker" aria-hidden="true">🎵</div></div>
+  <div class="answer-row" id="picks" role="group" aria-label="Your answer"></div>
+  <div class="play-row">
+    <button class="btn" id="replay" type="button">🔊 Play it again</button>
+    <button class="btn primary big" id="next" type="button" hidden>Next song</button>
+  </div>
+</section>
+</main>
+
+<script src="../shared/audio.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="../shared/tutorials.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="../shared/arcade.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

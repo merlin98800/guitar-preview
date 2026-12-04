@@ -5,6 +5,18 @@
   var MG = (window.MG = window.MG || {});
 
   MG.GAMES = [
+    // Play and learn: short, playful games for young children.
+    { id: 'frog', color: 'mint', group: 'fun', name: 'Frog Pond Pitch', href: 'frog/index.html', skills: ['ear'],
+      about: 'Is the next note higher or lower? Help the frog jump!', levels: ['leaps', 'steps', 'same'] },
+    { id: 'balloons', color: 'sky', group: 'fun', name: 'Balloon Beat Pop', href: 'balloons/index.html', skills: ['rhythm'],
+      about: 'Pop the balloons right on the beat. Leave the sneaky ones!', levels: ['steady', 'sneaky', 'quick'] },
+    { id: 'chef', color: 'sun', group: 'fun', name: 'Chord Chef', href: 'chef/index.html', skills: ['chords', 'notes'],
+      about: 'Cook chord soup! Put the right three notes in the pot.', levels: ['helper', 'major', 'minor'] },
+    { id: 'parrot', color: 'coral', group: 'fun', name: 'Parrot Says', href: 'parrot/index.html', skills: ['ear', 'notes'],
+      about: 'The parrot plays the guitar strings. Can you copy it?', levels: ['three', 'four', 'six'] },
+    { id: 'mood', color: 'grape', group: 'fun', name: 'Sleepy or Party?', href: 'mood/index.html', skills: ['ear'],
+      about: 'Is the music slow or fast, soft or loud, happy or sad?', levels: ['speed', 'volume', 'feeling'] },
+
     { id: 'chords', color: 'coral', group: 'guitar', name: 'Chord Builder', href: 'guitar.html#chords', skills: ['chords'],
       about: 'Build chords, then play a whole song with them.', levels: ['first', 'open', 'barre', 'speed'] },
     { id: 'strum', color: 'sun', group: 'guitar', name: 'Strum Along', href: 'guitar.html#strum', skills: ['rhythm', 'chords'],
@@ -43,7 +55,12 @@
     rhythm: { easy: ['s1', 's2', 's3'], medium: ['s4', 's5', 's6'], hard: ['s7a', 's7b'] },
     memory: { easy: ['easy', 'intermediate'], medium: ['difficult', 'advanced'], hard: ['mastery'] },
     missing: { easy: ['rock-easy', 'quartet-easy'], medium: ['orchestra-easy', 'rock-hard'], hard: ['quartet-hard', 'orchestra-hard'] },
-    lyrics: { easy: ['choose'], medium: ['hint'], hard: ['type'] }
+    lyrics: { easy: ['choose'], medium: ['hint'], hard: ['type'] },
+    frog: { easy: ['leaps'], medium: ['steps'], hard: ['same'] },
+    balloons: { easy: ['steady'], medium: ['sneaky'], hard: ['quick'] },
+    chef: { easy: ['helper'], medium: ['major'], hard: ['minor'] },
+    parrot: { easy: ['three'], medium: ['four'], hard: ['six'] },
+    mood: { easy: ['speed'], medium: ['volume'], hard: ['feeling'] }
   };
 
   MG.difficulty = {

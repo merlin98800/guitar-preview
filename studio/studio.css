@@ -1,6 +1,6 @@
 /* The 3D guitar page. Same cartoon look as shared/styles.css. */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --ink: #3a1240; --ink-2: #6e4a78; --white: #fff; --haze: #f6ecfa;
   --plum: #4a1d4e; --cream: #fff3e6; --peach: #ffb199; --peach-hi: #ffc8a9; --peach-lo: #ff8c7f;
   --coral: #ff7a59; --gold: #ffcf33; --sun: #ffcf33; --violet: #a77bff; --grape: #a77bff; --mint: #3ddc97;

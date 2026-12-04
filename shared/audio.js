@@ -131,8 +131,8 @@
     return Promise.all(jobs);
   }
 
-  /* midi is the SOUNDING pitch. Falls back to a simple tone if samples are missing. */
-  function playPitch(name, midi, when, dur) {
+  /* midi is the SOUNDING pitch. gain (optional, 0 to 1) sets how loud. Falls back to a simple tone if samples are missing. */
+  function playPitch(name, midi, when, dur, gain) {
     when = Math.max(when || 0, ctx.currentTime);
     var best = null;
     Object.keys(ready[name]).forEach(function (k) {
@@ -140,13 +140,13 @@
     });
     if (best !== null) {
       return playBuffer(ready[name][best], {
-        when: when, dur: dur, rate: Math.pow(2, (midi - best) / 12)
+        when: when, dur: dur, rate: Math.pow(2, (midi - best) / 12), gain: gain == null ? 0.9 : gain
       });
     }
     var osc = ctx.createOscillator();
     osc.type = 'triangle';
     osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
-    osc.connect(envelope(when, dur, 0.35, 0.05));
+    osc.connect(envelope(when, dur, 0.35 * (gain == null ? 1 : gain), 0.05));
     osc.start(when);
     osc.stop(when + dur + 0.06);
     return track(osc);
@@ -255,6 +255,10 @@
     context: getContext, unlock: unlock, pause: pause, resume: resume, load: load, stopAll: stopAll,
     loadPlayable: loadPlayable, playPitch: playPitch, playInstrument: playInstrument,
     click: click, action: action, feedback: feedback,
+    /* A simple synthesised sound: tone(frequency, when, seconds, volume, wave, endFrequency) */
+    tone: function (freq, when, dur, peak, type, endFreq) { if (getContext()) tone(freq, Math.max(when || 0, ctx.currentTime), dur, peak, type, endFreq); },
+    /* A filtered noise burst, for pops and splashes. */
+    noise: function (freq, q, when, dur, peak) { if (getContext()) burst(freq, q, Math.max(when || 0, ctx.currentTime), dur, peak); },
     heardTime: heardTime, eventTime: eventTime, midiToName: midiToName
   };
 })();

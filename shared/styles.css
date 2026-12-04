@@ -2,7 +2,7 @@
    The 3D guitar page has its own file: studio/studio.css.
    Cartoon look: white "sticker" cards with a thick ink outline and a hard shadow. */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --ink: #3a1240;         /* text and outlines: dark plum */
   --ink-2: #6e4a78;       /* quieter text */
   /* Guitarlessonslb brand: plum, cream logo and a peach-to-coral accent */
@@ -43,7 +43,7 @@ body {
   margin: 0; min-height: 100vh; color: var(--ink); font: 600 1rem/1.5 var(--body); -webkit-font-smoothing: antialiased;
   background:
     radial-gradient(circle at 20px 20px, rgb(109 42 114 / .1) 3px, transparent 4px) 0 0 / 46px 46px,
-    linear-gradient(180deg, #f1e2f7 0, #e8d4f2 500px, #f7e6f0) fixed;
+    linear-gradient(180deg, #f1e2f7, #ecdaf4 520px) 0 0 / 100% 520px no-repeat;
   background-color: #ecdaf4;
 }
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
@@ -127,12 +127,12 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--be
 .foot a, .link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
 
 /* Main page */
-.hero { position: relative; overflow: hidden; margin-bottom: 40px; border-bottom: var(--edge); background: radial-gradient(circle at 20px 20px, rgb(255 243 230 / .08) 3px, transparent 4px) 0 0 / 40px 40px, radial-gradient(60% 80% at 75% 45%, #8a3a8f, transparent 70%), linear-gradient(160deg, var(--plum), var(--plum-2)); box-shadow: 0 6px 0 rgb(58 18 64 / .25); }
-.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: 20px; min-height: min(600px, 74vh); padding-block: 30px; }
-.hero h1 { font-size: clamp(3rem, 1.8rem + 4.6vw, 5.8rem); line-height: .98; color: var(--cream); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink); letter-spacing: .01em; }
+.hero { position: relative; overflow: hidden; margin-bottom: 28px; border-bottom: var(--edge); background: radial-gradient(circle at 20px 20px, rgb(255 243 230 / .08) 3px, transparent 4px) 0 0 / 40px 40px, radial-gradient(60% 80% at 75% 45%, #8a3a8f, transparent 70%), linear-gradient(160deg, var(--plum), var(--plum-2)); box-shadow: 0 6px 0 rgb(58 18 64 / .25); }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); align-items: center; gap: 20px; padding-block: 18px; }
+.hero h1 { font-size: clamp(2.2rem, 1.4rem + 3vw, 4rem); line-height: .98; color: var(--cream); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink); letter-spacing: .01em; }
 .hero h1 em { display: block; font-style: normal; color: var(--peach); }
-.hero .lead { margin-block: 22px 28px; max-width: 34ch; color: #f3dff0; font-size: 1.25rem; }
-.mascot { position: relative; width: 100%; max-width: 500px; justify-self: center; }
+.hero .lead { margin-block: 14px 18px; max-width: 34ch; color: #f3dff0; font-size: 1.25rem; }
+.mascot { position: relative; width: 100%; max-width: 300px; justify-self: end; }
 .mascot svg { display: block; width: 100%; height: auto; overflow: visible; }
 .sunburst { position: absolute; left: 50%; top: 52%; width: 92%; aspect-ratio: 1; translate: -50% -50%; border: 4px solid var(--ink); border-radius: 50%; background: radial-gradient(circle, #fff3e6 0 20%, transparent 62%), repeating-conic-gradient(var(--peach-hi) 0 12deg, var(--peach) 12deg 24deg); box-shadow: 0 8px 0 var(--ink); animation: spin 40s linear infinite; }
 .mascot svg { position: relative; }
@@ -157,7 +157,7 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--be
 
 .section-title { display: flex; align-items: center; gap: 12px; }
 .section-title::before { content: attr(data-icon); display: grid; place-items: center; flex: none; width: 52px; height: 52px; border: var(--edge); border-radius: 16px; background: linear-gradient(var(--peach-hi), var(--peach-lo)); box-shadow: 0 4px 0 var(--ink); font-size: 1.6rem; transform: rotate(-6deg); }
-.path { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 20px 0 56px; counter-reset: step; }
+.path { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 6px 0 4px; counter-reset: step; }
 .path a { display: flex; align-items: center; gap: 12px; height: 100%; min-height: 88px; padding: 14px; border: var(--edge); border-radius: var(--r); background: var(--card); box-shadow: var(--lift); text-decoration: none; line-height: 1.25; transition: transform .15s, box-shadow .15s; }
 .path a:hover { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 10px 0 var(--ink); }
 .path b { display: block; font: 700 1.05rem/1.2 var(--display); }
@@ -173,6 +173,16 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--be
 .is-done .num { background: var(--mint) !important; color: var(--ink) !important; }
 @keyframes nudge { 50% { transform: translateY(-5px); } }
 #filters { margin-block: 18px 8px; }
+/* The first steps for beginners: folded at the bottom of the main page */
+#path { margin-top: 48px; }
+.first-steps { border: var(--edge); border-radius: var(--r); background: var(--card); box-shadow: 0 4px 0 var(--ink); }
+.first-steps summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 18px; cursor: pointer; list-style: none; }
+.first-steps summary::-webkit-details-marker { display: none; }
+.first-steps summary::before { content: "🚀"; display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: var(--edge); border-radius: 12px; background: linear-gradient(var(--peach-hi), var(--peach-lo)); font-size: 1.2rem; }
+.first-steps summary::after { content: "▾"; margin-left: auto; font-size: 1.3rem; transition: transform .2s; }
+.first-steps[open] summary::after { transform: rotate(180deg); }
+.first-steps h2 { font-size: 1.25rem; }
+.first-steps .path { padding: 4px 16px 18px; }
 .group { margin-top: 34px; }
 .group-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 16px; }
 .group-title p { color: var(--ink-2); }
@@ -424,12 +434,27 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--be
   :root { --bar: 64px; }
   .bar { gap: 6px; padding-block: 8px; }
   .bar .btn.small { padding-inline: 12px; font-size: .86rem; }
-  .brand span, .hub .bar nav a:first-child { display: none; }
-  .hero .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 10px 24px; gap: 0; text-align: center; }
-  .hero .mascot { order: -1; max-width: 290px; }
-  .hero .lead { margin-inline: auto; }
-  .hero .row { justify-content: center; }
-  .hero .btn { width: 100%; }
+  .brand span { display: none; }
+  /* A small banner, so the games are on the first screen */
+  .hero { margin-bottom: 18px; }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr) 104px; min-height: 0; padding-block: 12px 14px; gap: 10px; }
+  .hero h1 { font-size: 2rem; -webkit-text-stroke-width: 2px; text-shadow: 0 4px 0 var(--ink); }
+  .hero h1 em { display: inline; }
+  .hero .mascot { max-width: 104px; }
+  .hero .lead { display: none; }
+  .hero .row { margin-top: 12px; }
+  .hero .btn.big { min-height: 48px; padding-inline: 18px; font-size: 1rem; }
+  .cloud { display: none; }
+  /* Filters stay on one line that scrolls sideways */
+  #filters { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 4px 16px 9px; scrollbar-width: none; }
+  #filters::-webkit-scrollbar { display: none; }
+  #filters .chip { flex: none; }
+  .section-title { font-size: 1.5rem; }
+  .section-title::before { width: 44px; height: 44px; font-size: 1.3rem; }
+  .first-steps h2 { font-size: 1.05rem; }
+
+
+
   .start { padding-block: 14px 40px; }
   .path, .two { grid-template-columns: minmax(0, 1fr); }
   .path a { min-height: 66px; }

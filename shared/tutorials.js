@@ -62,6 +62,56 @@
   }
   function mutedString() { return words(fretX(0), rowY(0) + 6, '✕', 18, '#ff8fbd'); }
 
+  /* ---------- Play and learn games ---------- */
+  function emoji(x, y, ch, size) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="middle">' + ch + '</text>'; }
+  function pond() { return rect(0, 0, 320, 190, '#3fb3d9') + '<ellipse cx="60" cy="160" rx="50" ry="10" fill="none" stroke="#bfeaf7" stroke-width="3"/><ellipse cx="250" cy="30" rx="40" ry="8" fill="none" stroke="#bfeaf7" stroke-width="3"/>'; }
+  function lily(x, y, w, label) {
+    return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + w + '" ry="' + (w * 0.55) + '" fill="#4fbf5c" stroke="' + INK + '" stroke-width="3"/>' +
+      (label ? words(x, y + 6, label, 15, WHITE) : '');
+  }
+  function sky() {
+    return rect(0, 0, 320, 190, '#c99ae6') + '<path d="M0 52H320" stroke="#fff" stroke-width="4" stroke-dasharray="12 9"/>';
+  }
+  function balloon(x, y, color, face, size) {
+    var s = size || 1;
+    return g(x, y, '<g transform="scale(' + s + ')">' + line(0, 26, 0, 60, INK, 2) +
+      '<ellipse cx="0" cy="0" rx="22" ry="27" fill="' + color + '" stroke="' + INK + '" stroke-width="3"' + (face === '😏' ? ' stroke-dasharray="6 4"' : '') + '/>' +
+      emoji(0, 9, face, 22) + '</g>');
+  }
+  function pot(x, y, foods, soup) {
+    return g(x, y, rect(-70, 0, 140, 80, '#4b5a78', 14, 'stroke="' + INK + '" stroke-width="4"') +
+      '<ellipse cx="0" cy="6" rx="62" ry="12" fill="' + (soup || '#ffb199') + '" stroke="' + INK + '" stroke-width="3"/>' +
+      (foods || []).map(function (f, i) { return emoji(-40 + i * 40, 4, f, 30); }).join(''));
+  }
+  function ladderArt(y, letters, picked) {
+    return letters.split('').map(function (ch, i) {
+      var on = picked.indexOf(i) >= 0;
+      return g(30 + i * 52, y, rect(-20, -20, 40, 40, on ? '#ffb199' : '#fff', 10, 'stroke="' + INK + '" stroke-width="3"') + words(0, 7, ch, 20, INK));
+    }).join('');
+  }
+  var KID_STRINGS = [['E', '#ff5a4f'], ['A', '#ff8a4c'], ['D', '#ffc46b'], ['G', '#8ff0b0'], ['B', '#74c7ff'], ['e', '#c79bff']];
+  function stringRows(list, x, y, lit) {
+    return list.map(function (s, i) {
+      var st = KID_STRINGS[s], yy = y + i * 26;
+      return (lit === i ? anim('t-lit', rect(x - 6, yy - 12, 210, 24, st[1], 12)) : '') +
+        line(x + 24, yy, x + 200, yy, st[1], 7 - i * 0.6) + circle(x + 10, yy, 11, st[1], 'stroke="' + INK + '" stroke-width="2.5"') + words(x + 10, yy + 5, st[0], 13, INK);
+    }).join('');
+  }
+  function parrotArt(n) {
+    var list = [[3, 4, 5], [2, 3, 4, 5], [0, 1, 2, 3, 4, 5]][n];
+    return rect(0, 0, 320, 190, '#6fcf86') + rect(14, 120, 70, 10, '#8a5a2c', 5) + emoji(48, 116, '🦜', 64) +
+      stringRows(list.slice().reverse(), 100, 95 - list.length * 12, 1);
+  }
+  function choicePair(a, b, x) {
+    return [a, b].map(function (f, i) {
+      return g((x || 0) + 40 + i * 130, 40, rect(0, 0, 110, 110, '#fff', 18, 'stroke="' + INK + '" stroke-width="3"') + emoji(55, 78, f, 58));
+    }).join('');
+  }
+  function speakerArt(sizes) {
+    return rect(0, 0, 320, 190, '#5c2560') + circle(160, 96, 52, '#ffb199', 'stroke="' + INK + '" stroke-width="4"') + circle(160, 96, 22, INK) +
+      sizes.map(function (s, i) { return g(60 + i * 200, 70 - i * 10, anim('t-pulse', words(0, 0, '♪', s, i ? '#ffc8a9' : WHITE))); }).join('');
+  }
+
   /* ---------- Cards, notes and people ---------- */
   function cardBack(x, y) {
     return g(x, y, rect(0, 0, 74, 92, '#8a4722', 9, 'stroke="#e2a84f" stroke-width="2"') + circle(37, 46, 22, '#1c0a10', 'stroke="#f2d9a4" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round"'));
@@ -119,6 +169,60 @@
 
   /* ---------- The steps ---------- */
   MG.TUTORIALS = {
+    frog: [
+      { text: 'Listen: the piano plays two notes, one after the other.', art: function () {
+        return pond() + lily(70, 120, 46) + emoji(70, 112, '🐸', 46) + g(150, 70, anim('t-pulse', words(0, 0, '♪', 40, WHITE))) + g(200, 50, anim('t-pulse', words(0, 0, '♪', 40, GOLD), 'animation-delay:.5s'));
+      } },
+      { text: 'Did the second note go up? Tap the top lily pad. Down? Tap the bottom one.', art: function () {
+        return pond() + lily(70, 100, 40) + emoji(70, 92, '🐸', 40) + lily(230, 46, 52, 'Higher ⬆') + lily(230, 148, 52, 'Lower ⬇') + hand(244, 56);
+      } },
+      { text: 'Right: the frog jumps! Wrong: splash! Listen again, then try the next one.', art: function () {
+        return pond() + lily(70, 120, 40) + lily(230, 70, 52) + anim('t-on', emoji(230, 60, '🐸', 48)) + words(170, 40, '✨', 26, GOLD) + words(286, 40, '✨', 26, GOLD);
+      } }
+    ],
+    balloons: [
+      { text: 'Balloons float up to the dotted line, right on the beat.', art: function () {
+        return sky() + anim('t-move', balloon(90, 70, '#ff5c8a', '😊'), '--dy:110px') + balloon(170, 150, '#4cc3ff', '😊') + balloon(250, 220, '#3ddc97', '😊');
+      } },
+      { text: 'Tap POP! when a happy balloon touches the line.', art: function () {
+        return sky() + balloon(160, 52, '#ffcf33', '😊') + button(160, 150, 150, 'POP!', '#ff8fb3') + hand(186, 152);
+      } },
+      { text: 'Leave the sneaky balloons alone. They sneak in between the beats!', art: function () {
+        return sky() + balloon(110, 60, '#7a6a8f', '😏') + words(110, 150, '✕ Leave it', 18, INK) + balloon(220, 60, '#ff5c8a', '😊') + words(220, 150, '✓ Pop it', 18, INK);
+      } }
+    ],
+    chef: [
+      { text: 'Each soup is a chord. Read the order: C major soup!', art: function () {
+        return rect(0, 0, 320, 190, '#ffe6cf') + g(60, 40, rect(0, 0, 200, 100, '#fff', 14, 'stroke="' + INK + '" stroke-width="3"') +
+          words(100, 34, 'Please cook', 16, '#6e4a78') + words(100, 74, 'C major soup', 26, '#b0367a'));
+      } },
+      { text: 'Tap three notes to put them in the pot. Take a letter, skip a letter: C, E, G.', art: function () {
+        return rect(0, 0, 320, 190, '#ffe6cf') + ladderArt(60, 'CDEFG', [0, 2, 4]) + pot(160, 110, ['🍅', '🥦']) + hand(238, 72);
+      } },
+      { text: 'The right notes make a yummy soup and a lovely chord!', art: function () {
+        return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 80, ['🍅', '🥦', '🍄']) + g(160, 50, anim('t-pulse', emoji(0, 0, '♨️', 34))) + words(160, 182, 'Yum!', 22, '#b0367a');
+      } }
+    ],
+    parrot: [
+      { text: 'The parrot plays some guitar strings. Watch and listen!', art: function () { return parrotArt(1); } },
+      { text: 'Now tap the same strings in the same order.', art: function () {
+        return rect(0, 0, 320, 190, '#6fcf86') + stringRows([5, 4, 3, 2], 60, 50, 2) + hand(200, 104);
+      } },
+      { text: 'Copy it right and the tune grows by one note. You have three hearts.', art: function () {
+        return rect(0, 0, 320, 190, '#6fcf86') + emoji(80, 120, '🦜', 70) + words(210, 80, '❤️ ❤️ ❤️', 30, RED) + words(210, 130, '♪ ♪ ♪ +♪', 28, INK);
+      } }
+    ],
+    mood: [
+      { text: 'Listen to the music.', art: function () { return speakerArt([34, 46]); } },
+      { text: 'Is it slow or fast? Tap the sleepy bear or the party monkey.', art: function () {
+        return rect(0, 0, 320, 190, '#5c2560') + choicePair('🐻', '🐒') + hand(250, 110);
+      } },
+      { text: 'Harder levels ask: soft or loud? Happy or sad?', art: function () {
+        return rect(0, 0, 320, 190, '#5c2560') + ['🐭', '🐘', '🌞', '🌧️'].map(function (f, i) {
+          return g(16 + i * 76, 50, rect(0, 0, 64, 80, '#fff', 14, 'stroke="' + INK + '" stroke-width="3"') + emoji(32, 54, f, 38));
+        }).join('');
+      } }
+    ],
     guitar: [
       { text: 'Choose a chord at the bottom. A chord is a group of notes played together.', art: function () {
         return ['Em', 'Am', 'C', 'G'].map(function (n, i) {
@@ -402,6 +506,31 @@
   var ORCHESTRA = ['flute.jpg', 'trumpet.jpg', 'cello.png', 'timpani.jpg', 'oboe.jpg'];
 
   var LEVEL_ART = {
+    frog: {
+      leaps: function () { return pond() + lily(60, 110, 36) + emoji(60, 102, '🐸', 36) + lily(250, 36, 40, '⬆') + lily(250, 160, 40, '⬇') + line(100, 96, 210, 44, WHITE, 3); },
+      steps: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(240, 70, 40, '⬆') + lily(240, 132, 40, '⬇') + line(100, 92, 200, 74, WHITE, 3); },
+      same: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(240, 40, 36, '⬆') + lily(250, 100, 36, '➡') + lily(240, 160, 36, '⬇'); }
+    },
+    balloons: {
+      steady: function () { return sky() + [0, 1, 2, 3].map(function (i) { return balloon(55 + i * 70, 70 + i * 22, ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33'][i], '😊'); }).join(''); },
+      sneaky: function () { return sky() + balloon(70, 70, '#ff5c8a', '😊') + balloon(140, 110, '#7a6a8f', '😏') + balloon(210, 80, '#4cc3ff', '😊') + balloon(275, 120, '#7a6a8f', '😏'); },
+      quick: function () { return sky() + [0, 1, 2, 3, 4, 5].map(function (i) { return balloon(36 + i * 50, 66 + (i % 3) * 30, ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199'][i], '😊', 0.75); }).join('') + words(290, 30, '⚡', 26, GOLD); }
+    },
+    chef: {
+      helper: function () { return rect(0, 0, 320, 190, '#ffe6cf') + ladderArt(40, 'CDEFG', [0]) + pot(160, 96, ['🍅']); },
+      major: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🍅', '🥦', '🍄']) + words(160, 176, 'Happy soup', 22, '#b0367a'); },
+      minor: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🍆', '🍅', '🥦'], '#a9b8ff') + words(160, 176, 'Happy and sad soups', 20, '#4b5a78'); }
+    },
+    parrot: {
+      three: function () { return parrotArt(0); },
+      four: function () { return parrotArt(1); },
+      six: function () { return parrotArt(2); }
+    },
+    mood: {
+      speed: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🐻', '🐒'); },
+      volume: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🐭', '🐘'); },
+      feeling: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🌞', '🌧️'); }
+    },
     chords: {
       first: function () { return words(160, 36, 'Em', 34, WHITE) + neck() + dot(1, 2, 2) + dot(2, 2, 3); },
       open: function () { return chordCircles(['C', 'G', 'D', 'Am']); },

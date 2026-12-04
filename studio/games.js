@@ -462,7 +462,7 @@ export class NoteComets {
     const color = pick([COLORS.coral, COLORS.violet, COLORS.mint, COLORS.rose, COLORS.gold]);
     const mesh = st.makeComet(g => {
       if (this.level.staff) return drawStaff(g, midi);
-      g.font = '700 118px "Readex Pro", sans-serif';
+      g.font = '700 118px "Fredoka", sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(noteName(midi), 128, 138);
     }, color, size);

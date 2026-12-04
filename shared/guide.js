@@ -31,6 +31,16 @@
     MG.bar(got, max, '★ ' + got + ' of ' + max + ' stars');
   };
 
+  /* ---------- Banner at the top of a game ---------- */
+  /* info is the game's entry in catalog.js. title is its heading; more goes under the words. */
+  MG.banner = function (info, title) {
+    var art = el('span', { class: 'banner-art', 'aria-hidden': 'true' });
+    art.innerHTML = MG.levelArt(info.id, info.levels[0]);
+    var copy = el('div', { class: 'banner-copy' }, title, el('p', {}, info.about));
+    for (var i = 2; i < arguments.length; i++) copy.appendChild(arguments[i]);
+    return el('div', { class: 'banner is-' + info.color }, copy, art);
+  };
+
   /* ---------- Level cards ---------- */
   function stars(n) {
     var row = el('span', { class: 'stars', role: 'img', 'aria-label': n + ' of 3 stars' });
@@ -38,22 +48,78 @@
     return row;
   }
 
-  /* One picture card for each level. The best one to play next is marked. */
-  MG.levelCards = function (id, levels, play) {
+  /* One picture card for each level. The best one to play next is marked.
+     With lockStep, a level opens once the one before it has a star. */
+  MG.levelCards = function (id, levels, play, lockStep) {
     var got = levels.map(function (l) { return MG.progress.stars(id, l.id); });
     var next = got.indexOf(0);
     if (next < 0) next = got.findIndex(function (n) { return n < 3; });
     return levels.map(function (level, i) {
+      var locked = lockStep && i > 0 && !got[i - 1];
       var art = el('span', { class: 'level-art', 'aria-hidden': 'true' });
       art.innerHTML = MG.levelArt(id, level.id);
       return el('li', {}, el('button', {
-        type: 'button', 'data-level': level.id, onclick: function () { play(level); },
-        class: 'level' + (i === next ? ' is-next' : '')
+        type: 'button', 'data-level': level.id, onclick: function () { play(level); }, disabled: locked,
+        'aria-label': locked ? 'Level ' + (i + 1) + ', ' + level.name + ': locked. Win a star in level ' + i + ' first.' : null,
+        class: 'level' + (i === next ? ' is-next' : '') + (locked ? ' is-locked' : '')
       }, art,
-        i === next ? el('span', { class: 'level-tag' }, got[i] ? 'Win 3 stars' : i ? 'Play next' : 'Start here') : null,
+        locked ? el('span', { class: 'level-lock', 'aria-hidden': 'true' }, '🔒') : null,
+        i === next && !locked ? el('span', { class: 'level-tag' }, got[i] ? 'Win 3 stars' : i ? 'Play next' : 'Start here') : null,
         el('span', { class: 'level-copy' },
           el('small', {}, 'Level ' + (i + 1)), el('b', {}, level.name), el('span', {}, level.about), stars(got[i]))));
     });
+  };
+
+  /* Everything under "Choose a level": the difficulty picker, or the chosen
+     difficulty's levels. redraw() is called after the player changes the difficulty. */
+  MG.levelChooser = function (id, levels, play, redraw, opts) {
+    opts = opts || {};
+    var D = MG.difficulty, H = opts.tag || 'h2', title = opts.heading || 'Choose a level';
+    var box = el('div', { class: 'chooser' });
+    if (!D.has(id)) {
+      box.append(el(H, {}, title), el('ul', { class: 'levels' }, MG.levelCards(id, levels, play)
+        .reduce(function (f, n) { f.appendChild(n); return f; }, document.createDocumentFragment())));
+      return box;
+    }
+    var chosen = D.info(D.get(id));
+    if (D.canChoose(id)) {
+      box.append(
+        el(H, {}, chosen ? 'You finished ' + chosen.name + '! ' + chosen.face : 'How good are you?'),
+        el('p', { class: 'chooser-note' }, chosen
+          ? 'Amazing! Choose a difficulty for your next adventure.'
+          : 'Choose a difficulty. You keep it until you finish all its levels.'),
+        D.picker(id, redraw));
+      return box;
+    }
+    var ids = D.levels(id);
+    var mine = ids.map(function (l) { return levels.filter(function (x) { return x.id === l; })[0]; }).filter(Boolean);
+    var sure = false;
+    var reset = el('button', { type: 'button', class: 'btn small reset-diff' }, 'Reset ' + chosen.name);
+    reset.addEventListener('click', function () {
+      if (!sure) {
+        sure = true;
+        reset.textContent = 'Tap again: erase ' + chosen.name + ' stars';
+        reset.classList.add('is-sure');
+        return;
+      }
+      D.reset(id);
+      redraw();
+    });
+    reset.addEventListener('blur', function () {
+      sure = false;
+      reset.textContent = 'Reset ' + chosen.name;
+      reset.classList.remove('is-sure');
+    });
+    var got = ids.filter(function (l) { return MG.progress.stars(id, l) > 0; }).length;
+    box.append(
+      el('div', { class: 'diff-bar is-' + chosen.color },
+        el('span', { class: 'diff-face', 'aria-hidden': 'true' }, chosen.face),
+        el('span', { class: 'diff-what' }, el('b', {}, chosen.name), el('small', {}, got + ' of ' + ids.length + ' levels done. Finish them all to change difficulty.')),
+        reset),
+      el(H, {}, title),
+      el('ul', { class: 'levels' }, MG.levelCards(id, mine, play, true)
+        .reduce(function (f, n) { f.appendChild(n); return f; }, document.createDocumentFragment())));
+    return box;
   };
 
   /* ---------- How to play ---------- */

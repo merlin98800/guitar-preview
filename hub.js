@@ -13,10 +13,27 @@
 
   var skill = 'all';
 
+  /* Before a game opens, the player chooses a difficulty, unless one is chosen already. */
+  function enter(game, e) {
+    if (!MG.difficulty.canChoose(game.id)) return;
+    e.preventDefault();
+    var box = $('#pick'), chosen = MG.difficulty.info(MG.difficulty.get(game.id));
+    box.replaceChildren(
+      el('button', { type: 'button', class: 'btn small close', 'aria-label': 'Close', onclick: function () { box.close(); } }, '✕'),
+      el('h2', { id: 'pick-title' }, chosen ? 'You finished ' + chosen.name + '! ' + chosen.face : game.name),
+      el('p', {}, chosen ? 'Choose a difficulty for your next adventure.' : 'How good are you? You keep this difficulty until you finish all its levels.'),
+      MG.difficulty.picker(game.id, function () { location.href = game.href; }));
+    box.showModal();
+  }
+
   function card(game) {
     var stars = MG.progress.total(game), max = game.levels.length * 3;
-    return el('li', { class: 'tile-card', 'data-id': game.id }, el('a', { href: game.href },
-      el('img', { src: 'assets/covers/' + game.id + '.jpg', alt: '', width: 800, height: 500, loading: 'lazy' }),
+    var art = el('span', { class: 'art', 'aria-hidden': 'true' });
+    art.innerHTML = MG.levelArt(game.id, game.levels[0]);
+    var d = MG.difficulty.info(MG.difficulty.get(game.id));
+    return el('li', { class: 'tile-card is-' + game.color, 'data-id': game.id }, el('a', { href: game.href, onclick: function (e) { enter(game, e); } },
+      art,
+      d ? el('span', { class: 'badge' }, d.face + ' ' + d.name) : null,
       el('span', { class: 'copy' },
         el('b', { class: 'title' }, game.name),
         el('span', { class: 'about' }, game.about),
@@ -58,16 +75,18 @@
 
     $('#path-list').replaceChildren.apply($('#path-list'), MG.PATH.map(function (step, i) {
       var game = byId(step.game);
-      var done = MG.progress.stars(step.game, step.level) > 0;
+      var done = MG.progress.stepDone(step);
       var isNext = step === sum.next;
-      return el('li', { class: done ? 'is-done' : isNext ? 'is-next' : null }, el('a', { href: game.href, 'aria-current': isNext ? 'step' : null },
+      return el('li', { class: done ? 'is-done' : isNext ? 'is-next' : null }, el('a', {
+        href: game.href, 'aria-current': isNext ? 'step' : null, onclick: function (e) { enter(game, e); }
+      },
         el('span', { class: 'num', 'aria-hidden': 'true' }, done ? '✓' : i + 1),
         el('span', {}, el('b', {}, step.title), el('small', {}, game.name + (done ? ' · done' : isNext ? ' · next' : '')))));
     }));
     $('#path-title').textContent = sum.next ? (got ? 'Your next step' : 'New here? Follow these five steps.') : 'You finished all five first steps!';
 
     var last = byId(MG.store.get('last', ''));
-    $('#main-action').textContent = last ? 'Continue: ' + last.name : 'Play the guitar';
+    $('#main-action').textContent = last ? '▶ Continue: ' + last.name : '🎸 Play the guitar';
     $('#main-action').href = last ? last.href : 'guitar.html';
   }
 

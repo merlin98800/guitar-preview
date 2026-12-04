@@ -112,7 +112,8 @@ function endGame() {
 const chosen = {}; // kept here too, in case this browser cannot save it
 function speedOf({ info }) {
   if (!info.speeds) return null;
-  const id = chosen[info.id] || store.get('speed.' + info.id, '');
+  // The difficulty chosen before playing also sets the speed.
+  const id = window.MG.difficulty.get(info.id) || chosen[info.id] || store.get('speed.' + info.id, '');
   return info.speeds.find(s => s.id === id) || info.speeds[0];
 }
 function speedPicker({ info }) {
@@ -139,25 +140,29 @@ function openPanel(result) {
   const entry = catalog.find(g => g.id === info.id);
   showingResult = !!result;
   if (result) {
-    const next = info.levels[info.levels.findIndex(l => l.id === level.id) + 1];
+    const D = window.MG.difficulty;
+    const next = info.levels.find(l => l.id === D.next(info.id, level.id));
     const goOn = next && result.stars;
+    // The last level of the chosen difficulty: the player may now choose another.
+    const finished = !next && result.stars > 0 && D.done(info.id);
     panel.replaceChildren(
       el('p', { class: 'stars', role: 'img', 'aria-label': `${result.stars} of 3 stars` },
         ...[0, 1, 2].map(i => el('span', { class: i < result.stars ? 'on' : '', style: `animation-delay:${0.15 + i * 0.18}s` }, '★'))),
       el('h2', { tabindex: '-1' }, result.title),
-      el('p', {}, result.text),
+      el('p', {}, finished ? `${result.text} You finished every ${D.info(D.get(info.id)).name} level!` : result.text),
       el('div', { class: 'again' },
         goOn ? app.button(`Next: ${next.name}`, () => begin(next), 'primary big') : null,
-        app.button('Play again', () => begin(level), goOn ? '' : 'primary big'),
-        app.button('All levels', () => openPanel()))
+        finished ? app.button('Choose a new difficulty', () => openPanel(), 'primary big') : null,
+        app.button('Play again', () => begin(level), goOn || finished ? '' : 'primary big'),
+        finished ? null : app.button('All levels', () => openPanel()))
     );
   } else {
+    const chooser = window.MG.levelChooser(info.id, info.levels, begin, () => openPanel(), { tag: 'h3' });
     panel.replaceChildren(
-      el('div', { class: 'banner', style: `--cover:url("${window.MG.base}assets/covers/${info.id}.jpg")` },
-        el('h2', { tabindex: '-1' }, info.name), el('p', {}, entry.about), app.button('How to play', guide.howTo)),
-      info.speeds ? speedPicker(Game) : '',
-      el('h3', {}, 'Choose a level'),
-      el('ul', { class: 'levels' }, ...window.MG.levelCards(info.id, info.levels, begin))
+      window.MG.banner(entry, el('h2', { tabindex: '-1' }, info.name), app.button('How to play', guide.howTo)),
+      // With a difficulty, the speed comes from it instead.
+      info.speeds && !window.MG.difficulty.has(info.id) ? speedPicker(Game) : '',
+      chooser
     );
   }
   window.MG.starBar([entry]);
@@ -238,16 +243,24 @@ function route() {
 
 function showBest() {
   const games = catalog.filter(g => g.group === 'guitar');
-  games.forEach(g => { $(`#best-${g.id}`).textContent = `★ ${progress.total(g)} of ${g.levels.length * 3}`; });
+  const D = window.MG.difficulty;
+  games.forEach(g => {
+    const d = D.info(D.get(g.id));
+    $(`#best-${g.id}`).textContent = `★ ${progress.total(g)} of ${g.levels.length * 3}` + (d ? ` · ${d.face} ${d.name}` : '');
+  });
   window.MG.starBar(games);
 }
 
 function buildHome() {
-  $('#setlist').replaceChildren(...GAMES.map(g => el('li', {},
-    el('a', { href: '#' + g.info.id },
-      el('img', { src: `assets/covers/${g.info.id}.jpg`, alt: '', width: 800, height: 500 }),
+  $('#setlist').replaceChildren(...GAMES.map(g => {
+    const entry = catalog.find(c => c.id === g.info.id);
+    const art = el('span', { class: 'art', 'aria-hidden': 'true' });
+    art.innerHTML = window.MG.levelArt(entry.id, entry.levels[0]);
+    art.firstChild.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    return el('li', {}, el('a', { href: '#' + g.info.id, class: 'is-' + entry.color }, art,
       el('span', { class: 'what' }, el('b', {}, g.info.name), el('small', {}, g.info.tag),
-        el('span', { class: 'best', id: 'best-' + g.info.id }))))));
+        el('span', { class: 'best', id: 'best-' + g.info.id }))));
+  }));
   $('#chords').replaceChildren(...Object.keys(CHORDS).map(name => app.button(name, () => {
     if (!(game instanceof FreePlay)) return;
     const g = game;
@@ -377,5 +390,5 @@ function init() {
 }
 
 /* Wait briefly for the fonts, because they are painted onto the beads. */
-const fonts = document.fonts ? document.fonts.load('700 40px "Readex Pro"').catch(() => null) : Promise.resolve();
+const fonts = document.fonts ? document.fonts.load('700 40px "Fredoka"').catch(() => null) : Promise.resolve();
 Promise.race([fonts, new Promise(r => setTimeout(r, 1500))]).then(init);

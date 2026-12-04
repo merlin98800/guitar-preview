@@ -5,27 +5,102 @@
   var MG = (window.MG = window.MG || {});
 
   MG.GAMES = [
-    { id: 'chords', group: 'guitar', name: 'Chord Builder', href: 'guitar.html#chords', skills: ['chords'],
+    { id: 'chords', color: 'coral', group: 'guitar', name: 'Chord Builder', href: 'guitar.html#chords', skills: ['chords'],
       about: 'Build chords, then play a whole song with them.', levels: ['first', 'open', 'barre', 'speed'] },
-    { id: 'strum', group: 'guitar', name: 'Strum Along', href: 'guitar.html#strum', skills: ['rhythm', 'chords'],
+    { id: 'strum', color: 'sun', group: 'guitar', name: 'Strum Along', href: 'guitar.html#strum', skills: ['rhythm', 'chords'],
       about: 'Strum in time with a band as picks fly down the strings.', levels: ['first-light', 'cedar-road', 'night-train'] },
-    { id: 'comets', group: 'guitar', name: 'Note Comets', href: 'guitar.html#comets', skills: ['notes'],
+    { id: 'comets', color: 'sky', group: 'guitar', name: 'Note Comets', href: 'guitar.html#comets', skills: ['notes'],
       about: 'Find each note on the neck before its comet lands.', levels: ['open', 'first', 'sharp', 'read'] },
-    { id: 'echo', group: 'guitar', name: 'Echo Me', href: 'guitar.html#echo', skills: ['ear', 'notes'],
+    { id: 'echo', color: 'grape', group: 'guitar', name: 'Echo Me', href: 'guitar.html#echo', skills: ['ear', 'notes'],
       about: 'Listen to a melody, then play it back.', levels: ['gentle', 'all', 'ear'] },
 
-    { id: 'rhythm', group: 'music', name: 'Play the Rhythm', href: 'rhythm/index.html', skills: ['rhythm'],
+    { id: 'rhythm', color: 'berry', group: 'music', name: 'Play the Rhythm', href: 'rhythm/index.html', skills: ['rhythm'],
       about: 'Clap, pat, tap and snap along with your rhythm coach.', levels: ['s1', 's2', 's3', 's4', 's5', 's6', 's7a', 's7b'] },
-    { id: 'memory', group: 'music', name: 'Instrument Memory', href: 'memory/index.html', skills: ['instruments', 'ear'],
+    { id: 'memory', color: 'mint', group: 'music', name: 'Instrument Memory', href: 'memory/index.html', skills: ['instruments', 'ear'],
       about: 'Match the pairs and hear every instrument you find.', levels: ['easy', 'intermediate', 'difficult', 'advanced', 'mastery'] },
-    { id: 'missing', group: 'music', name: 'Find the Missing Instrument', href: 'missing/index.html', skills: ['instruments'],
+    { id: 'missing', color: 'ocean', group: 'music', name: 'Find the Missing Instrument', href: 'missing/index.html', skills: ['instruments'],
       about: 'The curtain closes and one instrument disappears. Which one?',
       levels: ['rock-easy', 'rock-hard', 'quartet-easy', 'quartet-hard', 'orchestra-easy', 'orchestra-hard'] },
-    { id: 'lyrics', group: 'music', name: 'Fill in the Lyrics', href: 'lyrics/index.html', skills: ['songs'],
+    { id: 'lyrics', color: 'pink', group: 'music', name: 'Fill in the Lyrics', href: 'lyrics/index.html', skills: ['songs'],
       about: 'Put the missing word back into the song.', levels: ['choose', 'hint', 'type'] },
-    { id: 'compose', group: 'music', name: 'Construct Your Song', href: 'compose/index.html', skills: ['songs', 'notes'],
+    { id: 'compose', color: 'lime', group: 'music', name: 'Construct Your Song', href: 'compose/index.html', skills: ['songs', 'notes'],
       about: 'Write a melody on guitar or piano and save it.', levels: ['guitar', 'piano'] }
   ];
+
+  /* Each game's levels, split into three difficulties. A player chooses one before
+     playing. It stays until they finish all its levels, or reset it.
+     Construct Your Song has no difficulty: it is a free songwriting tool. */
+  MG.DIFFICULTIES = [
+    { id: 'easy', name: 'Easy', face: '🐣', about: 'Just starting out', color: 'mint' },
+    { id: 'medium', name: 'Medium', face: '🦊', about: 'I know a little', color: 'sun' },
+    { id: 'hard', name: 'Hard', face: '🦁', about: 'Give me a challenge!', color: 'berry' }
+  ];
+  var TIERS = {
+    chords: { easy: ['first'], medium: ['open'], hard: ['barre', 'speed'] },
+    strum: { easy: ['first-light'], medium: ['cedar-road'], hard: ['night-train'] },
+    comets: { easy: ['open', 'first'], medium: ['sharp'], hard: ['read'] },
+    echo: { easy: ['gentle'], medium: ['all'], hard: ['ear'] },
+    rhythm: { easy: ['s1', 's2', 's3'], medium: ['s4', 's5', 's6'], hard: ['s7a', 's7b'] },
+    memory: { easy: ['easy', 'intermediate'], medium: ['difficult', 'advanced'], hard: ['mastery'] },
+    missing: { easy: ['rock-easy', 'quartet-easy'], medium: ['orchestra-easy', 'rock-hard'], hard: ['quartet-hard', 'orchestra-hard'] },
+    lyrics: { easy: ['choose'], medium: ['hint'], hard: ['type'] }
+  };
+
+  MG.difficulty = {
+    has: function (game) { return !!TIERS[game]; },
+    info: function (id) { return MG.DIFFICULTIES.filter(function (d) { return d.id === id; })[0] || null; },
+    /* The chosen difficulty's id, or '' when none is chosen. */
+    get: function (game) {
+      var id = MG.store.get('difficulty.' + game, '');
+      return TIERS[game] && TIERS[game][id] ? id : '';
+    },
+    set: function (game, id) { MG.store.set('difficulty.' + game, id); },
+    /* The difficulty that has this level, or ''. */
+    tierOf: function (game, level) {
+      return Object.keys(TIERS[game] || {}).filter(function (d) { return TIERS[game][d].indexOf(level) >= 0; })[0] || '';
+    },
+    /* The level ids of one difficulty, in order. */
+    levels: function (game, id) { return (TIERS[game] && TIERS[game][id || MG.difficulty.get(game)]) || []; },
+    /* Every level has at least one star. */
+    done: function (game, id) {
+      var list = MG.difficulty.levels(game, id);
+      return list.length > 0 && list.every(function (l) { return MG.progress.stars(game, l) > 0; });
+    },
+    /* A difficulty can be chosen when none is chosen yet, or the chosen one is finished. */
+    canChoose: function (game) {
+      return MG.difficulty.has(game) && (!MG.difficulty.get(game) || MG.difficulty.done(game));
+    },
+    /* Clears the choice and the stars of the chosen difficulty. */
+    reset: function (game) {
+      MG.difficulty.levels(game).forEach(function (l) { MG.store.set('stars.' + game + '.' + l, 0); });
+      MG.store.set('difficulty.' + game, '');
+    },
+    /* Three big buttons. onPick(id) runs after the choice is saved. */
+    picker: function (game, onPick) {
+      var el = MG.el;
+      return el('div', { class: 'diff-picker', role: 'group', 'aria-label': 'Choose a difficulty' },
+        MG.DIFFICULTIES.map(function (d) {
+          var n = MG.difficulty.levels(game, d.id).length;
+          var done = MG.difficulty.done(game, d.id);
+          return el('button', {
+            type: 'button', class: 'diff is-' + d.color, 'data-difficulty': d.id,
+            onclick: function () { MG.difficulty.set(game, d.id); onPick(d.id); }
+          }, el('span', { class: 'diff-face', 'aria-hidden': 'true' }, d.face),
+            el('b', {}, d.name), el('span', {}, d.about),
+            el('small', {}, done ? 'Finished ✓' : n + (n === 1 ? ' level' : ' levels')));
+        }).reduce(function (frag, b) { frag.appendChild(b); return frag; }, document.createDocumentFragment()));
+    },
+    /* The level after this one in the same difficulty, or null. */
+    next: function (game, level) {
+      if (!MG.difficulty.has(game)) {
+        var all = MG.GAMES.filter(function (g) { return g.id === game; })[0].levels;
+        return all[all.indexOf(level) + 1] || null;
+      }
+      var list = MG.difficulty.levels(game);
+      var i = list.indexOf(level);
+      return i >= 0 ? list[i + 1] || null : null;
+    }
+  };
 
   MG.SKILLS = [
     ['all', 'All games'], ['chords', 'Chords'], ['rhythm', 'Rhythm'], ['notes', 'Notes'],
@@ -62,13 +137,21 @@
         s.stars += MG.progress.total(g);
         s.maxStars += g.levels.length * 3;
       });
-      s.next = MG.PATH.filter(function (p) { return !MG.progress.stars(p.game, p.level); })[0] || null;
+      s.next = MG.PATH.filter(function (p) { return !MG.progress.stepDone(p); })[0] || null;
       return s;
+    },
+    /* A beginner step is done once it has a star. It is skipped when the player
+       chose a harder difficulty for that game. */
+    stepDone: function (p) {
+      if (MG.progress.stars(p.game, p.level) > 0) return true;
+      var d = MG.difficulty.get(p.game);
+      return !!d && MG.difficulty.levels(p.game, d).indexOf(p.level) < 0;
     },
     played: function (id) { MG.store.set('last', id); },
     reset: function () {
       MG.GAMES.forEach(function (g) {
         g.levels.forEach(function (l) { MG.store.set('stars.' + g.id + '.' + l, 0); });
+        MG.store.set('difficulty.' + g.id, '');
       });
       MG.store.set('last', '');
     }

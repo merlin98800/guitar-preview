@@ -55,8 +55,8 @@ function rosetteTexture() {
       g.strokeStyle = color; g.lineWidth = width * unit;
       g.beginPath(); g.arc(0, 0, r * unit, 0, 7); g.stroke();
     };
-    ring(0.565, 0.25, '#2a120c');
-    const colors = ['#f2d9a4', '#8a2f3f', '#e2a24c', '#31504a'];
+    ring(0.565, 0.25, '#2b1a4f');
+    const colors = ['#fff3d6', '#ff5c8a', '#ffcf33', '#4cc3ff'];
     const n = 72;
     for (let i = 0; i < n; i++) {
       g.save();
@@ -102,7 +102,7 @@ export function beadTexture(label, color, hollow) {
         g.lineWidth = 6; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke();
       }
       g.fillStyle = hollow ? '#fff' : '#210a24';
-      g.font = `700 ${String(label).length > 1 ? 62 : 80}px "Readex Pro", sans-serif`;
+      g.font = `700 ${String(label).length > 1 ? 62 : 80}px "Fredoka", sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(label, 80, 86);
     }));
@@ -127,26 +127,43 @@ function bodyShape() {
 
 function buildGuitar() {
   const root = new THREE.Group();
-  const spruce = wood('#d9974a', '#8f4f1d', '#f6c983', 620, 3, 0.27, 0.16);
-  const rosewood = wood('#4a1f14', '#180605', '#8a4327', 420, 26, 0.5, 0.3);
-  const ebony = wood('#1b1211', '#050303', '#4c342d', 260, 6, 1.6, 0.4);
-  const mahogany = wood('#6b3019', '#33120a', '#a8592f', 300, 10, 0.8, 0.4);
-  const gloss = (map, o) => new THREE.MeshPhysicalMaterial({ map, roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.3, ...o });
+  // Cartoon wood: bright colours with only a few bold grain lines.
+  const spruce = wood('#f7b867', '#d98b3c', '#ffd79a', 260, 3, 0.27, 0.16);
+  const rosewood = wood('#8a3a22', '#5e2412', '#b0532e', 160, 26, 0.5, 0.3);
+  const ebony = wood('#5a2e1a', '#43200f', '#7a4126', 40, 6, 1.6, 0.4);
+  const mahogany = wood('#d9773a', '#b45a26', '#f09a5a', 50, 10, 0.8, 0.4);
+  // Cel shading: three flat tones instead of a smooth fade.
+  const steps = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat);
+  steps.minFilter = steps.magFilter = THREE.NearestFilter;
+  steps.needsUpdate = true;
+  const toon = o => new THREE.MeshToonMaterial({ gradientMap: steps, ...o });
   const M = {
-    top: gloss(spruce), side: gloss(rosewood), neck: gloss(mahogany),
-    board: new THREE.MeshStandardMaterial({ map: ebony, roughness: 0.5 }),
-    bridge: new THREE.MeshStandardMaterial({ map: rosewood, roughness: 0.45 }),
-    bone: new THREE.MeshStandardMaterial({ color: 0xf6ead2, roughness: 0.35 }),
-    metal: new THREE.MeshStandardMaterial({ color: 0xe9dcc0, metalness: 1, roughness: 0.2 }),
-    gold: new THREE.MeshStandardMaterial({ color: 0xe2a84f, metalness: 1, roughness: 0.24 }),
-    pearl: new THREE.MeshPhysicalMaterial({ color: 0xfff6ea, roughness: 0.2, iridescence: 1, clearcoat: 1 }),
-    dark: new THREE.MeshBasicMaterial({ color: 0x0a0306 })
+    top: toon({ map: spruce }), side: toon({ map: rosewood }), neck: toon({ map: mahogany }),
+    board: toon({ map: ebony }),
+    bridge: toon({ map: rosewood }),
+    bone: toon({ color: 0xfff7e6 }),
+    metal: toon({ color: 0xe9e4f5 }),
+    gold: toon({ color: 0xffcf33 }),
+    pearl: toon({ color: 0xffffff, emissive: 0x554466 }),
+    dark: new THREE.MeshBasicMaterial({ color: 0x3a1240 }),
+    ink: new THREE.MeshBasicMaterial({ color: 0x3a1240 })
+  };
+  // A thick ink outline: the back faces, pushed out along their normals.
+  const inkLine = new THREE.MeshBasicMaterial({ color: 0x3a1240, side: THREE.BackSide });
+  inkLine.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * 0.045;');
   };
   const add = (geo, mat, x = 0, y = 0, z = 0, parent = root) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
     m.castShadow = m.receiveShadow = true;
     parent.add(m);
+    return m;
+  };
+  const outlined = m => {
+    const line = new THREE.Mesh(m.geometry, inkLine);
+    line.raycast = () => {}; // never picked
+    m.add(line);
     return m;
   };
   const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -160,26 +177,27 @@ function buildGuitar() {
   hole.absarc(0, HOLE_Y, 0.43, 0, Math.PI * 2, true);
   const holed = outline.clone();
   holed.holes.push(hole);
-  add(extrude(holed, 0.98), M.side, 0, 0, -0.99);
+  outlined(add(extrude(holed, 0.98), M.side, 0, 0, -0.99));
   add(new THREE.ShapeGeometry(holed, 64), M.top).castShadow = false;
   add(new THREE.CircleGeometry(0.43, 48), M.dark, 0, HOLE_Y, -0.1);
   const points = outline.getSpacedPoints(220).map(p => new THREE.Vector3(p.x, p.y, 0));
   points.pop();
   const edge = new THREE.CatmullRomCurve3(points, true);
-  add(new THREE.TubeGeometry(edge, 260, 0.032, 8, true), M.bone);
-  add(new THREE.TubeGeometry(edge, 260, 0.026, 6, true), M.bone, 0, 0, -0.98);
-  const inner = add(new THREE.TubeGeometry(edge, 260, 0.009, 4, true), M.bridge, 0, -5.8 * 0.035, 0.003);
+  // Ink edges drawn round the top and back, like a cartoon.
+  add(new THREE.TubeGeometry(edge, 260, 0.05, 8, true), M.ink);
+  add(new THREE.TubeGeometry(edge, 260, 0.04, 6, true), M.ink, 0, 0, -0.98);
+  const inner = add(new THREE.TubeGeometry(edge, 260, 0.018, 4, true), M.bone, 0, -5.8 * 0.035, 0.003);
   inner.scale.set(0.965, 0.965, 1);
-  const rosette = add(new THREE.CircleGeometry(0.72, 72), new THREE.MeshPhysicalMaterial({
-    map: rosetteTexture(), transparent: true, roughness: 0.4, clearcoat: 1
+  const rosette = add(new THREE.CircleGeometry(0.72, 72), toon({
+    map: rosetteTexture(), transparent: true
   }), 0, HOLE_Y, 0.004);
   rosette.castShadow = false;
   rosette.geometry.dispose();
   rosette.geometry = new THREE.RingGeometry(0.43, 0.72, 72);
 
   // Bridge
-  add(box(1.75, 0.26, 0.07), M.bridge, 0, -6.57, 0.035);
-  add(box(0.78, 0.3, 0.12), M.bridge, 0, -6.6, 0.06);
+  outlined(add(box(1.75, 0.26, 0.07), M.bridge, 0, -6.57, 0.035));
+  outlined(add(box(0.78, 0.3, 0.12), M.bridge, 0, -6.6, 0.06));
   add(box(0.7, 0.035, 0.15), M.bone, 0, -SCALE, 0.08);
   add(box(0.7, 0.05, 0.13), M.bone, 0, -6.69, 0.07);
 
@@ -189,9 +207,9 @@ function buildGuitar() {
     s.moveTo(-topHalf, y0); s.lineTo(topHalf, y0); s.lineTo(bottomHalf, y1); s.lineTo(-bottomHalf, y1);
     return s;
   };
-  add(extrude(trapezoid(0.23, 0.28, 0.05, -3.3), 0.14, 0.03), M.neck, 0, 0, -0.17);
+  outlined(add(extrude(trapezoid(0.23, 0.28, 0.05, -3.3), 0.14, 0.03), M.neck, 0, 0, -0.17));
   add(box(0.4, 0.5, 0.8), M.neck, 0, -3.1, -0.5);
-  add(extrude(trapezoid(0.262, 0.325, 0, -4.36), 0.075), M.board, 0, 0, 0.003);
+  outlined(add(extrude(trapezoid(0.262, 0.325, 0, -4.36), 0.075), M.board, 0, 0, 0.003));
   add(box(0.525, 0.06, 0.115), M.bone, 0, 0.03, 0.06);
   for (let n = 1; n <= 19; n++) {
     const y = fretY(n);
@@ -224,7 +242,7 @@ function buildGuitar() {
     slot.absarc(x, 0.42, 0.06, Math.PI, Math.PI * 2, false);
     hs.holes.push(slot);
   });
-  add(extrude(hs, 0.18, 0.012), M.side, 0, 0, -0.18, head);
+  outlined(add(extrude(hs, 0.18, 0.012), M.side, 0, 0, -0.18, head));
   [0.56, 0.94, 1.32].forEach(y => [-1, 1].forEach(side => {
     const roller = add(new THREE.CylinderGeometry(0.042, 0.042, 0.22, 16), M.bone, side * 0.18, y, -0.07, head);
     const shaft = add(new THREE.CylinderGeometry(0.016, 0.016, 0.2, 10), M.gold, side * 0.46, y, -0.1, head);
@@ -378,8 +396,9 @@ export class Stage {
     const renderer = this.renderer = new THREE.WebGLRenderer({
       canvas: canvasEl, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true
     });
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.95;
+    // Cartoon colours stay bright and saturated without film-style tone mapping.
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.canvas = canvasEl;
@@ -442,7 +461,9 @@ export class Stage {
     this.rim.position.set(5, 2.5, 2.5);
     const violet = new THREE.PointLight(0x8f5bff, 30, 22);
     violet.position.set(-5, -4, 2);
-    this.scene.add(key, key.target, this.rim, violet);
+    // Fill light, so the shaded side of the toon guitar stays colourful.
+    const fill = new THREE.HemisphereLight(0xfff4e0, 0xb05a9a, 1.4);
+    this.scene.add(key, key.target, this.rim, violet, fill);
   }
 
   buildBackdrop() {
@@ -452,37 +473,36 @@ export class Stage {
       vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = vec4(position.xy, 1., 1.); }',
       fragmentShader: `varying vec2 v; uniform float uTime, uEnergy, uAspect;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
-        // One spotlight beam from a lamp above the stage.
-        float beam(vec2 p, float x, float angle, float width) {
-          vec2 d = p - vec2(x, 1.12);
-          float a = atan(d.x, -d.y) - angle;
-          return exp(-a * a / width) * exp(-length(d) * 1.1);
+        // A four-pointed cartoon twinkle.
+        float twinkle(vec2 f, float r) {
+          f = abs(f);
+          return smoothstep(r, r * .8, pow(f.x, .5) + pow(f.y, .5));
         }
         void main() {
-          vec2 p = vec2((v.x - .5) * uAspect, v.y);
-          vec3 c = mix(vec3(.030, .008, .040), vec3(.105, .025, .115), smoothstep(0., 1., v.y));
-          float glow = exp(-2.6 * length(p - vec2(uAspect * .18, .48)));
-          c += vec3(.34, .07, .16) * glow * (.75 + uEnergy);
-          c += vec3(.10, .04, .26) * exp(-2.4 * length(p - vec2(-uAspect * .4, .2)));
-          float s = uTime * .16;
-          float power = .30 + uEnergy * .5;
-          c += vec3(1., .62, .38) * beam(p, -uAspect * .32, .42 + sin(s) * .16, .012) * power;
-          c += vec3(1., .32, .42) * beam(p, uAspect * .12, -.12 + sin(s * 1.3 + 2.) * .2, .009) * power;
-          c += vec3(.62, .40, 1.) * beam(p, uAspect * .4, -.5 + sin(s * .9 + 4.) * .15, .014) * power;
-          // Out-of-focus lights
-          for (int i = 0; i < 3; i++) {
-            float k = 3. + float(i) * 1.7;
-            vec2 q = p * k + vec2(uTime * .015 * (float(i) + 1.), uTime * .02);
+          // Worked out in sRGB colours, then converted at the end.
+          vec2 p = vec2((v.x - .5) * uAspect, v.y - .5);
+          vec2 d = p - vec2(uAspect * .18, .02);
+          vec3 c = mix(vec3(.29, .11, .31), vec3(.52, .22, .55), v.y);  // brand plum
+          // Turning sun rays behind the guitar
+          float a = atan(d.y, d.x) / 6.2831853 + uTime * .006;
+          float ray = step(.5, fract(a * 22.));
+          c = mix(c, c + vec3(.08, .04, .07), ray * smoothstep(1.8, .1, length(d)));
+          // Warm glow that grows with the music
+          c = mix(c, vec3(1., .69, .6), clamp(exp(-3.2 * length(d)) * (.45 + uEnergy * .4), 0., .8));  // peach glow
+          // Polka dots drifting up
+          vec2 g = fract(vec2(p.x * 12., p.y * 12. - uTime * .25)) - .5;
+          c += vec3(.06, .05, .08) * smoothstep(.12, .09, length(g));
+          // Twinkling stars
+          for (int i = 0; i < 2; i++) {
+            float k = 4. + float(i) * 2.5;
+            vec2 q = p * k + vec2(0., uTime * .03 * (float(i) + 1.));
             vec2 id = floor(q);
-            vec2 f = fract(q) - .5 - (vec2(hash(id), hash(id + 7.)) - .5) * .6;
-            float r = .05 + .13 * hash(id + 3.);
-            float on = step(.72, hash(id + 11.)) * (.5 + .5 * sin(uTime + hash(id) * 40.));
-            c += mix(vec3(1., .5, .3), vec3(.7, .4, 1.), hash(id + 5.)) * smoothstep(r, r * .8, length(f)) * on * .045;
+            vec2 f = fract(q) - .5 - (vec2(hash(id), hash(id + 7.)) - .5) * .5;
+            float on = step(.7, hash(id + 11.)) * (.55 + .45 * sin(uTime * 2. + hash(id) * 40.));
+            c = mix(c, mix(vec3(1., .85, .7), vec3(1., .6, .8), hash(id + 5.)), twinkle(f, .42 + .2 * hash(id + 3.)) * on);
           }
-          c *= .3;
-          c *= 1. - .5 * pow(length(v - .5) * 1.25, 3.);
-          c += (hash(v * 913. + fract(uTime)) - .5) * .003;
-          gl_FragColor = vec4(c, 1.);
+          c *= 1. - .25 * pow(length(v - .5) * 1.3, 3.);
+          gl_FragColor = vec4(pow(clamp(c, 0., 1.), vec3(2.2)), 1.);
           #include <colorspace_fragment>
         }`
     }));

@@ -6,12 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Guitar and Music Games | Guitarlessonslb</title>
 <meta name="description" content="Free games from Guitarlessonslb: play a 3D guitar, build chords, learn rhythm, train your ear and write songs.">
-<meta name="theme-color" content="#14061a">
+<meta name="theme-color" content="#4a1d4e">
 <link rel="icon" href="assets/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Readex+Pro:wght@160..700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
 <link rel="stylesheet" href="shared/styles.css">
+<link rel="stylesheet" href="shared/game.css">
 </head>
 <body class="hub">
 <a class="skip" href="#games">Skip to the games</a>
@@ -22,31 +23,88 @@
 </header>
 <main>
   <section class="hero">
+    <i class="cloud c1" aria-hidden="true"></i><i class="cloud c2" aria-hidden="true"></i><i class="cloud c3" aria-hidden="true"></i>
     <div class="wrap">
-      <h1>Learn guitar <em>by playing.</em></h1>
-      <p class="lead">Strum a 3D guitar, build your first chords, find the beat and write your own songs.</p>
-      <div class="row">
-        <a class="btn primary big" id="main-action" href="guitar.html">Play the guitar</a>
-        <a class="btn big" href="#games">See all games</a>
+      <div>
+        <h1>Learn guitar <em>by playing!</em></h1>
+        <p class="lead">Strum a 3D guitar, build your first chords, find the beat and write your own songs.</p>
+        <div class="row">
+          <a class="btn primary big" id="main-action" href="guitar.html">🎸 Play the guitar</a>
+          <a class="btn big" href="#games">See all games</a>
+        </div>
+      </div>
+      <div class="mascot" aria-hidden="true">
+        <div class="sunburst"></div>
+        <svg viewBox="0 0 500 560">
+          <defs>
+            <linearGradient id="body-paint" x1="0" y1="0" x2=".6" y2="1">
+              <stop offset="0" stop-color="#ffc8a9"/><stop offset="1" stop-color="#ff8c7f"/>
+            </linearGradient>
+          </defs>
+          <g class="buddy" stroke-linejoin="round" stroke-linecap="round">
+            <!-- A single-cutaway guitar, the shape of the Guitarlessonslb logo -->
+            <g transform="translate(250 290) scale(1.12) rotate(-12) translate(-250 -290)">
+              <!-- Tuning pegs and headstock -->
+              <g fill="#fff3e6" stroke="#3a1240" stroke-width="5">
+                <circle cx="216" cy="38" r="9"/><circle cx="214" cy="62" r="9"/><circle cx="212" cy="86" r="9"/>
+                <circle cx="286" cy="36" r="9"/><circle cx="288" cy="60" r="9"/><circle cx="290" cy="84" r="9"/>
+              </g>
+              <path d="M233 106 L225 34 Q223 17 240 15 L262 12 Q279 11 279 28 L269 106 Z" fill="#6d2a72" stroke="#3a1240" stroke-width="6"/>
+              <!-- Body -->
+              <path d="M236 262 C196 250 158 262 156 300 C154 330 178 344 176 366 C132 392 128 506 250 512 C372 506 368 392 324 366 C322 344 340 326 336 296 C334 270 316 262 302 272 C290 282 280 290 264 280 L264 262 Z"
+                fill="url(#body-paint)" stroke="#3a1240" stroke-width="7"/>
+              <path d="M178 402 C162 430 170 474 204 490" fill="none" stroke="#fff3e6" stroke-width="9" opacity=".55"/>
+              <path d="M172 300 C172 284 186 274 200 272" fill="none" stroke="#fff3e6" stroke-width="7" opacity=".55"/>
+              <!-- Neck and fingerboard -->
+              <rect x="235" y="100" width="31" height="206" rx="5" fill="#5a2e1a" stroke="#3a1240" stroke-width="6"/>
+              <rect x="234" y="99" width="33" height="8" rx="3" fill="#fff3e6" stroke="#3a1240" stroke-width="3"/>
+              <g stroke="#e9d3c2" stroke-width="3"><path d="M238 134h25M238 164h25M238 191h25M238 215h25M238 237h25M238 257h25M238 275h25"/></g>
+              <g fill="#fff3e6"><circle cx="250.5" cy="178" r="4"/><circle cx="250.5" cy="226" r="4"/><circle cx="250.5" cy="266" r="4"/></g>
+              <!-- Face -->
+              <g class="blink"><ellipse cx="214" cy="322" rx="15" ry="19" fill="#fff" stroke="#3a1240" stroke-width="5"/><circle cx="218" cy="326" r="7.5" fill="#3a1240"/><circle cx="221" cy="322" r="3" fill="#fff"/></g>
+              <g class="blink"><ellipse cx="290" cy="322" rx="15" ry="19" fill="#fff" stroke="#3a1240" stroke-width="5"/><circle cx="294" cy="326" r="7.5" fill="#3a1240"/><circle cx="297" cy="322" r="3" fill="#fff"/></g>
+              <ellipse cx="196" cy="356" rx="13" ry="7" fill="#e8507a" opacity=".55"/><ellipse cx="308" cy="356" rx="13" ry="7" fill="#e8507a" opacity=".55"/>
+              <path d="M234 350 Q252 374 270 350 Z" fill="#4a1240" stroke="#3a1240" stroke-width="5"/>
+              <!-- Pickups, bridge and knobs -->
+              <g fill="#fff3e6" stroke="#3a1240" stroke-width="5">
+                <rect x="222" y="388" width="57" height="26" rx="7"/><rect x="222" y="430" width="57" height="26" rx="7"/>
+              </g>
+              <g fill="#3a1240"><circle cx="231" cy="401" r="2.6"/><circle cx="239" cy="401" r="2.6"/><circle cx="247" cy="401" r="2.6"/><circle cx="255" cy="401" r="2.6"/><circle cx="263" cy="401" r="2.6"/><circle cx="271" cy="401" r="2.6"/>
+                <circle cx="231" cy="443" r="2.6"/><circle cx="239" cy="443" r="2.6"/><circle cx="247" cy="443" r="2.6"/><circle cx="255" cy="443" r="2.6"/><circle cx="263" cy="443" r="2.6"/><circle cx="271" cy="443" r="2.6"/></g>
+              <rect x="216" y="466" width="69" height="11" rx="5" fill="#e9d3e6" stroke="#3a1240" stroke-width="4"/>
+              <rect x="221" y="484" width="59" height="9" rx="4" fill="#e9d3e6" stroke="#3a1240" stroke-width="4"/>
+              <g fill="#6d2a72" stroke="#3a1240" stroke-width="4"><circle cx="318" cy="436" r="11"/><circle cx="334" cy="466" r="11"/><circle cx="302" cy="482" r="11"/><circle cx="318" cy="294" r="7"/></g>
+              <!-- Strings -->
+              <g stroke="#fff8ef" stroke-width="1.8"><path d="M241.5 104V486M245.1 104V486M248.7 104V486M252.3 104V486M255.9 104V486M259.5 104V486"/></g>
+            </g>
+          </g>
+          <!-- Floating notes -->
+          <g stroke="#3a1240" stroke-width="4" font-family="Fredoka, sans-serif" font-weight="700" paint-order="stroke">
+            <text class="note-a" x="60" y="150" font-size="70" fill="#ffb199">♪</text>
+            <text class="note-b" x="385" y="130" font-size="80" fill="#fff3e6">♫</text>
+            <text class="note-c" x="415" y="340" font-size="60" fill="#ff8ad8">♪</text>
+            <text class="note-a" x="40" y="430" font-size="58" fill="#c79bff">♫</text>
+          </g>
+        </svg>
       </div>
     </div>
   </section>
 
   <section class="wrap" id="path" aria-labelledby="path-title">
-    <h2 id="path-title">New here? Follow these five steps.</h2>
+    <h2 class="section-title" data-icon="🚀" id="path-title">New here? Follow these five steps.</h2>
     <ol class="path" id="path-list"></ol>
   </section>
 
   <section class="wrap" id="games" aria-labelledby="games-title">
-    <h2 id="games-title">What would you like to learn?</h2>
+    <h2 class="section-title" data-icon="🎮" id="games-title">What would you like to learn?</h2>
     <div class="chips" id="filters" role="group" aria-label="Show games for"></div>
     <p class="sr" id="shown" role="status"></p>
     <section class="group" data-group="guitar">
-      <div class="group-title"><h3>Guitar games</h3><p>Play these on the 3D guitar.</p></div>
+      <div class="group-title"><h3>🎸 Guitar games</h3><p>Play these on the 3D guitar.</p></div>
       <ul class="cards guitar"></ul>
     </section>
     <section class="group" data-group="music">
-      <div class="group-title"><h3>Music skills</h3><p>Rhythm, instruments, lyrics and songwriting.</p></div>
+      <div class="group-title"><h3>🎵 Music skills</h3><p>Rhythm, instruments, lyrics and songwriting.</p></div>
       <ul class="cards music"></ul>
     </section>
   </section>
@@ -59,8 +117,11 @@
     <button class="link" id="reset" type="button">Reset my stars</button>
   </div>
 </div></footer>
+<dialog id="pick" aria-labelledby="pick-title"></dialog>
+<script>window.MG = { base: "" };</script>
 <script src="shared/ui.js"></script>
 <script src="shared/catalog.js"></script>
+<script src="shared/tutorials.js"></script>
 <script src="hub.js"></script>
 </body>
 </html>

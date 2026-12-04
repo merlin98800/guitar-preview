@@ -101,7 +101,8 @@
   var game = null, current = null, timers = MG.makeTimers();
 
   function drawLevels() {
-    $('#level-list').replaceChildren.apply($('#level-list'), MG.levelCards(game.id, game.levels, function (level) { play(level); }));
+    $('#chooser-slot').replaceChildren(MG.levelChooser(game.id, game.levels, function (level) { play(level); }, drawLevels,
+      { heading: game.heading }));
     MG.starBar(MG.GAMES.filter(function (g) { return g.id === game.id; }));
   }
 
@@ -142,14 +143,11 @@
     game = options;
     var info = MG.GAMES.filter(function (g) { return g.id === options.id; })[0];
     var screen = $('#start-screen');
-    screen.appendChild(el('div', { class: 'banner', style: '--cover:url("' + MG.base + 'assets/covers/' + info.id + '.jpg")' },
-      el('h1', {}, info.name),
-      el('p', {}, info.about),
+    screen.appendChild(MG.banner(info, el('h1', {}, info.name),
       el('button', { type: 'button', class: 'btn', id: 'how', onclick: MG.guide.howTo }, 'How to play')));
     var choose = el('div', { class: 'choose' });
     if (options.extra) choose.appendChild(options.extra);
-    choose.appendChild(el('h2', {}, options.heading || 'Choose a level'));
-    choose.appendChild(el('ul', { class: 'levels', id: 'level-list' }));
+    choose.appendChild(el('div', { id: 'chooser-slot' }));
     if (options.after) choose.appendChild(options.after);
     screen.appendChild(choose);
 
@@ -185,16 +183,23 @@
     if (!current) return;
     timers.clear();
     MG.progress.save(game.id, current.id, result.stars);
-    var next = game.levels[game.levels.indexOf(current) + 1];
+    var nextId = MG.difficulty.next(game.id, current.id);
+    var next = game.levels.filter(function (l) { return l.id === nextId; })[0];
+    // The last level of the chosen difficulty: the player may now choose another.
+    var finished = MG.difficulty.has(game.id) && result.stars > 0 && MG.difficulty.done(game.id) && !next;
     var box = $('#result');
     var again = el('button', { type: 'button', class: 'btn', onclick: function () { play(current, true); } }, 'Play again');
     var row = el('div', { class: 'row' });
     if (next && result.stars) {
       row.appendChild(el('button', { type: 'button', class: 'btn primary', id: 'next-level', onclick: function () { play(next); } }, 'Next: ' + next.name));
+    } else if (finished) {
+      row.appendChild(el('button', { type: 'button', class: 'btn primary', id: 'new-difficulty', onclick: showLevels }, 'Choose a new difficulty'));
     } else again.classList.add('primary');
     row.appendChild(again);
-    row.appendChild(el('button', { type: 'button', class: 'btn', onclick: showLevels }, 'All levels'));
-    box.replaceChildren(starRow(result.stars, 'big'), el('h2', { id: 'result-title' }, result.title), el('p', {}, result.text), row);
+    if (!finished) row.appendChild(el('button', { type: 'button', class: 'btn', onclick: showLevels }, 'All levels'));
+    var text = result.text;
+    if (finished) text += ' You finished every ' + MG.difficulty.info(MG.difficulty.get(game.id)).name + ' level!';
+    box.replaceChildren(starRow(result.stars, 'big'), el('h2', { id: 'result-title' }, result.title), el('p', {}, text), row);
     box.showModal();
     if (result.stars) MG.fx.confetti();
   }

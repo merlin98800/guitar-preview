@@ -294,7 +294,7 @@
       { text: 'Now tap the same strings in the same order.', art: function () {
         return rect(0, 0, 320, 190, '#6fcf86') + stringRows([5, 4, 3, 2], 60, 50, 2) + hand(200, 104);
       } },
-      { text: 'Copy it right and the tune grows by one note. You have three hearts.', art: function () {
+      { text: 'Copy it right and the tune grows by one note. You have three hearts. On Easy, mistakes are free!', art: function () {
         return rect(0, 0, 320, 190, '#6fcf86') + emoji(80, 120, '🦜', 70) + words(210, 80, '❤️ ❤️ ❤️', 30, RED) + words(210, 130, '♪ ♪ ♪ +♪', 28, INK);
       } }
     ],

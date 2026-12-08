@@ -27,6 +27,7 @@
   function starsFor(won, lives) { return won ? lives : 0; }
   MG.parrot = { STRINGS: STRINGS, LEVELS: LEVELS, grow: grow, starsFor: starsFor, tune: function () { return tune.slice(); } };
 
+  var slips = 0; // wrong strings; on Easy they cost no heart
   var level = null, tune = [], step = 0, lives = LIVES, listening = false, singing = 0, guitar = null, session = 0;
 
   function pad(s) { return $('.string-pad[data-string="' + s + '"]'); }
@@ -39,6 +40,7 @@
   function sound(s, when) { MG.audio.playPitch('guitar', STRINGS[s].midi, when || 0, 1.4); }
 
   function hearts() {
+    $('#hearts').hidden = MG.arcade.gentle();
     var row = [];
     for (var i = 0; i < LIVES; i++) row.push(el('span', { class: i < lives ? null : 'lost' }, '❤️'));
     $('#hearts').replaceChildren.apply($('#hearts'), row);
@@ -94,8 +96,8 @@
           talk('Squawk! You did it!');
           MG.arcade.later(function () {
             MG.arcade.finish({
-              stars: starsFor(true, lives), title: 'You copied ' + goal + ' notes!',
-              text: lives === LIVES ? 'Not one mistake. The parrot wants to be your band mate!' : 'The parrot is dancing. Try with no mistakes for three stars!'
+              stars: MG.arcade.gentle() ? MG.arcade.gentleStars(slips) : starsFor(true, lives), title: 'You copied ' + goal + ' notes!',
+              text: !slips ? 'Not one mistake. The parrot wants to be your band mate!' : 'The parrot is dancing. Try with no mistakes for three stars!'
             });
           }, 1300);
         } else {
@@ -109,7 +111,8 @@
     } else {
       listening = false;
       setPads(false);
-      lives--;
+      slips++;
+      if (!MG.arcade.gentle()) lives--;
       hearts();
       $('#parrot').className = 'parrot big-emoji is-sad';
       MG.audio.feedback(false);
@@ -155,6 +158,7 @@
       level = which;
       var me = ++session;
       lives = LIVES;
+      slips = 0;
       tune = grow(grow([], level.id), level.id);
       guitar = MG.audio.loadPlayable('guitar');
       drawStrings();

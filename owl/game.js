@@ -44,19 +44,18 @@
   }
   function top(step) { return 68 - step * 5; } // % from the top of the scene
 
-  var level = null, notes = [], flies = [], caught = 0, wrong = 0, lives = LIVES, streak = 0, spawned = 0;
+  var level = null, notes = [], flies = [], caught = 0, wrong = 0, lives = LIVES, streak = 0, spawned = 0, escaped = 0;
   var clock = 0, last = 0, frame = 0, over = true, paused = false, nextSpawn = 0, speed = 1;
 
   MG.owl = {
     LEVELS: LEVELS, letter: letter, midi: midi, ledger: ledger, makeNotes: makeNotes, starsFor: starsFor,
     flies: function () { return flies; },
     target: function () { return target(); },
-    state: function () { return { caught: caught, lives: lives, wrong: wrong, over: over }; }
+    state: function () { return { caught: caught, lives: lives, wrong: wrong, escaped: escaped, speed: speed, over: over }; }
   };
 
-  function hearts() { return new Array(lives + 1).join('❤️') + new Array(LIVES - lives + 1).join('🤍'); }
   function stats() {
-    MG.arcade.stats({ Caught: caught + '/' + LEVELS[level.id].count, Lives: hearts() });
+    MG.arcade.stats({ Caught: caught + '/' + LEVELS[level.id].count, Lives: MG.arcade.hearts(lives, LIVES) });
     MG.arcade.progress(caught, LEVELS[level.id].count, 'Caught ' + caught + ' of ' + LEVELS[level.id].count);
   }
 
@@ -128,14 +127,22 @@
   }
 
   function escape(f) {
-    lives--;
+    escaped++;
     streak = 0;
+    // A miss slows the next fireflies a little. On Easy, no life is lost and the firefly comes back later.
+    if (MG.arcade.gentle()) {
+      speed = Math.min(1.35, speed * 1.12);
+      if (notes.length - spawned < 3 && escaped <= LEVELS[level.id].count) notes.push(f.step);
+    } else {
+      lives--;
+      speed = Math.min(1.15, speed * 1.06);
+    }
     f.node.classList.add('is-gone');
     remove(f);
     owlDoes('is-oops');
     A.tone(520, 0, 0.35, 0.18, 'sine', 260);
     var s = f.step;
-    MG.say('Whoosh! That one was ' + letter(s) + '. ' + (onLine(s) && s >= 0 && s <= 8 ? 'Lines: Every Good Bird Does Fly.' : s > 0 && s < 8 ? 'Spaces spell F A C E.' : 'Count the steps from the lines.'), 'bad');
+    MG.say('Whoosh! That one was ' + letter(s) + '. ' + (MG.arcade.gentle() ? 'It will fly back! ' : '') + (onLine(s) && s >= 0 && s <= 8 ? 'Lines: Every Good Bird Does Fly.' : s > 0 && s < 8 ? 'Spaces spell F A C E.' : 'Count the steps from the lines.'), 'bad');
     stats();
     mark();
     check();
@@ -163,7 +170,7 @@
     }
     caught++;
     streak++;
-    speed = Math.max(0.7, speed * 0.97);
+    speed = Math.max(0.7, Math.min(speed, 1.1) * 0.97);
     f.node.classList.add('is-caught');
     remove(f);
     owlDoes('is-catch');
@@ -187,7 +194,7 @@
     won = lives > 0;
     MG.arcade.later(function () {
       MG.arcade.finish({
-        stars: starsFor(won, lives, wrong, caught, L.count),
+        stars: MG.arcade.gentle() ? MG.arcade.gentleStars(escaped + wrong / 2) : starsFor(won, lives, wrong, caught, L.count),
         title: won ? 'You caught ' + caught + ' fireflies!' : 'The fireflies got away',
         text: won ? (wrong ? 'Lines: Every Good Bird Does Fly. Spaces: F A C E.' : 'You named every note. A real note reader!')
           : 'Tip: find the line or space first, then say its letter.'
@@ -199,7 +206,7 @@
     var L = LEVELS[level.id];
     over = false;
     paused = false;
-    caught = wrong = streak = spawned = 0;
+    caught = wrong = streak = spawned = escaped = 0;
     lives = LIVES;
     speed = 1;
     clock = 0;

@@ -85,6 +85,9 @@
 #guide[open] { animation: guide-in .45s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes guide-in { from { transform: scale(.7); opacity: 0; } }
 #guide header, #guide footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 22px; }
+#guide-voice { flex: none; display: grid; place-items: center; width: 46px; height: 46px; margin-left: auto; border: var(--edge); border-radius: 50%; background: #fff; font-size: 1.3rem; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+#guide-voice[aria-pressed="false"] { background: var(--card-2); opacity: .75; }
+#guide-voice + #guide-skip { margin-left: 0; }
 #guide-skip { flex: none; min-height: 46px; padding: 0 10px; border: 0; background: none; font-weight: 800 !important; text-decoration: underline !important; text-underline-offset: .25em; }
 #guide-art { border-block: 3px solid var(--ink); background: radial-gradient(circle at 18px 18px, rgb(255 255 255 / .1) 3px, transparent 4px) 0 0 / 36px 36px, #4a1d4e; }
 #guide-art svg { display: block; width: 100%; max-height: 46vh; font-family: var(--body); }

@@ -421,6 +421,50 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--be
 .text-page h2 { margin-top: 32px; }
 
 /* Tablets */
+/* ---------- Game feel: reading aloud, streaks, stickers and today's game ---------- */
+/* Tapping the message line reads it aloud. */
+.feedback.can-speak { cursor: pointer; }
+.feedback.can-speak::after { content: "🔊"; flex: none; margin-left: 10px; font-size: .9em; opacity: .6; }
+.feedback.can-speak:empty::after { content: none; }
+/* A cheer for right answers in a row */
+.cheer { position: fixed; z-index: 60; top: 22%; left: 50%; translate: -50% 0; padding: 10px 22px; border: var(--edge); border-radius: 999px;
+  background: linear-gradient(var(--sun-hi, #ffe27a), var(--sun, #ffc43d)); color: var(--ink); font: 700 clamp(1.2rem, 4vw, 1.7rem) var(--display);
+  box-shadow: 0 5px 0 var(--ink); white-space: nowrap; pointer-events: none; animation: cheer 1.6s ease-out forwards; }
+@keyframes cheer { 0% { transform: scale(.4); opacity: 0; } 15% { transform: scale(1.12); opacity: 1; } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: translateY(-40px); opacity: 0; } }
+/* Stickers: a level's picture with a white edge, like a real sticker */
+.sticker { display: grid; place-items: center; aspect-ratio: 320 / 190; overflow: hidden; border: 4px solid #fff; border-radius: 14px; background: var(--tone, var(--grape));
+  box-shadow: 0 0 0 3px var(--ink), 0 4px 0 3px var(--ink); }
+.sticker svg { display: block; width: 100%; height: 100%; }
+.sticker * { animation: none !important; }
+.sticker.is-shiny { position: relative; }
+.sticker.is-shiny::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .75) 45%, transparent 60%);
+  background-size: 260% 100%; animation: shine 2.6s ease-in-out infinite !important; }
+@keyframes shine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+.sticker.is-empty { border-style: dashed; border-color: var(--ink-2); background: var(--card-2); color: var(--ink-2); font: 700 1.6rem var(--display); box-shadow: none; opacity: .7; }
+/* The result screen */
+.result-news { display: grid; justify-items: center; gap: 10px; margin: 6px auto 4px; animation: bounce-in .6s .3s both cubic-bezier(.2, 1.6, .4, 1); }
+.result-news .sticker { width: min(180px, 50vw); rotate: -4deg; }
+.result-news b { font: 700 1.15rem var(--display); }
+.result-best { margin: 4px 0 0; font: 700 1.05rem var(--display); color: var(--ink-2); }
+#result .result-best.is-new { color: var(--ink); font-size: 1.25rem; }
+#result .result-row .btn.small { align-self: center; }
+/* The sticker book on the main page */
+.sticker-book { margin-bottom: 26px; border: var(--edge); border-radius: var(--r); background: var(--card); box-shadow: 0 4px 0 var(--ink); }
+.sticker-book summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 18px; cursor: pointer; list-style: none; }
+.sticker-book summary::-webkit-details-marker { display: none; }
+.sticker-book summary::before { content: "📒"; display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: var(--edge); border-radius: 12px; background: linear-gradient(#ffe27a, #ffc43d); font-size: 1.2rem; }
+.sticker-book summary::after { content: "▾"; font-size: 1.3rem; transition: transform .2s; }
+.sticker-book[open] summary::after { transform: rotate(180deg); }
+.sticker-book h2 { font-size: 1.25rem; }
+.sticker-count { margin-left: auto; padding: 4px 12px; border: var(--edge); border-radius: 999px; background: #fff; font: 700 .95rem var(--display); white-space: nowrap; }
+.sticker-note { padding: 0 18px; color: var(--ink-2); }
+.sticker-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; padding: 6px 18px 20px; }
+.sticker-page { padding: 12px; border: var(--edge); border-radius: 18px; background: var(--card-2); }
+.sticker-page h3 { margin: 0 0 10px; font-size: 1rem; }
+.sticker-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 4px; list-style: none; }
+/* Today's game on the main page */
+.tile-card .today { position: absolute; top: 12px; left: 12px; padding: 4px 12px; border: var(--edge); border-radius: 999px; background: linear-gradient(#ffe27a, #ffc43d); font: 700 .9rem var(--display); box-shadow: 0 3px 0 var(--ink); animation: nudge 1.6s ease-in-out infinite; }
+.tile-card.is-today a { box-shadow: 0 0 0 5px #ffc43d, var(--lift); }
 @media (max-width: 1000px) {
   .path { grid-template-columns: 1fr 1fr; }
   .cards.music > li { grid-column: span 3; }
@@ -439,6 +483,8 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--be
   .bar { gap: 6px; padding-block: 8px; }
   .bar .btn.small { padding-inline: 12px; font-size: .86rem; }
   .brand span { display: none; }
+  .bar nav a { padding-inline: 9px; }
+  .sticker-pages { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
   /* A small banner, so the games are on the first screen */
   .hero { margin-bottom: 18px; }
   .hero .wrap { grid-template-columns: minmax(0, 1fr) 104px; min-height: 0; padding-block: 12px 14px; gap: 10px; }

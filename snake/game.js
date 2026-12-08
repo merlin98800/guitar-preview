@@ -55,13 +55,14 @@
   });
 
   var tail = null, level = null, snake = [], dir = { x: 1, y: 0 }, turns = [], food = [], bar = [], grow = 0;
+  var slips = 0, slow = 1; // mistakes so far; the snake slows a little after each one
   var lives = LIVES, bars = 0, clock = 0, nextStep = 0, last = 0, frame = 0, over = true, paused = false, singing = false;
   var canvas = null, pen = null, cell = 40;
 
   MG.snake = {
     LEVELS: LEVELS, NOTES: NOTES, fits: fits, makeFood: makeFood, starsFor: starsFor, noteSvg: noteSvg,
     state: function () {
-      return { snake: snake, dir: dir, food: food, bar: bar, used: used(), lives: lives, bars: bars, singing: singing, over: over };
+      return { snake: snake, dir: dir, food: food, bar: bar, used: used(), lives: lives, slips: slips, slow: slow, bars: bars, singing: singing, over: over };
     },
     turn: function (name) { turn(name); },
     step: function () { step(); },
@@ -74,10 +75,9 @@
   };
 
   function used() { return bar.reduce(function (a, k) { return a + NOTES[k].beats; }, 0); }
-  function hearts() { return new Array(lives + 1).join('❤️') + new Array(LIVES - lives + 1).join('🤍'); }
   function stats() {
     var L = LEVELS[level.id];
-    MG.arcade.stats({ Bars: bars + '/' + L.bars, Lives: hearts() });
+    MG.arcade.stats({ Bars: bars + '/' + L.bars, Lives: MG.arcade.hearts(lives, LIVES) });
     MG.arcade.progress(bars, L.bars, 'Bar ' + Math.min(bars + 1, L.bars) + ' of ' + L.bars);
   }
 
@@ -130,7 +130,7 @@
     if (grow > 0) { grow--; tail = null; } else tail = snake.pop();
     if (bitten) {
       if (LEVELS[level.id].bite) {
-        lives--;
+        slip();
         stats();
         MG.say('Ouch! The snake bit its tail. Turn before you bump.', 'bad');
         A.tone(200, 0, 0.25, 0.25, 'square', 120);
@@ -140,6 +140,13 @@
     }
     var meal = food.filter(function (f) { return f.x === head.x && f.y === head.y; })[0];
     if (meal) eat(meal);
+  }
+
+  /* A mistake: on Easy it costs no life. Either way the snake slows down a little. */
+  function slip() {
+    slips++;
+    slow = Math.min(MG.arcade.gentle() ? 1.35 : 1.2, slow * 1.08);
+    if (!MG.arcade.gentle()) lives--;
   }
 
   function shake() {
@@ -152,7 +159,7 @@
     var n = NOTES[meal.kind], left = BAR - used();
     food = food.filter(function (f) { return f !== meal; });
     if (n.beats > left) {
-      lives--;
+      slip();
       stats();
       shake();
       A.tone(160, 0, 0.3, 0.25, 'sawtooth', 90);
@@ -198,6 +205,7 @@
       if (over) return;
       bars++;
       singing = false;
+      slow = Math.max(1, slow * 0.94);
       bar = [];
       grow = 0;
       snake = snake.slice(0, BASE);
@@ -227,8 +235,8 @@
     over = true;
     cancelAnimationFrame(frame);
     MG.arcade.finish({
-      stars: starsFor(true, lives), title: 'You filled ' + bars + ' bars!',
-      text: lives === LIVES ? 'Every bar had exactly 4 beats. Perfect!' : 'Remember: a bar holds 4 beats. Count before you eat!'
+      stars: MG.arcade.gentle() ? MG.arcade.gentleStars(slips) : starsFor(true, lives), title: 'You filled ' + bars + ' bars!',
+      text: !slips ? 'Every bar had exactly 4 beats. Perfect!' : 'Remember: a bar holds 4 beats. Count before you eat!'
     });
   }
 
@@ -338,7 +346,7 @@
     if (over) return;
     var dt = Math.min(0.05, (ts - (last || ts)) / 1000);
     last = ts;
-    var tick = LEVELS[level.id].tick / 1000;
+    var tick = LEVELS[level.id].tick * slow / 1000;
     if (!paused) {
       clock += dt;
       if (!singing && clock >= nextStep) {
@@ -355,6 +363,8 @@
     over = false;
     paused = singing = false;
     lives = LIVES;
+    slips = 0;
+    slow = 1;
     bars = 0;
     bar = [];
     grow = 0;

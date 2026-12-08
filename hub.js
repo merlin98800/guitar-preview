@@ -31,13 +31,26 @@
     box.showModal();
   }
 
+  /* One play-and-learn game is picked for each day, so there is always a clear place to start.
+     Games with stars still to win come first. */
+  function todayId() {
+    var fun = MG.GAMES.filter(function (g) { return g.group === 'fun'; });
+    var open = fun.filter(function (g) { return MG.progress.total(g) < g.levels.length * 3; });
+    var list = open.length ? open : fun, now = new Date();
+    var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+    return list.length ? list[day % list.length].id : '';
+  }
+  var today = '';
+
   function card(game) {
     var stars = MG.progress.total(game), max = game.levels.length * 3;
     var art = el('span', { class: 'art', 'aria-hidden': 'true' });
     art.innerHTML = MG.levelArt(game.id, game.levels[0]);
     var d = MG.difficulty.info(MG.difficulty.get(game.id));
-    return el('li', { class: 'tile-card is-' + game.color, 'data-id': game.id }, el('a', { href: playHref(game), onclick: function (e) { enter(game, e); } },
+    var isToday = game.id === today;
+    return el('li', { class: 'tile-card is-' + game.color + (isToday ? ' is-today' : ''), 'data-id': game.id }, el('a', { href: playHref(game), onclick: function (e) { enter(game, e); } },
       art,
+      isToday ? el('span', { class: 'today' }, '⭐ Today’s game') : null,
       d ? el('span', { class: 'badge' }, d.face + ' ' + d.name) : null,
       el('span', { class: 'copy' },
         el('b', { class: 'title' }, game.name),
@@ -49,10 +62,13 @@
 
   function drawGames() {
     var shown = 0;
+    today = todayId();
     document.querySelectorAll('.group').forEach(function (group) {
       var games = MG.GAMES.filter(function (g) {
         return g.group === group.getAttribute('data-group') && (skill === 'all' || g.skills.indexOf(skill) >= 0);
       });
+      // Today's game comes first, where it is seen straight away.
+      if (skill === 'all') games.sort(function (a, b) { return (b.id === today) - (a.id === today); });
       group.hidden = !games.length;
       shown += games.length;
       var list = group.querySelector('.cards');
@@ -95,9 +111,31 @@
     $('#main-action').href = last ? last.href : 'guitar.html';
   }
 
+  /* The sticker book: every level is a sticker, grey until it has a star. */
+  function drawStickers() {
+    var got = 0, all = 0;
+    var pages = MG.GAMES.map(function (game) {
+      var row = el('ul', { class: 'sticker-row' });
+      game.levels.forEach(function (level) {
+        var n = MG.progress.stars(game.id, level);
+        all++;
+        if (n) got++;
+        var art = el('span', { class: 'sticker' + (n === 3 ? ' is-shiny' : n ? '' : ' is-empty'), 'aria-hidden': 'true' });
+        if (n) art.innerHTML = MG.levelArt(game.id, level);
+        else art.textContent = '?';
+        row.appendChild(el('li', { 'aria-label': n ? (n === 3 ? 'Shiny sticker' : 'Sticker') : 'Empty space' }, art));
+      });
+      return el('section', { class: 'sticker-page is-' + game.color }, el('h3', {}, game.name), row);
+    });
+    $('#sticker-pages').replaceChildren.apply($('#sticker-pages'), pages);
+    $('#sticker-count').textContent = got + ' of ' + all;
+    $('#sticker-count').setAttribute('aria-label', got + ' of ' + all + ' stickers');
+  }
+
   function drawAll() {
     drawGames();
     drawProgress();
+    drawStickers();
   }
 
   var sure = false;

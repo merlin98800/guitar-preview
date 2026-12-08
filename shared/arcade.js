@@ -132,6 +132,8 @@
     timers.clear();
     game.stop();
     current = level;
+    MG.streak.reset();
+    MG.voice.stop();
     MG.progress.played(game.id);
     // This runs from a tap, so it is the moment to allow sound.
     MG.audio.unlock().catch(function () { /* the game explains if it needs sound */ });
@@ -203,31 +205,58 @@
     });
   }
 
+  /* The sticker a level gives, shown on the result screen and in the main page's sticker book. */
+  function sticker(levelId, shiny, label) {
+    var art = el('span', { class: 'sticker' + (shiny ? ' is-shiny' : ''), role: 'img', 'aria-label': label });
+    art.innerHTML = MG.levelArt(game.id, levelId);
+    return art;
+  }
+
+  /* What is new since the last time: a sticker, a shiny sticker, or a best score. */
+  function news(before, stars) {
+    if (!stars) return before ? el('p', { class: 'result-best' }, 'Your best: ' + new Array(before + 1).join('★')) : null;
+    if (!before) return el('div', { class: 'result-news' }, sticker(current.id, stars === 3, 'New sticker'),
+      el('b', {}, stars === 3 ? '✨ A shiny new sticker for your book!' : '🎉 A new sticker for your book!'));
+    if (stars === 3 && before < 3) return el('div', { class: 'result-news' }, sticker(current.id, true, 'Shiny sticker'),
+      el('b', {}, '✨ Your sticker is shiny now!'));
+    if (stars > before) return el('p', { class: 'result-best is-new' }, '⭐ New best!');
+    return el('p', { class: 'result-best' }, 'Your best: ' + new Array(before + 1).join('★'));
+  }
+
   /* result: { stars, title, text } */
   function finish(result) {
     if (!current) return;
     timers.clear();
+    var before = MG.progress.stars(game.id, current.id);
     MG.progress.save(game.id, current.id, result.stars);
     var nextId = MG.difficulty.next(game.id, current.id);
     var next = game.levels.filter(function (l) { return l.id === nextId; })[0];
     // The last level of the chosen difficulty: the player may now choose another.
     var finished = MG.difficulty.has(game.id) && result.stars > 0 && MG.difficulty.done(game.id) && !next;
     var box = $('#result');
-    var again = el('button', { type: 'button', class: 'btn', onclick: function () { play(current, true); } }, 'Play again');
-    var row = el('div', { class: 'row' });
+    // One big button for the best next step; the others are smaller.
+    var again = el('button', { type: 'button', class: 'btn big', id: 'play-again', onclick: function () { play(current, true); } }, '🔁 Play again');
+    var row = el('div', { class: 'row result-row' });
     if (next && result.stars) {
-      row.appendChild(el('button', { type: 'button', class: 'btn primary', id: 'next-level', onclick: function () { play(next); } }, 'Next: ' + next.name));
+      row.appendChild(el('button', { type: 'button', class: 'btn primary big', id: 'next-level', onclick: function () { play(next); } }, '▶ Next: ' + next.name));
     } else if (finished) {
-      row.appendChild(el('button', { type: 'button', class: 'btn primary', id: 'new-difficulty', onclick: function () { MG.difficulty.ask(game.id); showLevels(); } }, 'Choose a new difficulty'));
+      row.appendChild(el('button', { type: 'button', class: 'btn primary big', id: 'new-difficulty', onclick: function () { MG.difficulty.ask(game.id); showLevels(); } }, 'Choose a new difficulty'));
     } else again.classList.add('primary');
     row.appendChild(again);
-    if (!finished) row.appendChild(el('button', { type: 'button', class: 'btn', onclick: showLevels }, 'All levels'));
+    if (!finished) row.appendChild(el('button', { type: 'button', class: 'btn small', onclick: showLevels }, 'All levels'));
     var text = result.text;
     if (finished) text += ' You finished every ' + MG.difficulty.info(MG.difficulty.get(game.id)).name + ' level!';
-    box.replaceChildren(starRow(result.stars, 'big'), el('h2', { id: 'result-title' }, result.title), el('p', {}, text), row);
+    box.replaceChildren(starRow(result.stars, 'big'), el('h2', { id: 'result-title' }, result.title), news(before, result.stars) || '',
+      el('p', {}, text), row);
     box.showModal();
     if (result.stars) MG.fx.confetti();
+    MG.voice.speak(result.title);
   }
+
+  /* Easy is gentle: a mistake costs no life, the game slows down a little and a missed
+     one comes back, so every round can be finished. Stars come from the slips. */
+  function gentle() { return !!current && MG.difficulty.tierOf(game.id, current.id) === 'easy'; }
+  function gentleStars(slips) { return slips <= 1 ? 3 : slips <= 3 ? 2 : 1; }
 
   MG.arcade = {
     init: init,
@@ -239,7 +268,7 @@
     /* The bar at the top of the screen. */
     progress: function (value, max, text) { if (current) MG.bar(value, max, text); },
     stats: function (values) {
-      $('#stats').replaceChildren.apply($('#stats'), Object.keys(values).map(function (k) {
+      $('#stats').replaceChildren.apply($('#stats'), Object.keys(values).filter(function (k) { return values[k] !== null; }).map(function (k) {
         return el('div', {}, el('span', {}, k), el('b', {}, values[k]));
       }));
     },
@@ -247,6 +276,12 @@
     award: function (level, stars) {
       var before = MG.progress.stars(game.id, level);
       return MG.progress.save(game.id, level, stars) > before;
+    },
+    gentle: gentle,
+    gentleStars: gentleStars,
+    /* Hearts for the stats, or nothing in a gentle round. */
+    hearts: function (lives, max) {
+      return gentle() ? null : new Array(lives + 1).join('❤️') + new Array(max - lives + 1).join('🤍');
     },
     calm: calm
   };

@@ -38,19 +38,19 @@
     return lives === LIVES && wrong <= 2 ? 3 : lives >= 2 ? 2 : 1;
   }
 
-  var level = null, bugs = [], caught = 0, wrong = 0, lives = LIVES, streak = 0, lastFret = 0, born = 0;
+  var level = null, bugs = [], caught = 0, wrong = 0, lives = LIVES, streak = 0, lastFret = 0, born = 0, escaped = 0;
+  var ease = 1; // more time for each bug after a miss, a little less after catches
   var clock = 0, last = 0, frame = 0, over = true, paused = false, nextBug = 0;
 
   MG.spider = {
     LEVELS: LEVELS, makeSpot: makeSpot, starsFor: starsFor,
     bugs: function () { return bugs; },
-    state: function () { return { caught: caught, wrong: wrong, lives: lives, over: over }; }
+    state: function () { return { caught: caught, wrong: wrong, lives: lives, escaped: escaped, ease: ease, over: over }; }
   };
 
-  function hearts() { return new Array(lives + 1).join('❤️') + new Array(LIVES - lives + 1).join('🤍'); }
   function stats() {
     var n = LEVELS[level.id].count;
-    MG.arcade.stats({ Bugs: caught + '/' + n, Lives: hearts() });
+    MG.arcade.stats({ Bugs: caught + '/' + n, Lives: MG.arcade.hearts(lives, LIVES) });
     MG.arcade.progress(caught, n, 'Caught ' + caught + ' of ' + n);
   }
 
@@ -75,7 +75,7 @@
     var node = el('div', { class: 'bug', style: 'left:' + fretX(spot.fret) + '%; top:' + stringY(spot.string) + '%', 'data-fret': spot.fret, 'data-string': spot.string },
       el('i', { class: 'ring' }), el('b', {}, MG.pick(BUGS)));
     $('#bugs').appendChild(node);
-    bugs.push({ string: spot.string, fret: spot.fret, born: clock, node: node, id: ++born });
+    bugs.push({ string: spot.string, fret: spot.fret, born: clock, life: LEVELS[level.id].life * ease, node: node, id: ++born });
   }
 
   function gone(b) {
@@ -98,17 +98,21 @@
     if (!paused) {
       clock += dt;
       var L = LEVELS[level.id];
-      if (bugs.length < L.most && clock >= nextBug && caught + bugs.length < L.count + LIVES) {
+      var more = MG.arcade.gentle() ? caught + bugs.length < L.count : caught + bugs.length < L.count + LIVES;
+      if (bugs.length < L.most && clock >= nextBug && more) {
         spawn();
         nextBug = clock + L.every;
       }
       bugs.slice().forEach(function (b) {
-        var left = 1 - (clock - b.born) / L.life;
+        var left = 1 - (clock - b.born) / (b.life || L.life);
         b.node.style.setProperty('--p', Math.max(0, left));
         b.node.classList.toggle('is-late', left < 0.3);
         if (left <= 0) {
-          lives--;
+          escaped++;
           streak = 0;
+          // On Easy no life is lost: another bug comes instead.
+          if (MG.arcade.gentle()) ease = Math.min(1.5, ease * 1.15);
+          else { lives--; ease = Math.min(1.25, ease * 1.08); }
           b.node.classList.add('is-away');
           gone(b);
           A.tone(600, 0, 0.3, 0.12, 'sine', 900);
@@ -147,6 +151,7 @@
     }
     caught++;
     streak++;
+    ease = Math.max(1, ease * 0.97);
     mine.node.classList.add('is-caught');
     gone(mine);
     spiderTo(mine);
@@ -166,7 +171,7 @@
     var won = lives > 0;
     MG.arcade.later(function () {
       MG.arcade.finish({
-        stars: starsFor(won, lives, wrong, caught, L.count),
+        stars: MG.arcade.gentle() ? MG.arcade.gentleStars(escaped + wrong / 2) : starsFor(won, lives, wrong, caught, L.count),
         title: won ? 'Itsy caught ' + caught + ' bugs!' : 'The bugs got away',
         text: won ? 'One finger for each fret: fret 1 is finger 1, fret 4 is finger 4.' : 'Tip: look at the fret number, then tap that finger.'
       });
@@ -176,7 +181,8 @@
   function begin() {
     var L = LEVELS[level.id];
     over = paused = false;
-    caught = wrong = streak = lastFret = 0;
+    caught = wrong = streak = lastFret = escaped = 0;
+    ease = 1;
     lives = LIVES;
     clock = last = 0;
     nextBug = 1;

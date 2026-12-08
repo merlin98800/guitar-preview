@@ -133,6 +133,7 @@
   function close() {
     if (!showing) return;
     showing = false;
+    MG.voice.stop();
     if (box.open) box.close();
     host.resume();
     var then = after;
@@ -149,6 +150,27 @@
     $('#guide-next').textContent = last ? 'Let’s play!' : 'Next';
     $('#guide-skip').hidden = last;
     Array.prototype.forEach.call($('#guide-dots').children, function (d, i) { d.className = i <= at ? 'on' : ''; });
+    MG.voice.speak(step.text);
+  }
+
+  /* The speaker button: reads the step aloud, and turns reading on or off. */
+  function voiceButton() {
+    if (!MG.voice.can()) return null;
+    var b = el('button', { type: 'button', id: 'guide-voice', class: 'guide-voice' });
+    function show() {
+      var on = MG.voice.on();
+      b.textContent = on ? '🔊' : '🔈';
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Reading aloud: on' : 'Reading aloud: off');
+      b.title = on ? 'Reading aloud. Tap to stop.' : 'Tap to hear the words';
+    }
+    b.addEventListener('click', function () {
+      MG.voice.set(!MG.voice.on());
+      show();
+      if (MG.voice.on()) MG.voice.speak(steps[at].text);
+    });
+    show();
+    return b;
   }
 
   function move(by) {
@@ -168,6 +190,7 @@
     at = 0;
     box.replaceChildren(
       el('header', {}, el('h2', { id: 'guide-title' }, 'How to play ' + (game ? game.name : 'the guitar')),
+        voiceButton(),
         el('button', { type: 'button', id: 'guide-skip', onclick: close }, 'Skip')),
       el('div', { id: 'guide-art' }),
       el('div', { class: 'guide-words', role: 'status', 'aria-live': 'polite' },

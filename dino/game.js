@@ -36,19 +36,19 @@
   function starsFor(score) { return score >= 0.9 ? 3 : score >= 0.75 ? 2 : score >= 0.5 ? 1 : 0; }
 
   var level = null, beats = [], rocks = [], start = 0, frame = 0, cleared = 0, oops = 0, lives = LIVES, over = true, session = 0;
+  var bumps = 0, extra = 0; // rocks missed; extra seconds of timing allowed after a bump on Easy
   var jumpAt = -9, bumpAt = -9, canvas = null, pen = null, W = 0, H = 0, puffs = [];
 
   MG.dino = {
     LEVELS: LEVELS, makeBeats: makeBeats, judge: judge, starsFor: starsFor,
     rocks: function () { return rocks; },
-    state: function () { return { cleared: cleared, oops: oops, lives: lives, over: over, start: start }; }
+    state: function () { return { cleared: cleared, oops: oops, lives: lives, bumps: bumps, over: over, start: start }; }
   };
 
   function beatLen() { return 60 / LEVELS[level.id].bpm; }
   function air() { return Math.min(0.55, beatLen() * 0.8); }
-  function hearts() { return new Array(lives + 1).join('❤️') + new Array(LIVES - lives + 1).join('🤍'); }
   function stats() {
-    MG.arcade.stats({ Jumps: cleared + '/' + rocks.length, Lives: hearts() });
+    MG.arcade.stats({ Jumps: cleared + '/' + rocks.length, Lives: MG.arcade.hearts(lives, LIVES) });
     MG.arcade.progress(cleared, rocks.length, 'Jumped ' + cleared + ' of ' + rocks.length);
   }
 
@@ -227,9 +227,12 @@
     if (over) return;
     var now = A.heardTime(), L = LEVELS[level.id];
     rocks.forEach(function (r) {
-      if (!r.done && now > r.t + Math.max(L.window, air() * 0.3)) {
+      if (!r.done && now > r.t + Math.max(L.window + extra, air() * 0.3)) {
         r.done = 'miss';
-        lives--;
+        bumps++;
+        // On Easy a bump costs no life, and the next jumps may be a little early or late.
+        if (MG.arcade.gentle()) extra = Math.min(0.08, extra + 0.03);
+        else lives--;
         bumpAt = now;
         A.tone(150, 0, 0.3, 0.4, 'square', 70);
         MG.say(lives ? 'Bump! Jump right on the big beat: ONE!' : 'Bump!', 'bad');
@@ -260,7 +263,7 @@
     jumpAt = now;
     puffs.push({ t: now, x: W * 0.22 });
     if (when < start + (beats.filter(function (x) { return x.bar === 0; }).length - 0.5) * beatLen()) return; // still counting in
-    var i = judge(rocks, when, LEVELS[level.id].window);
+    var i = judge(rocks, when, LEVELS[level.id].window + extra);
     if (i < 0) {
       oops++;
       MG.say('Hop! Save your jumps for beat 1.');
@@ -287,7 +290,7 @@
     cancelAnimationFrame(frame);
     var score = Math.max(0, (cleared - oops * 0.5) / rocks.length);
     MG.arcade.finish({
-      stars: starsFor(score), title: 'You jumped ' + cleared + ' of ' + rocks.length + ' rocks!',
+      stars: MG.arcade.gentle() ? Math.max(1, starsFor(score)) : starsFor(score), title: 'You jumped ' + cleared + ' of ' + rocks.length + ' rocks!',
       text: oops > 2 ? 'Lots of extra hops! Jump only on beat 1.' : score >= 0.9 ? 'You can feel beat 1. Great rhythm!' : 'Tip: count out loud and jump on every ONE.'
     });
   }
@@ -296,7 +299,8 @@
     var mine = ++session;
     MG.audio.stopAll();
     cancelAnimationFrame(frame);
-    cleared = oops = 0;
+    cleared = oops = bumps = 0;
+    extra = 0;
     lives = LIVES;
     rocks = [];
     beats = [];

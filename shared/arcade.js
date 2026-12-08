@@ -193,7 +193,7 @@
     if (next && result.stars) {
       row.appendChild(el('button', { type: 'button', class: 'btn primary', id: 'next-level', onclick: function () { play(next); } }, 'Next: ' + next.name));
     } else if (finished) {
-      row.appendChild(el('button', { type: 'button', class: 'btn primary', id: 'new-difficulty', onclick: showLevels }, 'Choose a new difficulty'));
+      row.appendChild(el('button', { type: 'button', class: 'btn primary', id: 'new-difficulty', onclick: function () { MG.difficulty.ask(game.id); showLevels(); } }, 'Choose a new difficulty'));
     } else again.classList.add('primary');
     row.appendChild(again);
     if (!finished) row.appendChild(el('button', { type: 'button', class: 'btn', onclick: showLevels }, 'All levels'));

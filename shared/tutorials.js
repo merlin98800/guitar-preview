@@ -112,6 +112,62 @@
       sizes.map(function (s, i) { return g(60 + i * 200, 70 - i * 10, anim('t-pulse', words(0, 0, '♪', s, i ? '#ffc8a9' : WHITE))); }).join('');
   }
 
+  var EDGE = 'stroke="' + INK + '" stroke-width="3"';
+  /* Tuning Turtle */
+  function bench() { return rect(0, 0, 320, 190, '#c9ec9f'); }
+  function headstock(x, y, label) {
+    return g(x, y, rect(-50, -26, 100, 52, '#8a5226', 18, EDGE) + words(0, 10, label, 28, WHITE) +
+      g(-58, -6, anim('t-pulse', circle(0, 0, 13, '#ffcf33', EDGE) + line(0, -7, 0, 7, INK, 3))));
+  }
+  function tunerArt(x, y, deg) {
+    var r = deg * Math.PI / 180;
+    return '<path d="M' + (x - 64) + ' ' + y + 'A64 64 0 0 1 ' + (x + 64) + ' ' + y + 'Z" fill="#fff" ' + EDGE + '/>' +
+      words(x, y - 40, '✓', 18, '#1f9c66') + line(x, y, x + Math.sin(r) * 54, y - Math.cos(r) * 54, INK, 4);
+  }
+  /* Finger Spider: frets 1 to 4, each 60 wide. lit: frets with a numbered finger. */
+  function fretRow(y, color, lit, spiderAt) {
+    var out = rect(60, y - 22, 250, 44, '#4a2417') + rect(60, y - 22, 8, 44, '#f6ead2');
+    for (var f = 1; f <= 4; f++) out += line(68 + f * 60, y - 22, 68 + f * 60, y + 22, '#cfc2ae', 4);
+    out += line(60, y, 310, y, color, 5);
+    (lit || []).forEach(function (n) { out += circle(38 + n * 60, y, 13, GOLD, 'stroke="' + INK + '" stroke-width="2.5"') + words(38 + n * 60, y + 6, n, 16, INK); });
+    if (spiderAt) out += emoji(38 + spiderAt * 60, y + 11, '🕷️', 30);
+    return out;
+  }
+  function fingerRow(y, asked) {
+    return [1, 2, 3, 4].map(function (n, i) {
+      return g(26 + i * 72, y, rect(0, 0, 60, 66, asked === n ? GOLD : '#ffdcb8', 22, EDGE) + words(30, 42, n, 30, INK));
+    }).join('');
+  }
+  /* Owl's Music Tree: five branches, 24 apart, from y 40 to 136. */
+  function branches() {
+    var out = rect(0, 0, 320, 190, '#cdeeff');
+    for (var i = 0; i < 5; i++) out += line(20, 40 + i * 24, 300, 40 + i * 24, '#8a5a2c', 5);
+    return out;
+  }
+  function owlNote(x, y) {
+    return g(x, y, '<ellipse rx="15" ry="11" fill="#9b6a3c" ' + EDGE + '/>' + circle(-5, -2, 4.5, '#fff') + circle(5, -2, 4.5, '#fff') +
+      circle(-4, -2, 2, INK) + circle(6, -2, 2, INK) + '<path d="M-2 3L0 7L2 3Z" fill="#ffb02e"/>');
+  }
+  /* Snake Notes: n pieces, one for each beat. */
+  function lawn() { return rect(0, 0, 320, 190, '#b6e8a0'); }
+  function snakeArt(x, y, n, sleeping) {
+    var color = sleeping ? '#a9b6c2' : '#3ddc97', out = '';
+    for (var i = 0; i < n; i++) out += rect(x + i * 30, y - 14, 32, 28, color, 12, EDGE);
+    var hx = x + n * 30 + 14;
+    out += '<ellipse cx="' + hx + '" cy="' + y + '" rx="18" ry="16" fill="' + color + '" ' + EDGE + '/>';
+    return out + (sleeping ? words(hx + 20, y - 18, 'z z', 16, INK) : circle(hx + 4, y - 4, 4.5, '#fff') + circle(hx + 5, y - 4, 2, INK));
+  }
+  /* Dino March */
+  function field() { return rect(0, 0, 320, 190, '#ffe39a') + rect(0, 140, 320, 50, '#9bd770'); }
+  function dinoRow(count, big) {
+    var out = '', space = 280 / count;
+    for (var i = 0; i < count; i++) {
+      var x = 20 + space * (i + 0.5), first = i === 0 && big;
+      out += emoji(x, 136, first ? '🦖' : '🦕', first ? 70 : 44) + circle(x, 164, 13, '#fff', 'stroke="' + INK + '" stroke-width="2"') + words(x, 169, i + 1, 15, INK);
+    }
+    return out;
+  }
+
   /* ---------- Cards, notes and people ---------- */
   function cardBack(x, y) {
     return g(x, y, rect(0, 0, 74, 92, '#8a4722', 9, 'stroke="#e2a84f" stroke-width="2"') + circle(37, 46, 22, '#1c0a10', 'stroke="#f2d9a4" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round"'));
@@ -221,6 +277,62 @@
         return rect(0, 0, 320, 190, '#5c2560') + ['🐭', '🐘', '🌞', '🌧️'].map(function (f, i) {
           return g(16 + i * 76, 50, rect(0, 0, 64, 80, '#fff', 14, 'stroke="' + INK + '" stroke-width="3"') + emoji(32, 54, f, 38));
         }).join('');
+      } }
+    ],
+    turtle: [
+      { text: 'The turtle plays a note on its guitar. Listen!', art: function () {
+        return bench() + emoji(90, 140, '🐢', 84) + g(190, 70, anim('t-pulse', words(0, 0, '♪', 44, INK))) + g(240, 50, anim('t-pulse', words(0, 0, '♫', 40, '#1f9c66'), 'animation-delay:.5s'));
+      } },
+      { text: 'Your string is out of tune. Tap Higher or Lower to turn the peg.', art: function () {
+        return bench() + headstock(180, 60, 'G') + button(100, 150, 120, '⬇ Lower', '#fff') + button(230, 150, 120, '⬆ Higher', '#fff') + hand(250, 152);
+      } },
+      { text: 'When both notes sound the same, tap the big ✓ button!', art: function () {
+        return bench() + emoji(70, 120, '🐢', 60) + words(200, 80, '♪ = ♪', 36, INK) + button(200, 150, 170, '✓ The same', MINT) + hand(250, 152);
+      } }
+    ],
+    spider: [
+      { text: 'Each finger has a number: 1 pointer, 2 middle, 3 ring, 4 pinky.', art: function () {
+        return rect(0, 0, 320, 190, '#f9c3da') + fingerRow(40, 0) + words(160, 150, 'pointer · middle · ring · pinky', 16, INK);
+      } },
+      { text: 'Finger 1 goes on fret 1, finger 2 on fret 2. One finger for each fret!', art: function () {
+        return rect(0, 0, 320, 190, '#f9c3da') + words(185, 50, 'One finger, one fret', 20, INK) + fretRow(110, '#c79bff', [1, 2, 3, 4]);
+      } },
+      { text: 'Tap the fret for the finger shown. Itsy the spider walks there!', art: function () {
+        return rect(0, 0, 320, 190, '#f9c3da') + words(160, 50, 'Finger 3', 28, INK) + fretRow(120, '#c79bff', [], 3) + hand(218, 128);
+      } }
+    ],
+    owl: [
+      { text: 'The music staff is a tree with five branches. Notes sit on a branch or in a gap.', art: function () {
+        return branches() + owlNote(110, 88) + owlNote(210, 76) + emoji(280, 30, '🦉', 30);
+      } },
+      { text: 'Is the owl on a branch (a line) or in a gap (a space)? Tap your answer.', art: function () {
+        return branches() + owlNote(160, 64) + button(90, 168, 120, '🌿 Branch', '#fff') + button(230, 168, 120, '🍃 Gap', '#fff') + hand(106, 170);
+      } },
+      { text: 'Branches are E G B D F: Every Good Bird Does Fly. Gaps spell FACE!', art: function () {
+        return branches() + ['E', 'G', 'B', 'D', 'F'].map(function (l, i) { return words(90, 46 + (4 - i) * 24, l, 18, INK); }).join('') +
+          ['F', 'A', 'C', 'E'].map(function (l, i) { return words(220, 58 + (3 - i) * 24, l, 18, '#b0367a'); }).join('');
+      } }
+    ],
+    snake: [
+      { text: 'Listen: each snake is a note. Long snakes are long notes!', art: function () {
+        return lawn() + snakeArt(30, 60, 1) + snakeArt(30, 130, 4) + g(250, 70, anim('t-pulse', words(0, 0, '♪', 40, INK)));
+      } },
+      { text: 'Hold the big button. Your snake grows one piece on every beat.', art: function () {
+        return lawn() + anim('t-pulse', snakeArt(40, 60, 3)) + button(160, 150, 200, 'Hold to grow', MINT) + hand(200, 152);
+      } },
+      { text: 'Let go when it is as long as the card. A sleeping snake is a rest: wait!', art: function () {
+        return lawn() + snakeArt(20, 80, 2) + snakeArt(170, 80, 2, true) + words(70, 150, 'Hold', 22, INK) + words(230, 150, 'Wait', 22, INK);
+      } }
+    ],
+    dino: [
+      { text: 'Music walks in steps called beats. Beat 1 is the biggest: STOMP!', art: function () {
+        return field() + dinoRow(4, true) + g(60, 40, anim('t-pulse', words(0, 0, 'STOMP!', 24, INK)));
+      } },
+      { text: 'Tap STOMP only on beat 1. On the other beats, the dinos tiptoe.', art: function () {
+        return field() + words(160, 50, 'ONE  two  three  four', 22, INK) + button(160, 100, 160, 'STOMP!', '#ffb347') + hand(190, 102);
+      } },
+      { text: 'A march counts 1 2 3 4. A waltz counts 1 2 3. Listen for the big beat!', art: function () {
+        return field() + words(90, 60, 'March', 24, INK) + words(90, 100, '1 2 3 4', 28, '#b0367a') + words(230, 60, 'Waltz', 24, INK) + words(230, 100, '1 2 3', 28, '#b0367a');
       } }
     ],
     guitar: [
@@ -530,6 +642,31 @@
       speed: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🐻', '🐒'); },
       volume: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🐭', '🐘'); },
       feeling: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🌞', '🌧️'); }
+    },
+    turtle: {
+      arrow: function () { return bench() + tunerArt(200, 120, -35) + emoji(70, 140, '🐢', 64) + words(200, 170, '⬆ Higher', 20, INK); },
+      ears: function () { return bench() + emoji(100, 130, '🐢', 70) + emoji(230, 125, '👂', 64); },
+      close: function () { return bench() + words(130, 110, '♪', 64, INK) + words(190, 104, '♪', 64, '#1f9c66') + words(160, 170, 'Very close', 22, INK); }
+    },
+    spider: {
+      two: function () { return rect(0, 0, 320, 190, '#f9c3da') + fretRow(110, '#c79bff', [1, 2]) + emoji(60, 56, '🕷️', 34); },
+      four: function () { return rect(0, 0, 320, 190, '#f9c3da') + fretRow(95, '#c79bff', [1, 2, 3, 4]) + emoji(280, 40, '🕷️', 34); },
+      across: function () { return rect(0, 0, 320, 190, '#f9c3da') + fretRow(68, '#c79bff', [], 2) + fretRow(130, '#74c7ff', [3]); }
+    },
+    owl: {
+      lines: function () { return branches() + owlNote(160, 88) + words(260, 178, 'Line?', 18, INK); },
+      names: function () { return branches() + owlNote(140, 112) + words(240, 124, 'G', 40, '#b0367a'); },
+      ledger: function () { return branches() + line(128, 160, 192, 160, '#8a5a2c', 5) + owlNote(160, 160) + words(250, 176, 'C', 34, '#b0367a'); }
+    },
+    snake: {
+      longshort: function () { return lawn() + snakeArt(30, 60, 1) + snakeArt(30, 130, 4); },
+      three: function () { return lawn() + snakeArt(30, 40, 1) + snakeArt(30, 95, 2) + snakeArt(30, 150, 4); },
+      rests: function () { return lawn() + snakeArt(30, 50, 2) + snakeArt(30, 100, 2, true) + snakeArt(30, 150, 1); }
+    },
+    dino: {
+      march: function () { return field() + dinoRow(4, true); },
+      waltz: function () { return field() + dinoRow(3, false); },
+      'switch': function () { return field() + words(160, 80, '4 → 3', 52, INK) + emoji(70, 150, '🦖', 54) + emoji(250, 150, '🦕', 54); }
     },
     chords: {
       first: function () { return words(160, 36, 'Em', 34, WHITE) + neck() + dot(1, 2, 2) + dot(2, 2, 3); },

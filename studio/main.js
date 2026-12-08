@@ -152,7 +152,7 @@ function openPanel(result) {
       el('p', {}, finished ? `${result.text} You finished every ${D.info(D.get(info.id)).name} level!` : result.text),
       el('div', { class: 'again' },
         goOn ? app.button(`Next: ${next.name}`, () => begin(next), 'primary big') : null,
-        finished ? app.button('Choose a new difficulty', () => openPanel(), 'primary big') : null,
+        finished ? app.button('Choose a new difficulty', () => { D.ask(info.id); openPanel(); }, 'primary big') : null,
         app.button('Play again', () => begin(level), goOn || finished ? '' : 'primary big'),
         finished ? null : app.button('All levels', () => openPanel()))
     );

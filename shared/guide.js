@@ -81,11 +81,11 @@
         .reduce(function (f, n) { f.appendChild(n); return f; }, document.createDocumentFragment())));
       return box;
     }
-    var chosen = D.info(D.get(id));
-    if (D.canChoose(id)) {
+    var chosen = D.info(D.get(id)), finished = !!chosen && D.done(id);
+    if (D.choosing(id)) {
       box.append(
-        el(H, {}, chosen ? 'You finished ' + chosen.name + '! ' + chosen.face : 'How good are you?'),
-        el('p', { class: 'chooser-note' }, chosen
+        el(H, {}, finished ? 'You finished ' + chosen.name + '! ' + chosen.face : 'How good are you?'),
+        el('p', { class: 'chooser-note' }, finished
           ? 'Amazing! Choose a difficulty for your next adventure.'
           : 'Choose a difficulty. You keep it until you finish all its levels.'),
         D.picker(id, redraw));
@@ -111,11 +111,18 @@
       reset.classList.remove('is-sure');
     });
     var got = ids.filter(function (l) { return MG.progress.stars(id, l) > 0; }).length;
+    // Once every level has a star, the levels stay open for more stars, and the difficulty can change.
+    var change = finished ? el('button', {
+      type: 'button', class: 'btn small primary change-diff',
+      onclick: function () { D.ask(id); redraw(); }
+    }, 'Choose another difficulty') : null;
     box.append(
-      el('div', { class: 'diff-bar is-' + chosen.color },
+      el('div', { class: 'diff-bar is-' + chosen.color + (finished ? ' is-done' : '') },
         el('span', { class: 'diff-face', 'aria-hidden': 'true' }, chosen.face),
-        el('span', { class: 'diff-what' }, el('b', {}, chosen.name), el('small', {}, got + ' of ' + ids.length + ' levels done. Finish them all to change difficulty.')),
-        reset),
+        el('span', { class: 'diff-what' }, el('b', {}, chosen.name), el('small', {}, finished
+          ? 'All ' + ids.length + ' done! Play again for more stars, or choose another difficulty.'
+          : got + ' of ' + ids.length + ' levels done. Finish them all to change difficulty.')),
+        change, reset),
       el(H, {}, title),
       el('ul', { class: 'levels' }, MG.levelCards(id, mine, play, true)
         .reduce(function (f, n) { f.appendChild(n); return f; }, document.createDocumentFragment())));

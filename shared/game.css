@@ -40,6 +40,7 @@
 .diff-what { flex: 1 1 220px; display: grid; line-height: 1.25; }
 .diff-what b { font: 700 1.5rem/1.1 var(--display); }
 .diff-what b::after { content: " 🔒"; font-size: 1.1rem; }
+.diff-bar.is-done .diff-what b::after { content: " ✓"; }
 .diff-what small { font-size: .95rem; font-weight: 800; }
 .reset-diff.is-sure { background: #ffb7a3; }
 

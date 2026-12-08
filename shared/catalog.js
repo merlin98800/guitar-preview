@@ -16,6 +16,16 @@
       about: 'The parrot plays the guitar strings. Can you copy it?', levels: ['three', 'four', 'six'] },
     { id: 'mood', color: 'grape', group: 'fun', name: 'Sleepy or Party?', href: 'mood/index.html', skills: ['ear'],
       about: 'Is the music slow or fast, soft or loud, happy or sad?', levels: ['speed', 'volume', 'feeling'] },
+    { id: 'turtle', color: 'lime', group: 'fun', name: 'Tuning Turtle', href: 'turtle/index.html', skills: ['ear'],
+      about: 'Turn the peg until your string sounds just like the turtle’s.', levels: ['arrow', 'ears', 'close'] },
+    { id: 'spider', color: 'berry', group: 'fun', name: 'Finger Spider', href: 'spider/index.html', skills: ['notes'],
+      about: 'One finger for each fret. Help Itsy the spider find the way!', levels: ['two', 'four', 'across'] },
+    { id: 'owl', color: 'ocean', group: 'fun', name: 'Owl’s Music Tree', href: 'owl/index.html', skills: ['notes'],
+      about: 'Is the owl on a branch or in a gap? Learn to read notes.', levels: ['lines', 'names', 'ledger'] },
+    { id: 'snake', color: 'pink', group: 'fun', name: 'Snake Notes', href: 'snake/index.html', skills: ['rhythm'],
+      about: 'Hold the button to grow a snake as long as the note.', levels: ['longshort', 'three', 'rests'] },
+    { id: 'dino', color: 'sun', group: 'fun', name: 'Dino March', href: 'dino/index.html', skills: ['rhythm'],
+      about: 'Stomp on beat 1, the big beat. The other beats are tiptoes!', levels: ['march', 'waltz', 'switch'] },
 
     { id: 'chords', color: 'coral', group: 'guitar', name: 'Chord Builder', href: 'guitar.html#chords', skills: ['chords'],
       about: 'Build chords, then play a whole song with them.', levels: ['first', 'open', 'barre', 'speed'] },
@@ -47,6 +57,7 @@
     { id: 'medium', name: 'Medium', face: '🦊', about: 'I know a little', color: 'sun' },
     { id: 'hard', name: 'Hard', face: '🦁', about: 'Give me a challenge!', color: 'berry' }
   ];
+  var asking = {};
   var TIERS = {
     chords: { easy: ['first'], medium: ['open'], hard: ['barre', 'speed'] },
     strum: { easy: ['first-light'], medium: ['cedar-road'], hard: ['night-train'] },
@@ -60,7 +71,12 @@
     balloons: { easy: ['steady'], medium: ['sneaky'], hard: ['quick'] },
     chef: { easy: ['helper'], medium: ['major'], hard: ['minor'] },
     parrot: { easy: ['three'], medium: ['four'], hard: ['six'] },
-    mood: { easy: ['speed'], medium: ['volume'], hard: ['feeling'] }
+    mood: { easy: ['speed'], medium: ['volume'], hard: ['feeling'] },
+    turtle: { easy: ['arrow'], medium: ['ears'], hard: ['close'] },
+    spider: { easy: ['two'], medium: ['four'], hard: ['across'] },
+    owl: { easy: ['lines'], medium: ['names'], hard: ['ledger'] },
+    snake: { easy: ['longshort'], medium: ['three'], hard: ['rests'] },
+    dino: { easy: ['march'], medium: ['waltz'], hard: ['switch'] }
   };
 
   MG.difficulty = {
@@ -71,7 +87,14 @@
       var id = MG.store.get('difficulty.' + game, '');
       return TIERS[game] && TIERS[game][id] ? id : '';
     },
-    set: function (game, id) { MG.store.set('difficulty.' + game, id); },
+    set: function (game, id) { asking[game] = false; MG.store.set('difficulty.' + game, id); },
+    /* Shows the difficulty picker on this page, when "Choose a new difficulty" is pressed. */
+    ask: function (game) { asking[game] = true; },
+    /* Show the picker: no difficulty is chosen yet, or the player asked to change it.
+       A finished difficulty still shows its levels, so they can be played again for more stars. */
+    choosing: function (game) {
+      return MG.difficulty.has(game) && (!MG.difficulty.get(game) || !!asking[game]);
+    },
     /* The difficulty that has this level, or ''. */
     tierOf: function (game, level) {
       return Object.keys(TIERS[game] || {}).filter(function (d) { return TIERS[game][d].indexOf(level) >= 0; })[0] || '';
@@ -83,14 +106,14 @@
       var list = MG.difficulty.levels(game, id);
       return list.length > 0 && list.every(function (l) { return MG.progress.stars(game, l) > 0; });
     },
-    /* A difficulty can be chosen when none is chosen yet, or the chosen one is finished. */
+    /* The main page offers the choice when none is chosen yet, or the chosen one is finished. */
     canChoose: function (game) {
       return MG.difficulty.has(game) && (!MG.difficulty.get(game) || MG.difficulty.done(game));
     },
     /* Clears the choice and the stars of the chosen difficulty. */
     reset: function (game) {
       MG.difficulty.levels(game).forEach(function (l) { MG.store.set('stars.' + game + '.' + l, 0); });
-      MG.store.set('difficulty.' + game, '');
+      MG.difficulty.set(game, '');
     },
     /* Three big buttons. onPick(id) runs after the choice is saved. */
     picker: function (game, onPick) {

@@ -1,4 +1,4 @@
-/* The five "Play and learn" games. Used with styles.css and game.css. */
+/* The "Play and learn" games. Used with styles.css and game.css. */
 
 /* A big, friendly picture area for each game */
 .scene { position: relative; overflow: hidden; border: var(--edge); border-radius: var(--r); box-shadow: var(--lift); }
@@ -130,7 +130,134 @@
 .pick.is-right { opacity: 1; background: #d4fbe7; box-shadow: 0 7px 0 var(--ink), 0 0 0 6px var(--mint); }
 .pick.is-wrong { opacity: 1; background: #ffe0d6; animation: shake .4s; }
 
+/* ---------- Tuning Turtle ---------- */
+.workshop { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: 16px; padding: 18px; background:
+  radial-gradient(circle at 20px 20px, rgb(255 255 255 / .25) 3px, transparent 4px) 0 0 / 44px 44px,
+  linear-gradient(#e4f8c8, #b8e68f); }
+.turtle-side { display: grid; justify-items: center; gap: 8px; }
+.turtle { font-size: clamp(4.5rem, 3.5rem + 4vw, 6.5rem); transform-origin: 50% 90%; }
+.turtle.is-singing { animation: sing .4s ease-in-out infinite; }
+.turtle.is-happy { animation: dance .5s ease-in-out 4; }
+.turtle.is-sad { animation: shake .45s; }
+.my-guitar { display: grid; justify-items: center; gap: 14px; }
+.tuner { position: relative; display: flex; justify-content: space-between; align-items: end; width: min(100%, 280px); height: 96px; padding: 0 14px 8px; overflow: hidden;
+  border: var(--edge); border-radius: 140px 140px 18px 18px; background: #fff; font: 700 .95rem var(--display); transition: background .3s; }
+.tuner[hidden] { display: none; }
+.tuner-ok { color: #1f9c66; font-size: 1.5rem; }
+.tuner.is-ok { background: #d4fbe7; }
+.needle { position: absolute; left: 50%; bottom: 8px; width: 5px; height: 72px; margin-left: -2.5px; border-radius: 4px; background: var(--ink); transform-origin: 50% 100%; transition: rotate .3s; }
+.headstock { position: relative; display: grid; place-items: center; width: 150px; height: 72px; border: var(--edge); border-radius: 18px 18px 34px 34px; background: linear-gradient(#a8693a, #7a4521); }
+.headstock b { font: 700 2.2rem var(--display); color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.peg { position: absolute; left: -32px; top: 18px; width: 36px; height: 36px; border: var(--edge); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8 0 20%, transparent 22%), #ffcf33; transition: rotate .25s; }
+.peg::after { content: ""; position: absolute; left: 50%; top: 4px; width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: var(--ink); }
+.wire { display: block; width: min(100%, 320px); height: 6px; border-radius: 999px; background: #e8d3a8; box-shadow: 0 0 0 2px var(--ink); }
+.wire.is-plucked { animation: twang .12s linear 6; }
+.turn-btn { min-width: 160px; min-height: 78px; padding: 0 24px; border: var(--edge); border-radius: 999px; background: #fff; color: var(--ink); box-shadow: 0 6px 0 var(--ink);
+  font: 700 1.5rem var(--display); cursor: pointer; touch-action: manipulation; transition: transform .1s, box-shadow .1s; }
+.turn-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 9px 0 var(--ink); }
+.turn-btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+.turn-btn.is-hint { background: #fff6a0; animation: glow 1s ease-in-out infinite; }
+.turn-btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Finger Spider ---------- */
+.web { padding: 16px; background:
+  radial-gradient(circle at 20px 20px, rgb(255 255 255 / .25) 3px, transparent 4px) 0 0 / 44px 44px,
+  linear-gradient(#ffd8e8, #f6a9c9); }
+.question { margin: 0 0 12px; text-align: center; font: 700 clamp(1.2rem, 1rem + 1vw, 1.6rem)/1.2 var(--display); }
+.fingers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.finger { display: grid; justify-items: center; padding: 8px 4px 10px; border: var(--edge); border-radius: 20px 20px 42px 42px; background: #ffdcb8; color: var(--ink); box-shadow: 0 5px 0 var(--ink);
+  cursor: pointer; touch-action: manipulation; transition: transform .15s, background .2s; }
+.finger b { font: 700 2.1rem/1 var(--display); }
+.finger small { font-weight: 800; }
+.finger:disabled { cursor: default; }
+.finger:hover:not(:disabled) { transform: translateY(-4px); }
+.finger.is-asked { background: #ffcf33; transform: translateY(-8px); box-shadow: 0 13px 0 var(--ink); }
+.finger.is-glow { animation: glow 1s ease-in-out infinite; background: #fff6a0; }
+.finger.is-right { background: #d4fbe7; }
+.fretboard { display: grid; gap: 6px; padding: 12px 10px; border: var(--edge); border-radius: 16px; background: #4a2417; box-shadow: var(--lift); }
+.fret-row { display: grid; grid-template-columns: 42px repeat(4, minmax(0, 1fr)); align-items: center; }
+.string-name { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--ink); border-radius: 50%; background: var(--c); font: 700 1.1rem var(--display); }
+.fret { position: relative; display: grid; place-items: center; min-height: 66px; padding: 0; border: 0; border-right: 5px solid #cfc2ae; background: transparent; cursor: pointer; touch-action: manipulation; }
+.fret-row .fret:first-of-type { border-left: 9px solid #f6ead2; }
+.fret i { position: absolute; left: 0; right: 0; top: 50%; height: 5px; margin-top: -2.5px; background: var(--c); box-shadow: 0 0 0 1.5px var(--ink); }
+.fret small { position: absolute; right: 6px; bottom: 2px; color: #f6ead2; font-weight: 800; }
+.fret:hover:not(:disabled) { background: rgb(255 255 255 / .12); }
+.fret:disabled { cursor: default; }
+.fret.is-glow { background: rgb(255 246 160 / .4); animation: glow 1s ease-in-out infinite; }
+.fret.is-right { background: rgb(61 220 151 / .45); }
+.fret.is-wrong, .finger.is-wrong { animation: shake .4s; }
+.spider { position: relative; z-index: 2; font-size: 2.5rem; animation: plop .4s cubic-bezier(.2, 1.5, .4, 1); }
+
+/* ---------- Owl's Music Tree ---------- */
+.tree { padding: 10px 10px 4px; background: linear-gradient(#bfe8ff, #e6f7ff 70%, #c9efb4); }
+.nest { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; min-height: 2.4rem; font-size: 1.4rem; }
+.owl-mum { font-size: 2rem; margin-right: 6px; }
+.staff-box svg { display: block; width: 100%; max-height: clamp(220px, 40vh, 330px); }
+.owl-note { animation: fly-in .5s ease-out; }
+@keyframes fly-in { from { transform: translate(-60px, -50px) scale(.5); opacity: 0; } }
+.letter { width: 74px; height: 74px; border: var(--edge); border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 6px 0 var(--ink);
+  font: 700 2.1rem var(--display); cursor: pointer; touch-action: manipulation; transition: transform .12s, box-shadow .12s; }
+.letter:hover:not(:disabled) { transform: translateY(-4px); box-shadow: 0 10px 0 var(--ink); }
+.letter:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+.letter:disabled { cursor: default; opacity: .55; }
+.letter.is-right { opacity: 1; background: #d4fbe7; box-shadow: 0 6px 0 var(--ink), 0 0 0 5px var(--mint); }
+.letter.is-wrong { opacity: 1; background: #ffe0d6; animation: shake .4s; }
+
+/* ---------- Snake Notes ---------- */
+.garden { display: grid; gap: 14px; padding: 16px; background:
+  radial-gradient(circle at 20px 20px, rgb(255 255 255 / .25) 3px, transparent 4px) 0 0 / 44px 44px,
+  linear-gradient(#d6f7c8, #95da80); }
+.snake-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.snake-card { display: grid; justify-items: center; gap: 8px; padding: 12px 14px; border: var(--edge); border-radius: 20px; background: #fff; box-shadow: 0 5px 0 var(--ink); transition: transform .15s, box-shadow .15s, background .2s; }
+.snake-card.is-now { transform: translateY(-6px) scale(1.04); box-shadow: 0 10px 0 var(--ink), 0 0 0 5px #ffcf33; }
+.snake-card.is-right { background: #d4fbe7; }
+.snake-card.is-wrong { background: #ffe0d6; }
+.snake-label { display: flex; align-items: center; gap: 6px; font: 700 1.05rem var(--display); }
+.note-pic svg { display: block; width: 26px; height: 32px; }
+.snake { display: flex; align-items: center; min-height: 44px; }
+.snake i { display: grid; place-items: center; width: 40px; height: 34px; margin-right: -5px; border: 3px solid var(--ink); border-radius: 14px;
+  background: repeating-linear-gradient(45deg, #3ddc97 0 8px, #2fbf80 8px 16px); color: #fff; font: 700 1rem var(--display); font-style: normal; -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; }
+.snake b { display: grid; place-items: center; width: 46px; height: 40px; border: 3px solid var(--ink); border-radius: 50% 60% 60% 50%; font-size: 1.2rem;
+  background: radial-gradient(circle at 62% 36%, var(--ink) 0 3px, #fff 4px 8px, transparent 9px), #3ddc97; }
+.snake.is-sleeping i, .snake.is-sleeping b { background: #a9b6c2; }
+.grow-lane { display: grid; align-items: center; min-height: 70px; padding: 8px 12px; overflow: hidden; border: 3px dashed rgb(42 14 28 / .35); border-radius: 18px; background: rgb(255 255 255 / .4); }
+.grow-lane .snake i:last-of-type { animation: plop .25s cubic-bezier(.2, 1.5, .4, 1); }
+.hold-btn { display: block; width: min(100%, 420px); min-height: 92px; margin: 16px auto 0; border: var(--edge); border-radius: 999px; background: linear-gradient(#7ff0b8, #2fbf80); color: #fff; box-shadow: 0 8px 0 var(--ink);
+  font: 700 2rem var(--display); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hold-btn.is-down { transform: translateY(7px); box-shadow: 0 1px 0 var(--ink); background: linear-gradient(#2fbf80, #1f9c66); }
+.hold-btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Dino March ---------- */
+.meadow { display: grid; place-items: center; height: clamp(240px, 42vh, 360px); background:
+  radial-gradient(circle at 20px 20px, rgb(255 255 255 / .25) 3px, transparent 4px) 0 0 / 44px 44px,
+  linear-gradient(#ffe9a8, #ffd27a 62%, #9bd770 62%); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.meadow.is-shaking { animation: quake .35s; }
+@keyframes quake { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(6px, -3px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -1px); } }
+.dinos { display: flex; align-items: end; justify-content: center; gap: clamp(8px, 3vw, 28px); }
+.dino { display: grid; justify-items: center; gap: 4px; transform-origin: 50% 100%; }
+.dino .big-emoji { font-size: clamp(2.6rem, 2rem + 3vw, 4rem); }
+.dino.is-big .big-emoji { font-size: clamp(4rem, 3rem + 5vw, 6.5rem); }
+.dino.is-dancer .big-emoji { font-size: clamp(4.5rem, 3.5rem + 5vw, 7rem); }
+.dino b { display: grid; place-items: center; width: 34px; height: 34px; border: var(--edge); border-radius: 50%; background: #fff; font: 700 1.1rem var(--display); }
+.dino.is-step { animation: dino-step .3s ease-out; }
+.dino.is-big.is-step { animation: dino-stomp .4s ease-out; }
+.dino.is-big.is-step .big-emoji { filter: drop-shadow(0 0 14px #fff6a0); }
+@keyframes dino-step { 40% { transform: translateY(-14px); } }
+@keyframes dino-stomp { 30% { transform: translateY(-26px) scale(1.06); } 60% { transform: translateY(0) scale(1.1, .92); } }
+.stomp-btn { background: linear-gradient(#ffd36b, #ff9f1c); }
+
 @media (max-width: 700px) {
+  .workshop { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; }
+  .turtle-side { grid-template-columns: auto 1fr; align-items: center; }
+  .turn-btn { min-width: 130px; min-height: 68px; font-size: 1.25rem; }
+  .finger b { font-size: 1.7rem; }
+  .finger small { font-size: .75rem; }
+  .fret { min-height: 56px; }
+  .letter { width: 60px; height: 60px; font-size: 1.7rem; }
+  .answer-row:has(.letter) { gap: 10px; }
+  .snake i { width: 30px; height: 30px; font-size: .9rem; }
+  .snake b { width: 38px; height: 34px; }
+  .hold-btn { min-height: 80px; font-size: 1.7rem; }
   .kitchen { grid-template-columns: minmax(0, 1fr); padding: 14px; }
   .pot { width: min(100%, 240px); }
   .in-pot span { font-size: 1.9rem; }

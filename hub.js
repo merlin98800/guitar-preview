@@ -13,6 +13,11 @@
 
   var skill = 'all';
 
+  /* A game with difficulties starts its next level right away, with no level list first. */
+  function playHref(game) {
+    return game.href.indexOf('#') < 0 && MG.difficulty.has(game.id) ? game.href + '#go' : game.href;
+  }
+
   /* Before a game opens, the player chooses a difficulty, unless one is chosen already. */
   function enter(game, e) {
     if (!MG.difficulty.canChoose(game.id)) return;
@@ -22,7 +27,7 @@
       el('button', { type: 'button', class: 'btn small close', 'aria-label': 'Close', onclick: function () { box.close(); } }, '✕'),
       el('h2', { id: 'pick-title' }, chosen ? 'You finished ' + chosen.name + '! ' + chosen.face : game.name),
       el('p', {}, chosen ? 'Choose a difficulty for your next adventure.' : 'How good are you? You keep this difficulty until you finish all its levels.'),
-      MG.difficulty.picker(game.id, function () { location.href = game.href; }));
+      MG.difficulty.picker(game.id, function () { location.href = playHref(game); }));
     box.showModal();
   }
 
@@ -31,7 +36,7 @@
     var art = el('span', { class: 'art', 'aria-hidden': 'true' });
     art.innerHTML = MG.levelArt(game.id, game.levels[0]);
     var d = MG.difficulty.info(MG.difficulty.get(game.id));
-    return el('li', { class: 'tile-card is-' + game.color, 'data-id': game.id }, el('a', { href: game.href, onclick: function (e) { enter(game, e); } },
+    return el('li', { class: 'tile-card is-' + game.color, 'data-id': game.id }, el('a', { href: playHref(game), onclick: function (e) { enter(game, e); } },
       art,
       d ? el('span', { class: 'badge' }, d.face + ' ' + d.name) : null,
       el('span', { class: 'copy' },

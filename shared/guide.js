@@ -5,7 +5,7 @@
   var MG = window.MG, $ = MG.$, el = MG.el;
 
   /* The page: { id(), playing(), pause(), resume(), back() } */
-  var host = null, box = null, showing = false, steps = [], at = 0;
+  var host = null, box = null, showing = false, steps = [], at = 0, after = null;
 
   function byId(id) { return MG.GAMES.filter(function (g) { return g.id === id; })[0]; }
 
@@ -88,7 +88,7 @@
         el('p', { class: 'chooser-note' }, finished
           ? 'Amazing! Choose a difficulty for your next adventure.'
           : 'Choose a difficulty. You keep it until you finish all its levels.'),
-        D.picker(id, redraw));
+        D.picker(id, opts.onPick || redraw));
       return box;
     }
     var ids = D.levels(id);
@@ -135,6 +135,9 @@
     showing = false;
     if (box.open) box.close();
     host.resume();
+    var then = after;
+    after = null;
+    if (then) then();
   }
 
   function drawStep() {
@@ -198,7 +201,14 @@
   MG.guide = {
     init: init, close: close, howTo: howTo,
     isOpen: function () { return showing; },
-    /* Shows the tutorial the first time a game is opened on this device. */
-    firstTime: function () { if (!MG.store.get('tutorial.' + host.id(), false)) howTo(); }
+    /* Shows the tutorial the first time a game is opened on this device.
+       then() runs when it closes, or straight away when there is none. */
+    firstTime: function (then) {
+      if (!MG.store.get('tutorial.' + host.id(), false)) {
+        howTo();
+        if (showing) { after = then || null; return; }
+      }
+      if (then) then();
+    }
   };
 })();

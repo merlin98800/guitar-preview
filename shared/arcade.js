@@ -100,9 +100,16 @@
 
   var game = null, current = null, timers = MG.makeTimers();
 
+  /* The level to play now: the first of the chosen difficulty without a star, or its first. */
+  function nextLevel() {
+    var ids = MG.difficulty.levels(game.id);
+    var id = ids.filter(function (l) { return !MG.progress.stars(game.id, l); })[0] || ids[0];
+    return game.levels.filter(function (l) { return l.id === id; })[0] || null;
+  }
+
   function drawLevels() {
     $('#chooser-slot').replaceChildren(MG.levelChooser(game.id, game.levels, function (level) { play(level); }, drawLevels,
-      { heading: game.heading }));
+      { heading: game.heading, onPick: function () { var l = nextLevel(); if (l) play(l); else drawLevels(); } }));
     MG.starBar(MG.GAMES.filter(function (g) { return g.id === game.id; }));
   }
 
@@ -175,7 +182,25 @@
       }
     });
     showLevels();
-    MG.guide.firstTime();
+    // From the main page (#go), the game starts at once: one tap from the card to playing.
+    var go = location.hash === '#go' && MG.difficulty.get(game.id) && nextLevel();
+    if (location.hash === '#go') history.replaceState(null, '', location.pathname + location.search);
+    MG.guide.firstTime(go ? function () { autoStart(go); } : null);
+  }
+
+  /* Sound needs a tap on this page in some browsers. If it cannot start, one big button starts the level. */
+  function autoStart(level) {
+    var ctx = MG.audio.context();
+    var ready = !ctx || ctx.state === 'running' ? Promise.resolve() : Promise.race([
+      ctx.resume(), new Promise(function (r) { setTimeout(r, 300); })]);
+    ready.catch(function () {}).then(function () {
+      if (current) return;
+      if (!ctx || ctx.state === 'running') { play(level); return; }
+      $('#chooser-slot').prepend(el('button', {
+        type: 'button', class: 'btn primary big tap-to-play', onclick: function () { play(level); }
+      }, '▶ Play: ' + level.name));
+      $('.tap-to-play').focus();
+    });
   }
 
   /* result: { stars, title, text } */

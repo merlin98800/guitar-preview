@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Snake Notes | Guitarlessonslb</title>
-<meta name="description" content="Hold the button to grow a snake. Long snakes are long notes, short snakes are short notes.">
+<title>Rhythm Snake | Guitarlessonslb</title>
+<meta name="description" content="Steer the snake to eat notes and fill each bar with exactly 4 beats. Then hear your snake sing it!">
 <meta name="theme-color" content="#4a1d4e">
 <link rel="icon" href="../assets/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,16 +26,15 @@
 </header>
 <main>
 <section class="wrap start" id="start-screen"></section>
-<section class="wrap" id="play" aria-label="Snake Notes" hidden>
+<section class="wrap" id="play" aria-label="Rhythm Snake" hidden>
   <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
-  <div class="scene garden">
-    <ol class="snake-cards" id="cards" aria-label="Notes to copy"></ol>
-    <div class="grow-lane" aria-hidden="true"><div class="snake" id="grow"></div></div>
-  </div>
-  <button class="hold-btn" id="hold" type="button" disabled>Hold to grow 🐍</button>
-  <div class="play-row">
-    <button class="btn" id="listen" type="button">🔊 Hear it again</button>
-    <button class="btn primary big" id="next" type="button" hidden>Next snakes</button>
+  <div class="bar-box"><div class="bar-notes" id="bar" aria-label="This bar"></div><b id="beats-left"></b></div>
+  <div class="scene garden"><canvas id="board" aria-label="The snake's garden. Use the arrow keys, swipe, or the arrow buttons to steer."></canvas></div>
+  <div class="snake-pad" role="group" aria-label="Steer">
+    <button class="pad-btn" type="button" data-dir="up" aria-label="Up">▲</button>
+    <button class="pad-btn" type="button" data-dir="left" aria-label="Left">◀</button>
+    <button class="pad-btn" type="button" data-dir="down" aria-label="Down">▼</button>
+    <button class="pad-btn" type="button" data-dir="right" aria-label="Right">▶</button>
   </div>
 </section>
 </main>

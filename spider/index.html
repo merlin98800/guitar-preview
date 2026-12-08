@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Finger Spider | Guitarlessonslb</title>
-<meta name="description" content="One finger for each fret. Help Itsy the spider learn which finger plays each fret.">
+<title>Spider Snack | Guitarlessonslb</title>
+<meta name="description" content="Bugs land on the guitar frets. Tap the finger with the same number as the fret, and Itsy the spider catches them!">
 <meta name="theme-color" content="#4a1d4e">
 <link rel="icon" href="../assets/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,13 +26,16 @@
 </header>
 <main>
 <section class="wrap start" id="start-screen"></section>
-<section class="wrap" id="play" aria-label="Finger Spider" hidden>
+<section class="wrap" id="play" aria-label="Spider Snack" hidden>
   <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
-  <div class="scene web">
-    <p class="question" id="question"></p>
-    <div class="fingers" id="fingers" role="group" aria-label="Fingers"></div>
-    <div class="fretboard" id="board" role="group" aria-label="Frets"></div>
+  <div class="scene web-scene">
+    <div class="field">
+      <div class="neck" id="neck" aria-hidden="true"></div>
+      <div id="bugs" aria-hidden="true"></div>
+      <div class="itsy is-home" id="itsy" aria-hidden="true"><i class="thread"></i><b>🕷️</b></div>
+    </div>
   </div>
+  <div class="fingers" id="fingers" role="group" aria-label="Fingers"></div>
 </section>
 </main>
 

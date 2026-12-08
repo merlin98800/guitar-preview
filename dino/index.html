@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dino March | Guitarlessonslb</title>
-<meta name="description" content="Dinosaurs march to the music. Stomp on beat 1, the biggest beat of every bar.">
+<title>Dino Jump | Guitarlessonslb</title>
+<meta name="description" content="The dino runs to the music. Jump over the rock on every beat 1, the big beat!">
 <meta name="theme-color" content="#4a1d4e">
 <link rel="icon" href="../assets/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,12 +26,13 @@
 </header>
 <main>
 <section class="wrap start" id="start-screen"></section>
-<section class="wrap" id="play" aria-label="Dino March" hidden>
+<section class="wrap" id="play" aria-label="Dino Jump" hidden>
   <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
-  <div class="scene meadow" id="meadow" role="button" tabindex="-1" aria-label="Stomp">
-    <div class="dinos" id="dinos" aria-hidden="true"></div>
+  <div class="scene run-scene">
+    <canvas id="run" aria-label="The dino runs. Tap or press Space to jump."></canvas>
+    <div class="count" id="count" aria-hidden="true" hidden></div>
   </div>
-  <button class="pop-btn stomp-btn" id="stomp" type="button">STOMP!</button>
+  <button class="pop-btn jump-btn" id="jump" type="button">JUMP!</button>
 </section>
 </main>
 

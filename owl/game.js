@@ -1,186 +1,250 @@
-/* Owl's Music Tree: the staff is a tree with five branches (lines). The owl is the note.
-   Is it on a branch or in a gap? Which letter is it? */
+/* Owl's Night Catch: fireflies fly along the five music lines toward the owl.
+   Tap the letter of each one before it gets past. Each catch sings its note. */
 (function () {
   'use strict';
   var MG = window.MG, $ = MG.$, el = MG.el;
-  var ROUNDS = 10;
+  var A = MG.audio;
 
-  /* A note's place on the treble staff, counted in steps: 0 is the bottom line (E),
-     1 the first space (F), up to 8, the top line (F). -2 is middle C, below the staff. */
-  var LEVELS = {
-    lines: { ask: 'place', low: 0, high: 8 },
-    names: { ask: 'letter', low: 0, high: 8, choices: 4 },
-    ledger: { ask: 'letter', low: -2, high: 10, choices: 7 }
-  };
+  /* Places on the staff: 0 is E on the bottom line, each step is one line or space.
+     -2 is middle C below the staff, 10 is A above it. */
   var LETTERS = 'CDEFGAB';
-  var MAJOR = [0, 2, 4, 5, 7, 9, 11];
-
-  function letter(step) { return 'EFGABCD'[((step % 7) + 7) % 7]; }
-  function place(step) { return Math.abs(step) % 2 === 0 ? 'line' : 'space'; }
-  /* The sounding note: step 0 is E4 (midi 64). */
+  function letter(step) { return LETTERS[((step + 2) % 7 + 7) % 7]; }
+  var SCALE = [0, 2, 4, 5, 7, 9, 11];
   function midi(step) {
-    var dia = step + 2; // steps from middle C
-    return 60 + 12 * Math.floor(dia / 7) + MAJOR[((dia % 7) + 7) % 7];
+    var i = step + 2, octave = Math.floor(i / 7);
+    return 60 + octave * 12 + SCALE[i - octave * 7];
   }
-  function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function onLine(step) { return step % 2 === 0; }
+  /* A short line through the note, for notes above or below the five lines. */
+  function ledger(step) { return onLine(step) && (step < 0 || step > 8); }
 
-  /* Ten notes, never the same one twice in a row. Both answers come up in the first level. */
-  function makeRounds(levelId) {
-    var L = LEVELS[levelId], out = [], prev = null;
-    for (var i = 0; i < ROUNDS; i++) {
-      var step;
-      do { step = rand(L.low, L.high); } while (step === prev ||
-        (L.ask === 'place' && i % 2 !== (Math.abs(step) % 2))); // lines and spaces take turns, then shuffled
-      out.push(step);
-      prev = step;
-    }
-    if (L.ask === 'place') {
-      for (var tries = 0; tries < 50; tries++) {
-        out = MG.shuffle(out);
-        if (!out.some(function (s, n) { return n && s === out[n - 1]; })) break;
-      }
+  /* steps: places a firefly can fly. letters: the answer buttons.
+     time: seconds to fly across. most: fireflies at once. help: letters written by the lines. */
+  var LEVELS = {
+    low: { steps: [0, 1, 2, 3], letters: 'EFGA', count: 10, time: 9, most: 1, help: true },
+    all: { steps: [0, 1, 2, 3, 4, 5, 6, 7, 8], letters: LETTERS, count: 12, time: 7.5, most: 1, help: false },
+    ledger: { steps: [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], letters: LETTERS, count: 14, time: 6.5, most: 2, help: false }
+  };
+  var LIVES = 3, CATCH_X = 16; // a firefly left of this (in % of the width) has got away
+
+  /* The places for a whole game: every place comes up, never the same twice in a row. */
+  function makeNotes(levelId, n) {
+    var L = LEVELS[levelId], out = [], bag = [];
+    while (out.length < n) {
+      if (!bag.length) bag = MG.shuffle(L.steps);
+      var s = bag.pop();
+      if (out.length && s === out[out.length - 1]) { bag.unshift(s); if (bag.length === 1) bag = MG.shuffle(L.steps); continue; }
+      out.push(s);
     }
     return out;
   }
-  /* The letters to offer: the answer and some others, in musical order. */
-  function choices(step, count) {
-    var others = MG.shuffle(LETTERS.split('').filter(function (l) { return l !== letter(step); })).slice(0, count - 1);
-    return LETTERS.split('').filter(function (l) { return l === letter(step) || others.indexOf(l) >= 0; });
+  function starsFor(won, lives, wrong, caught, count) {
+    if (!won) return caught >= count / 2 ? 1 : 0;
+    return lives === LIVES && wrong <= 1 ? 3 : lives >= 2 ? 2 : 1;
   }
-  function starsFor(right) { return right >= 9 ? 3 : right >= 7 ? 2 : right >= 5 ? 1 : 0; }
+  function top(step) { return 68 - step * 5; } // % from the top of the scene
+
+  var level = null, notes = [], flies = [], caught = 0, wrong = 0, lives = LIVES, streak = 0, spawned = 0;
+  var clock = 0, last = 0, frame = 0, over = true, paused = false, nextSpawn = 0, speed = 1;
+
   MG.owl = {
-    LEVELS: LEVELS, letter: letter, place: place, midi: midi, makeRounds: makeRounds, choices: choices, starsFor: starsFor, ROUNDS: ROUNDS,
-    current: function () { return note; }, answer: function () { return answerOf(); }
+    LEVELS: LEVELS, letter: letter, midi: midi, ledger: ledger, makeNotes: makeNotes, starsFor: starsFor,
+    flies: function () { return flies; },
+    target: function () { return target(); },
+    state: function () { return { caught: caught, lives: lives, wrong: wrong, over: over }; }
   };
 
-  var level = null, rounds = [], at = 0, right = 0, note = null, piano = null, session = 0;
-
-  function answerOf() { return LEVELS[level.id].ask === 'place' ? place(note.step) : letter(note.step); }
-
-  /* The staff as a picture. Branches are lines; the owl sits on one, or between two. */
-  var X = 210, H = 13, BASE = 162; // owl's x, half the space between lines, y of the bottom line
-  function y(step) { return BASE - step * H; }
-  function drawStaff() {
-    var s = note.step, svg = '<svg viewBox="0 0 360 230" aria-hidden="true">';
-    for (var l = 0; l <= 8; l += 2) {
-      svg += '<path d="M24 ' + y(l) + 'Q180 ' + (y(l) + 5) + ' 336 ' + y(l) + '" stroke="#8a5a2c" stroke-width="6" stroke-linecap="round" fill="none"/>';
-      svg += '<ellipse cx="' + (40 + l * 34) + '" cy="' + (y(l) - 7) + '" rx="9" ry="5" fill="#5fc27a" transform="rotate(-25 ' + (40 + l * 34) + ' ' + (y(l) - 7) + ')"/>';
-    }
-    // Short extra branches for notes above or below the tree.
-    [-2, 10].forEach(function (l) {
-      if ((l < 0 && s <= l) || (l > 0 && s >= l)) svg += '<path d="M' + (X - 32) + ' ' + y(l) + 'H' + (X + 32) + '" stroke="#8a5a2c" stroke-width="5" stroke-linecap="round"/>';
-    });
-    svg += '<g transform="translate(' + X + ' ' + y(s) + ')"><g class="owl-note">' +
-      '<ellipse rx="17" ry="12.5" fill="#9b6a3c" stroke="#2a0e1c" stroke-width="3"/>' +
-      '<path d="M-14 -9L-9 -18L-4 -10M14 -9L9 -18L4 -10" fill="#9b6a3c" stroke="#2a0e1c" stroke-width="2.5" stroke-linejoin="round"/>' +
-      '<circle cx="-6" cy="-2" r="5" fill="#fff"/><circle cx="6" cy="-2" r="5" fill="#fff"/>' +
-      '<circle cx="-5" cy="-2" r="2.4" fill="#2a0e1c"/><circle cx="7" cy="-2" r="2.4" fill="#2a0e1c"/>' +
-      '<path d="M-2 3L0 7L2 3Z" fill="#ffb02e"/></g></g></svg>';
-    $('#staff').innerHTML = svg;
-    $('#staff').setAttribute('aria-label', LEVELS[level.id].ask === 'place' ? 'An owl note on the music tree' : 'An owl note on the staff');
-  }
-
-  function drawNest() {
-    var eggs = [];
-    for (var i = 0; i < right; i++) eggs.push(el('span', {}, '🥚'));
-    $('#nest').replaceChildren.apply($('#nest'), [el('span', { class: 'big-emoji owl-mum' }, '🦉')].concat(eggs));
-  }
-
+  function hearts() { return new Array(lives + 1).join('❤️') + new Array(LIVES - lives + 1).join('🤍'); }
   function stats() {
-    MG.arcade.stats({ Eggs: right, Note: Math.min(at + 1, ROUNDS) + '/' + ROUNDS });
-    MG.arcade.progress(at, ROUNDS, 'Note ' + Math.min(at + 1, ROUNDS) + ' of ' + ROUNDS);
+    MG.arcade.stats({ Caught: caught + '/' + LEVELS[level.id].count, Lives: hearts() });
+    MG.arcade.progress(caught, LEVELS[level.id].count, 'Caught ' + caught + ' of ' + LEVELS[level.id].count);
   }
 
-  function hear() {
-    if (!note) return;
-    MG.audio.stopAll();
-    MG.audio.playPitch('piano', midi(note.step), 0, 1.2);
+  /* The firefly to name: the one nearest the owl. */
+  function target() {
+    var best = null;
+    flies.forEach(function (f) { if (!f.gone && (!best || f.x < best.x)) best = f; });
+    return best;
   }
 
-  function drawAnswers() {
-    var L = LEVELS[level.id], list;
-    if (L.ask === 'place') {
-      list = [['line', '🌿', 'On a branch', 'a line'], ['space', '🍃', 'In a gap', 'a space']].map(function (a) {
-        return el('button', { type: 'button', class: 'pick', 'data-answer': a[0], onclick: function () { answer(a[0]); } },
-          el('span', { class: 'big-emoji', 'aria-hidden': 'true' }, a[1]), el('b', {}, a[2]), el('small', {}, a[3]));
+  function drawStaff() {
+    var box = $('#staff');
+    box.replaceChildren();
+    for (var s = 0; s <= 8; s += 2) box.appendChild(el('i', { class: 'line', style: 'top:' + top(s) + '%' }));
+    box.appendChild(el('b', { class: 'clef', 'aria-hidden': 'true' }, '𝄞'));
+    if (LEVELS[level.id].help) {
+      LEVELS[level.id].steps.forEach(function (s) {
+        box.appendChild(el('span', { class: 'helper' + (onLine(s) ? ' on-line' : ''), style: 'top:' + top(s) + '%' }, letter(s)));
       });
-    } else {
-      list = choices(note.step, L.choices).map(function (l) {
-        return el('button', { type: 'button', class: 'letter', 'data-answer': l, onclick: function () { answer(l); } }, l);
-      });
-    }
-    $('#answers').replaceChildren.apply($('#answers'), list);
-  }
-
-  function newNote() {
-    note = { step: rounds[at] };
-    $('#next').hidden = true;
-    drawStaff();
-    drawAnswers();
-    stats();
-    MG.say(LEVELS[level.id].ask === 'place' ? 'Is the owl on a branch or in a gap?' : 'Which note is the owl?');
-    var me = session;
-    piano.then(function () { if (session === me && note) hear(); });
-  }
-
-  function answer(a) {
-    if (!note || note.done) return;
-    note.done = true;
-    var want = answerOf(), good = a === want;
-    if (good) right++;
-    document.querySelectorAll('#answers button').forEach(function (b) {
-      b.disabled = true;
-      if (b.dataset.answer === want) b.classList.add('is-right');
-      else if (b.dataset.answer === a) b.classList.add('is-wrong');
-    });
-    drawNest();
-    at++;
-    stats();
-    if (good) {
-      hear();
-      MG.fx.burst($('#answers .is-right'), '#ffcf33', 24);
-      MG.say(MG.pick(['Hoo-hoo! ', 'Wise owl! ', 'Yes! ']) + (want === 'line' ? 'It is on a branch: a line.' : want === 'space' ? 'It is in a gap: a space.' : 'That is ' + want + '.'), 'good');
-      MG.arcade.later(next, 1300);
-    } else {
-      MG.audio.feedback(false);
-      var tip = want === 'line' || want === 'space' ? 'A branch goes right through the owl. In a gap, the owl sits between two branches.'
-        : place(note.step) === 'line' ? 'Branches are E G B D F: Every Good Bird Does Fly.' : 'The gaps spell F A C E.';
-      if (note.step < 0 || note.step > 8) tip = note.step < 0 ? 'Below the tree: C has its own little branch, then D.' : 'Above the tree: G, then A on its own little branch.';
-      MG.say('That one is ' + (want === 'line' ? 'on a branch' : want === 'space' ? 'in a gap' : want) + '. ' + tip, 'bad');
-      MG.arcade.later(hear, 500);
-      $('#next').hidden = false;
     }
   }
 
-  function next() {
-    if (at >= ROUNDS) {
+  function spawn() {
+    var step = notes[spawned++];
+    var node = el('div', { class: 'fly' + (ledger(step) ? ' has-ledger' : ''), style: 'top:' + top(step) + '%', 'data-step': step },
+      el('i', { class: 'wing' }), el('b', { class: 'head' }), el('span', { class: 'tag' }, letter(step)));
+    $('#flies').appendChild(node);
+    flies.push({ step: step, x: 104, node: node, misses: 0 });
+  }
+
+  function mark() {
+    var t = target();
+    flies.forEach(function (f) { f.node.classList.toggle('is-target', f === t); });
+  }
+
+  function remove(f) {
+    f.gone = true;
+    flies = flies.filter(function (x) { return x !== f; });
+    MG.arcade.later(function () { f.node.remove(); }, 700);
+  }
+
+  function owlDoes(cls) {
+    var o = $('#owl');
+    o.classList.remove('is-catch', 'is-oops');
+    void o.offsetWidth;
+    o.classList.add(cls);
+  }
+
+  function tick(ts) {
+    if (over) return;
+    var dt = Math.min(0.05, (ts - (last || ts)) / 1000);
+    last = ts;
+    if (!paused) {
+      clock += dt;
+      var L = LEVELS[level.id], w = 100 / (L.time * speed);
+      if (spawned < notes.length && flies.length < L.most && clock >= nextSpawn) {
+        spawn();
+        nextSpawn = clock + L.time * speed * 0.45;
+        mark();
+      }
+      flies.slice().forEach(function (f) {
+        f.x -= w * dt;
+        f.node.style.left = f.x + '%';
+        if (f.x < CATCH_X) escape(f);
+      });
+      if (!flies.length && spawned < notes.length && nextSpawn > clock + 0.6) nextSpawn = clock + 0.6;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function escape(f) {
+    lives--;
+    streak = 0;
+    f.node.classList.add('is-gone');
+    remove(f);
+    owlDoes('is-oops');
+    A.tone(520, 0, 0.35, 0.18, 'sine', 260);
+    var s = f.step;
+    MG.say('Whoosh! That one was ' + letter(s) + '. ' + (onLine(s) && s >= 0 && s <= 8 ? 'Lines: Every Good Bird Does Fly.' : s > 0 && s < 8 ? 'Spaces spell F A C E.' : 'Count the steps from the lines.'), 'bad');
+    stats();
+    mark();
+    check();
+  }
+
+  function answer(l) {
+    if (over || paused) return;
+    var f = target();
+    if (!f) return;
+    var btn = $('#letters [data-letter="' + l + '"]');
+    if (btn) { btn.classList.remove('is-pressed'); void btn.offsetWidth; btn.classList.add('is-pressed'); }
+    if (l !== letter(f.step)) {
+      wrong++;
+      streak = 0;
+      f.misses++;
+      f.node.classList.remove('is-shake');
+      void f.node.offsetWidth;
+      f.node.classList.add('is-shake');
+      // Easy shows the letter after one miss, the others after two.
+      if (f.misses >= (LEVELS[level.id].help ? 1 : 2)) f.node.classList.add('show-tag');
+      A.tone(180, 0, 0.18, 0.2, 'square', 140);
+      MG.say('Not ' + l + '! ' + (onLine(f.step) ? 'It sits on a line.' : 'It sits in a space.') + ' Look again.', 'bad');
+      stats();
+      return;
+    }
+    caught++;
+    streak++;
+    speed = Math.max(0.7, speed * 0.97);
+    f.node.classList.add('is-caught');
+    remove(f);
+    owlDoes('is-catch');
+    var ctx = A.context();
+    if (ctx) A.playPitch('piano', midi(f.step), ctx.currentTime + 0.02, 0.7, 0.8);
+    $('#jar b').textContent = caught;
+    MG.fx.burst($('#jar'), '#fff27a', 14);
+    MG.say(streak >= 3 ? streak + ' in a row! ' + l + '!' : MG.pick(['Yum! That was ' + l + '!', 'Caught! ' + l + '!', 'Hoo-ray, ' + l + '!']), 'good');
+    stats();
+    mark();
+    if (!flies.length) nextSpawn = Math.min(nextSpawn, clock + 0.5);
+    check();
+  }
+
+  function check() {
+    var L = LEVELS[level.id];
+    var won = caught + 0 >= L.count || (spawned >= notes.length && !flies.length && lives > 0);
+    if (lives > 0 && !won) return;
+    over = true;
+    cancelAnimationFrame(frame);
+    won = lives > 0;
+    MG.arcade.later(function () {
       MG.arcade.finish({
-        stars: starsFor(right), title: right + ' of ' + ROUNDS + ' eggs in the nest',
-        text: right >= 9 ? 'You can read music like a wise old owl!' : 'Tip: say it out loud. Lines: Every Good Bird Does Fly. Spaces: FACE.'
+        stars: starsFor(won, lives, wrong, caught, L.count),
+        title: won ? 'You caught ' + caught + ' fireflies!' : 'The fireflies got away',
+        text: won ? (wrong ? 'Lines: Every Good Bird Does Fly. Spaces: F A C E.' : 'You named every note. A real note reader!')
+          : 'Tip: find the line or space first, then say its letter.'
       });
-    } else newNote();
+    }, 700);
   }
 
-  $('#hear').addEventListener('click', hear);
-  $('#next').addEventListener('click', next);
+  function begin() {
+    var L = LEVELS[level.id];
+    over = false;
+    paused = false;
+    caught = wrong = streak = spawned = 0;
+    lives = LIVES;
+    speed = 1;
+    clock = 0;
+    last = 0;
+    nextSpawn = 1.2;
+    flies = [];
+    // A few extra in case some get away.
+    notes = makeNotes(level.id, L.count + LIVES);
+    $('#flies').replaceChildren();
+    $('#jar b').textContent = '0';
+    drawStaff();
+    $('#letters').replaceChildren();
+    L.letters.split('').forEach(function (l, i) {
+      $('#letters').appendChild(el('button', {
+        type: 'button', class: 'letter-btn', 'data-letter': l, style: '--i:' + i,
+        onclick: function () { answer(l); }
+      }, l));
+    });
+    $('#letters').style.setProperty('--n', L.letters.length);
+    A.loadPlayable('piano');
+    MG.say('Here they come! Tap the letter of the glowing firefly.');
+    stats();
+    frame = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (over || e.ctrlKey || e.metaKey || e.altKey || $('dialog[open]')) return;
+    var l = e.key.toUpperCase();
+    if (l.length === 1 && LEVELS[level.id].letters.indexOf(l) >= 0) { e.preventDefault(); answer(l); }
+  });
 
   MG.arcade.init({
     id: 'owl',
     levels: [
-      { id: 'lines', name: 'Branch or gap?', about: 'Is the note on a line or in a space?' },
-      { id: 'names', name: 'Name the note', about: 'Notes on the staff. Choose from four letters' },
-      { id: 'ledger', name: 'High and low', about: 'Notes above and below the staff, and all seven letters' }
+      { id: 'low', name: 'First fireflies', about: 'Four low notes: E, F, G and A, with helper letters' },
+      { id: 'all', name: 'The whole tree', about: 'Every note on the five lines, from E to F' },
+      { id: 'ledger', name: 'Night storm', about: 'Notes above and below the lines, two at a time!' }
     ],
-    start: function (which) {
-      level = which;
-      session++;
-      at = right = 0;
-      note = null;
-      rounds = makeRounds(level.id);
-      piano = MG.audio.loadPlayable('piano');
-      drawNest();
-      newNote();
+    start: function (which) { level = which; begin(); },
+    stop: function () {
+      over = true;
+      cancelAnimationFrame(frame);
+      $('#flies').replaceChildren();
     },
-    stop: function () { session++; note = null; MG.audio.stopAll(); }
+    pause: function () { paused = true; },
+    resume: function () { paused = false; }
   });
 })();

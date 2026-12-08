@@ -1,18 +1,19 @@
-/* Dino March: dinosaurs march to the music. Stomp only on beat 1, the big beat of every
-   bar. The other beats are tiptoes. All timing uses the audio clock. */
+/* Dino Jump: the dino runs to the music. A rock waits on every beat 1, the big beat
+   of each bar. Jump right on beat 1 to hop over it. All timing uses the audio clock. */
 (function () {
   'use strict';
   var MG = window.MG, $ = MG.$, el = MG.el;
   var A = MG.audio;
 
   function repeat(n, times) { var out = []; for (var i = 0; i < times; i++) out.push(n); return out; }
-  /* bars: beats in each bar. The first bar is for listening; the dino stomps it alone.
-     row: a row of dinos shows every beat, and the big one glows on beat 1. */
+  /* bars: beats in each bar; the first bar is for listening. window: seconds early or late that count.
+     see: beats ahead that a rock can be seen (0 = always). count: the 1 2 3 4 counter stays on. */
   var LEVELS = {
-    march: { bars: repeat(4, 9), bpm: 84, window: 0.22, row: true },
-    waltz: { bars: repeat(3, 11), bpm: 100, window: 0.2, row: false },
-    switch: { bars: repeat(4, 5).concat(repeat(3, 6)), bpm: 92, window: 0.18, row: false }
+    march: { bars: repeat(4, 9), bpm: 80, window: 0.22, see: 0, count: true },
+    waltz: { bars: repeat(3, 11), bpm: 96, window: 0.19, see: 2.2, count: true },
+    switch: { bars: repeat(4, 5).concat(repeat(3, 6)), bpm: 92, window: 0.17, see: 1.4, count: false }
   };
+  var LIVES = 3;
 
   /* Every beat: [{ beat (from the start), bar, n (1 is the first beat of a bar), size }] */
   function makeBeats(levelId) {
@@ -22,33 +23,41 @@
     });
     return out;
   }
-  /* The nearest stomp target not yet decided, within the window; or -1. */
-  function judge(targets, time, windowSec) {
+  /* The nearest rock not yet decided, within the window; or -1. */
+  function judge(rocks, time, windowSec) {
     var best = -1;
-    targets.forEach(function (tg, i) {
-      if (tg.done) return;
-      var d = Math.abs(tg.t - time);
-      if (d <= windowSec && (best < 0 || d < Math.abs(targets[best].t - time))) best = i;
+    rocks.forEach(function (r, i) {
+      if (r.done) return;
+      var d = Math.abs(r.t - time);
+      if (d <= windowSec && (best < 0 || d < Math.abs(rocks[best].t - time))) best = i;
     });
     return best;
   }
   function starsFor(score) { return score >= 0.9 ? 3 : score >= 0.75 ? 2 : score >= 0.5 ? 1 : 0; }
-  MG.dino = { LEVELS: LEVELS, makeBeats: makeBeats, judge: judge, starsFor: starsFor, targets: function () { return targets; } };
 
-  var level = null, beats = [], targets = [], start = 0, frame = 0, hits = 0, oops = 0, over = true, shown = -1, session = 0;
+  var level = null, beats = [], rocks = [], start = 0, frame = 0, cleared = 0, oops = 0, lives = LIVES, over = true, session = 0;
+  var jumpAt = -9, bumpAt = -9, canvas = null, pen = null, W = 0, H = 0, puffs = [];
+
+  MG.dino = {
+    LEVELS: LEVELS, makeBeats: makeBeats, judge: judge, starsFor: starsFor,
+    rocks: function () { return rocks; },
+    state: function () { return { cleared: cleared, oops: oops, lives: lives, over: over, start: start }; }
+  };
 
   function beatLen() { return 60 / LEVELS[level.id].bpm; }
-
+  function air() { return Math.min(0.55, beatLen() * 0.8); }
+  function hearts() { return new Array(lives + 1).join('❤️') + new Array(LIVES - lives + 1).join('🤍'); }
   function stats() {
-    MG.arcade.stats({ Stomps: hits + '/' + targets.length, Oops: oops });
+    MG.arcade.stats({ Jumps: cleared + '/' + rocks.length, Lives: hearts() });
+    MG.arcade.progress(cleared, rocks.length, 'Jumped ' + cleared + ' of ' + rocks.length);
   }
 
-  /* An oom-pah band: a low note and a stomp on beat 1, a soft chord on the others. */
+  /* An oom-pah band: a low note and a drum on beat 1, a soft chord on the others. */
   function build() {
     var ctx = A.context(), b = beatLen();
-    start = ctx.currentTime + 0.5;
+    start = ctx.currentTime + 0.6;
     beats = makeBeats(level.id).map(function (x) { x.t = start + x.beat * b; return x; });
-    targets = beats.filter(function (x) { return x.n === 1 && x.bar > 0; }).map(function (x) { return { t: x.t, bar: x.bar }; });
+    rocks = beats.filter(function (x) { return x.n === 1 && x.bar > 0; }).map(function (x) { return { t: x.t, bar: x.bar, size: x.size }; });
     beats.forEach(function (x) {
       var g = x.bar % 2 === 0; // C, then G
       if (x.n === 1) {
@@ -57,134 +66,280 @@
         A.click(x.t, true);
       } else {
         (g ? [64, 67] : [62, 67]).forEach(function (m) { A.playPitch('piano', m, x.t, b * 0.5, 0.28); });
+        A.click(x.t, false);
       }
     });
   }
 
-  function drawRow(size) {
-    var list = [];
-    if (LEVELS[level.id].row) {
-      for (var n = 1; n <= size; n++) {
-        list.push(el('span', { class: 'dino' + (n === 1 ? ' is-big' : ''), 'data-n': n },
-          el('span', { class: 'big-emoji' }, n === 1 ? '🦖' : '🦕'), el('b', {}, n)));
-      }
-    } else {
-      list.push(el('span', { class: 'dino is-dancer' }, el('span', { class: 'big-emoji' }, '🦕')));
-    }
-    $('#dinos').replaceChildren.apply($('#dinos'), list);
+  /* ---------- Drawing ---------- */
+  function fit() {
+    var ratio = window.devicePixelRatio || 1;
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
+    canvas.width = W * ratio;
+    canvas.height = H * ratio;
+    pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  var INK = '#3a1240';
+  function blob(x, y, rx, ry, fill) {
+    pen.beginPath();
+    pen.ellipse(x, y, rx, ry, 0, 0, 7);
+    pen.fillStyle = fill;
+    pen.fill();
+    pen.lineWidth = 3;
+    pen.strokeStyle = INK;
+    pen.stroke();
   }
 
-  function draw() {
+  /* A round green dino, facing right. run: 0..1 through a step. */
+  function drawDino(x, y, s, run, hurt) {
+    var leg = Math.sin(run * Math.PI * 2) * 6 * s;
+    pen.save();
+    if (hurt) { pen.translate(x, y); pen.rotate(-0.35); pen.translate(-x, -y); }
+    var body = hurt ? '#ffb3a8' : '#5ad17a';
+    pen.lineJoin = 'round';
+    // tail
+    pen.beginPath();
+    pen.moveTo(x - 22 * s, y - 30 * s);
+    pen.lineTo(x - 52 * s, y - 18 * s);
+    pen.lineTo(x - 20 * s, y - 14 * s);
+    pen.closePath();
+    pen.fillStyle = body; pen.fill(); pen.lineWidth = 3; pen.strokeStyle = INK; pen.stroke();
+    // legs
+    [[-10, leg], [10, -leg]].forEach(function (l) {
+      pen.beginPath();
+      pen.roundRect ? pen.roundRect(x + l[0] * s - 6 * s, y - 16 * s, 12 * s, 18 * s + l[1] * 0.5, 5 * s) : pen.rect(x + l[0] * s - 6 * s, y - 16 * s, 12 * s, 18 * s);
+      pen.fillStyle = body; pen.fill(); pen.stroke();
+    });
+    // spikes
+    pen.fillStyle = '#ffcf33';
+    for (var i = 0; i < 4; i++) {
+      var sx = x - 18 * s + i * 12 * s, sy = y - 50 * s + Math.abs(i - 1.5) * 4 * s;
+      pen.beginPath(); pen.moveTo(sx - 6 * s, sy + 6 * s); pen.lineTo(sx, sy - 8 * s); pen.lineTo(sx + 6 * s, sy + 6 * s); pen.closePath(); pen.fill(); pen.stroke();
+    }
+    blob(x, y - 30 * s, 28 * s, 22 * s, body);
+    blob(x + 30 * s, y - 52 * s, 20 * s, 16 * s, body);
+    blob(x + 2 * s, y - 24 * s, 14 * s, 12 * s, hurt ? '#ffd9d3' : '#c8f5b0');
+    // eye and smile
+    pen.fillStyle = '#fff';
+    pen.beginPath(); pen.arc(x + 34 * s, y - 57 * s, 6 * s, 0, 7); pen.fill(); pen.stroke();
+    pen.fillStyle = INK;
+    pen.beginPath(); pen.arc(x + 36 * s, y - 57 * s, 2.6 * s, 0, 7); pen.fill();
+    pen.beginPath(); pen.arc(x + 38 * s, y - 48 * s, 6 * s, 0.2, hurt ? 0.2 : 2.2); pen.stroke();
+    pen.restore();
+  }
+
+  function drawRock(x, y, s, shown) {
+    if (!shown) {
+      blob(x, y - 12 * s, 30 * s, 20 * s, '#3fa34d'); // a bush hides it
+      return;
+    }
+    pen.beginPath();
+    pen.moveTo(x - 26 * s, y);
+    pen.quadraticCurveTo(x - 28 * s, y - 30 * s, x - 6 * s, y - 34 * s);
+    pen.quadraticCurveTo(x + 22 * s, y - 36 * s, x + 26 * s, y);
+    pen.closePath();
+    pen.fillStyle = '#a7a2b5'; pen.fill(); pen.lineWidth = 3; pen.strokeStyle = INK; pen.stroke();
+    pen.fillStyle = '#d6d2e0';
+    pen.beginPath(); pen.ellipse(x - 8 * s, y - 24 * s, 7 * s, 4 * s, -0.4, 0, 7); pen.fill();
+  }
+
+  function draw(now) {
+    var b = beatLen(), s = Math.max(0.7, Math.min(1.3, H / 330)), ground = H * 0.78, dx = W * 0.22;
+    var px = Math.max(90, W * 0.17) / b; // pixels for each second
+    var scroll = (now - start) * px;
+    // sky, sun and volcanoes
+    var sky = pen.createLinearGradient(0, 0, 0, ground);
+    sky.addColorStop(0, '#ffd28a'); sky.addColorStop(1, '#ffefc4');
+    pen.fillStyle = sky; pen.fillRect(0, 0, W, H);
+    pen.fillStyle = '#fff6d8';
+    pen.beginPath(); pen.arc(W * 0.82, H * 0.2, 30 * s, 0, 7); pen.fill();
+    for (var v = -1; v < 4; v++) {
+      var vx = v * 420 * s - (scroll * 0.2) % (420 * s);
+      pen.fillStyle = '#c97b63';
+      pen.beginPath(); pen.moveTo(vx, ground); pen.lineTo(vx + 120 * s, ground - 150 * s); pen.lineTo(vx + 170 * s, ground - 150 * s); pen.lineTo(vx + 300 * s, ground); pen.fill();
+      pen.fillStyle = '#ff7a59';
+      pen.beginPath(); pen.moveTo(vx + 120 * s, ground - 150 * s); pen.lineTo(vx + 170 * s, ground - 150 * s); pen.lineTo(vx + 160 * s, ground - 128 * s); pen.lineTo(vx + 130 * s, ground - 130 * s); pen.fill();
+    }
+    pen.fillStyle = '#8fd66a'; pen.fillRect(0, ground, W, H - ground);
+    pen.fillStyle = '#6fbf4c'; pen.fillRect(0, ground, W, 8);
+    var L = LEVELS[level.id], shift = air() * 0.3;
+    // a post on every beat, gold and numbered on beat 1
+    beats.forEach(function (x) {
+      var bx = dx + (x.t + shift - now) * px;
+      if (bx < -40 || bx > W + 40) return;
+      var one = x.n === 1, show = x.bar === 0 || L.count;
+      pen.fillStyle = one ? '#ffcf33' : '#fff';
+      pen.strokeStyle = INK; pen.lineWidth = 2.5;
+      pen.beginPath(); pen.arc(bx, ground + 30 * s, (one ? 16 : 11) * s, 0, 7); pen.fill(); pen.stroke();
+      if (show) {
+        pen.fillStyle = INK;
+        pen.font = '700 ' + Math.round((one ? 18 : 13) * s) + 'px Fredoka, sans-serif';
+        pen.textAlign = 'center'; pen.textBaseline = 'middle';
+        pen.fillText(x.n, bx, ground + 31 * s);
+      }
+    });
+    rocks.forEach(function (r) {
+      var rx = dx + (r.t + shift - now) * px;
+      if (rx < -60 || rx > W + 60 || r.done === 'hit' && rx < dx - 50) return;
+      drawRock(rx, ground, s, !L.see || r.t - now < L.see * b || r.done);
+    });
+    // the dino
+    var since = now - jumpAt, J = air(), lift = since >= 0 && since < J ? Math.sin(Math.PI * since / J) * 110 * s : 0;
+    var hurt = now - bumpAt < 0.5;
+    drawDino(dx, ground - lift, s, lift ? 0.25 : ((now - start) / b) % 1, hurt);
+    puffs = puffs.filter(function (p) { return now - p.t < 0.5; });
+    puffs.forEach(function (p) {
+      var k = (now - p.t) / 0.5;
+      pen.globalAlpha = 1 - k;
+      pen.fillStyle = '#fff';
+      pen.beginPath(); pen.arc(p.x - k * 30, ground - 6 - k * 10, (8 + k * 10) * s, 0, 7); pen.fill();
+      pen.globalAlpha = 1;
+    });
+    // the count-in, big in the sky
+    if (now < start + beats.filter(function (x) { return x.bar === 0; }).length * b && now >= start - 0.05) {
+      var n = Math.floor((now - start) / b) + 1;
+      pen.fillStyle = INK;
+      pen.font = '700 ' + Math.round(64 * s) + 'px Fredoka, sans-serif';
+      pen.textAlign = 'center';
+      pen.fillText(n, W / 2, H * 0.32);
+      pen.font = '700 ' + Math.round(20 * s) + 'px Fredoka, sans-serif';
+      pen.fillText('Listen and count…', W / 2, H * 0.32 + 40 * s);
+    }
+  }
+
+  function counter(now) {
+    var b = beatLen(), cur = null;
+    beats.forEach(function (x) { if (now >= x.t - 0.05) cur = x; });
+    var box = $('#count');
+    var show = cur && (LEVELS[level.id].count || cur.bar === 0);
+    box.hidden = !show;
+    if (!show) return;
+    if (box.getAttribute('data-size') !== String(cur.size)) {
+      box.setAttribute('data-size', cur.size);
+      box.replaceChildren();
+      for (var i = 1; i <= cur.size; i++) box.appendChild(el('span', { class: i === 1 ? 'one' : '' }, i));
+    }
+    Array.prototype.forEach.call(box.children, function (c, i) { c.classList.toggle('is-on', i + 1 === cur.n && now - cur.t < b * 0.6); });
+  }
+
+  function frameFn() {
     if (over) return;
     var now = A.heardTime(), L = LEVELS[level.id];
-    // The beat being heard now.
-    var cur = null;
-    for (var i = beats.length - 1; i >= 0; i--) if (beats[i].t <= now) { cur = beats[i]; break; }
-    if (cur && cur.beat !== shown) {
-      shown = cur.beat;
-      if (!$('#dinos').children.length || (L.row && $$('.dino').length !== cur.size)) drawRow(cur.size);
-      $$('.dino').forEach(function (d) {
-        var on = L.row ? +d.dataset.n === cur.n : true;
-        d.classList.remove('is-step');
-        if (on) { void d.offsetWidth; d.classList.add('is-step'); }
-      });
-      if (cur.bar === 0) {
-        MG.say(cur.n === 1 ? 'Listen… STOMP!' : 'Listen… ' + cur.n);
-        if (cur.n === 1) shake();
-      } else if (cur.bar === 1 && cur.n === 1 && !hits && !oops) MG.say('Your turn! Stomp on beat 1.');
-    }
-    // A big beat that passes without a stomp is missed.
-    targets.forEach(function (tg) { if (!tg.done && now > tg.t + L.window) tg.done = 'missed'; });
-    if (now > beats[beats.length - 1].t + 1.2) { end(); return; }
-    frame = requestAnimationFrame(draw);
-  }
-  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
-
-  function shake() {
-    var m = $('#meadow');
-    m.classList.remove('is-shaking');
-    void m.offsetWidth;
-    m.classList.add('is-shaking');
-  }
-
-  function stomp(e) {
+    rocks.forEach(function (r) {
+      if (!r.done && now > r.t + Math.max(L.window, air() * 0.3)) {
+        r.done = 'miss';
+        lives--;
+        bumpAt = now;
+        A.tone(150, 0, 0.3, 0.4, 'square', 70);
+        MG.say(lives ? 'Bump! Jump right on the big beat: ONE!' : 'Bump!', 'bad');
+        stats();
+        if (!lives) lose();
+      }
+    });
     if (over) return;
+    draw(now);
+    counter(now);
+    // the meter changes in the surprise level
+    var x = beats.filter(function (q) { return q.n === 1 && Math.abs(q.t - now) < 0.03; })[0];
+    if (x && x.bar > 0 && beats[x.beat - 1] && beats[x.beat - 1].size !== x.size && !x.told) {
+      x.told = true;
+      MG.say('The music changed! Now count 1 2 3.', 'good');
+    }
+    if (now > beats[beats.length - 1].t + 1.2) { finish(); return; }
+    frame = requestAnimationFrame(frameFn);
+  }
+
+  function jump(e) {
+    if (over || !rocks.length) return;
     if (e && e.preventDefault) e.preventDefault();
     A.unlock().catch(function () {});
-    $('#stomp').classList.add('hit');
-    setTimeout(function () { $('#stomp').classList.remove('hit'); }, 90);
-    A.noise(300, 1, 0, 0.15, 1.4);
-    var when = A.eventTime(e);
-    if (!targets.length || when < targets[0].t - 0.4) return; // still listening
-    var i = judge(targets, when, LEVELS[level.id].window);
-    if (i >= 0) {
-      targets[i].done = 'hit';
-      hits++;
-      shake();
-      MG.say(MG.pick(['STOMP! Beat 1!', 'Big dino stomp!', 'ROAR! Right on 1!']), 'good');
-    } else {
+    var when = A.eventTime(e), now = A.heardTime();
+    $('#jump').classList.add('hit');
+    setTimeout(function () { $('#jump').classList.remove('hit'); }, 90);
+    jumpAt = now;
+    puffs.push({ t: now, x: W * 0.22 });
+    if (when < start + (beats.filter(function (x) { return x.bar === 0; }).length - 0.5) * beatLen()) return; // still counting in
+    var i = judge(rocks, when, LEVELS[level.id].window);
+    if (i < 0) {
       oops++;
-      MG.say('Tiptoe! Only stomp on beat 1, the big beat.', 'bad');
+      MG.say('Hop! Save your jumps for beat 1.');
+    } else {
+      rocks[i].done = 'hit';
+      cleared++;
+      A.tone(660, 0, 0.12, 0.2, 'triangle', 990);
+      MG.say(MG.pick(['Jump! Right on ONE!', 'Over the rock!', 'Great timing!', 'Boing!']), 'good');
     }
     stats();
-    MG.arcade.progress(hits, targets.length, 'Stomps ' + hits + ' of ' + targets.length);
   }
 
-  function end() {
+  function lose() {
     over = true;
     cancelAnimationFrame(frame);
-    $('#stomp').disabled = true;
-    var score = Math.max(0, (hits - oops * 0.5) / targets.length);
+    MG.audio.stopAll();
+    MG.arcade.later(function () {
+      MG.arcade.finish({ stars: 0, title: 'Ouch, three bumps', text: 'Count along: ONE two three four. Jump on every ONE!' });
+    }, 700);
+  }
+
+  function finish() {
+    over = true;
+    cancelAnimationFrame(frame);
+    var score = Math.max(0, (cleared - oops * 0.5) / rocks.length);
     MG.arcade.finish({
-      stars: starsFor(score), title: 'You stomped ' + hits + ' of ' + targets.length,
-      text: oops > 2 ? 'Tip: count out loud, and stomp only when you say ONE.' :
-        score >= 0.9 ? 'You can feel beat 1. What a dino!' : 'Tip: listen for the low note. It always comes on beat 1.'
+      stars: starsFor(score), title: 'You jumped ' + cleared + ' of ' + rocks.length + ' rocks!',
+      text: oops > 2 ? 'Lots of extra hops! Jump only on beat 1.' : score >= 0.9 ? 'You can feel beat 1. Great rhythm!' : 'Tip: count out loud and jump on every ONE.'
     });
   }
 
   function begin() {
-    A.stopAll();
+    var mine = ++session;
+    MG.audio.stopAll();
     cancelAnimationFrame(frame);
-    hits = oops = 0;
-    shown = -1;
+    cleared = oops = 0;
+    lives = LIVES;
+    rocks = [];
+    beats = [];
+    jumpAt = bumpAt = -9;
     over = false;
-    $('#stomp').disabled = false;
-    $('#dinos').replaceChildren();
-    MG.say('Get ready… listen first!');
+    fit();
+    $('#count').hidden = true;
+    $('#count').removeAttribute('data-size');
+    MG.say('Listen to one bar, then jump on every ONE!');
     MG.arcade.progress(0, 1, 'Get ready…');
-    var me = ++session;
-    Promise.all([A.unlock(), A.loadPlayable('piano')]).then(function () {
-      if (over || session !== me) return;
+    A.unlock().then(function () { return A.loadPlayable('piano'); }).then(function () {
+      if (over || mine !== session) return;
       build();
       stats();
-      MG.arcade.progress(0, targets.length, 'Stomps 0 of ' + targets.length);
-      frame = requestAnimationFrame(draw);
+      frame = requestAnimationFrame(frameFn);
     }).catch(function () { MG.say('This game needs sound. Please turn the sound on and press New Round.', 'bad'); });
   }
 
-  $('#stomp').addEventListener('pointerdown', stomp);
-  $('#stomp').addEventListener('click', function (e) { if (e.detail === 0) stomp(e); }); // keyboard
-  $('#meadow').addEventListener('pointerdown', stomp);
+  canvas = $('#run');
+  pen = canvas.getContext('2d');
+  $('#jump').addEventListener('pointerdown', jump);
+  $('#jump').addEventListener('click', function (e) { if (e.detail === 0) jump(e); });
+  canvas.addEventListener('pointerdown', jump);
   document.addEventListener('keydown', function (e) {
-    if (e.code !== 'Space' || over || e.repeat || $('dialog[open]')) return;
+    if ((e.code !== 'Space' && e.key !== 'ArrowUp') || over || e.repeat || $('dialog[open]')) return;
     e.preventDefault();
-    stomp(e);
+    jump(e);
   });
+  MG.onWidthChange(canvas.parentNode, function () { if (!over) fit(); });
 
   MG.arcade.init({
     id: 'dino',
     levels: [
-      { id: 'march', name: 'Dino march', about: 'Count 1 2 3 4. The big dino glows on beat 1' },
-      { id: 'waltz', name: 'Dino waltz', about: 'Count 1 2 3, and no glowing dino. Listen for beat 1' },
-      { id: 'switch', name: 'Surprise dance', about: 'The march turns into a waltz. Keep stomping on 1!' }
+      { id: 'march', name: 'Dino march', about: 'Count 1 2 3 4 and jump on every 1' },
+      { id: 'waltz', name: 'Dino waltz', about: 'Count 1 2 3. The rocks hide in bushes!' },
+      { id: 'switch', name: 'Surprise dance', about: 'The music changes from 4 beats to 3. Listen!' }
     ],
     start: function (which) { level = which; begin(); },
     stop: function () {
       over = true;
       session++;
       cancelAnimationFrame(frame);
-      A.stopAll();
-      $('#dinos').replaceChildren();
+      MG.audio.stopAll();
     }
   });
 })();

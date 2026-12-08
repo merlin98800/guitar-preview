@@ -1,172 +1,226 @@
-/* Finger Spider: one finger for each fret. Finger 1 plays fret 1, finger 2 plays fret 2,
-   and so on. Itsy the spider walks to every right answer. */
+/* Spider Snack: bugs land on the frets of a guitar neck. Tap the finger with the same
+   number as the fret (fret 3, finger 3) and Itsy the spider zips over to catch it. */
 (function () {
   'use strict';
   var MG = window.MG, $ = MG.$, el = MG.el;
-  var ROUNDS = 8, FRETS = 4;
+  var A = MG.audio;
 
-  var FINGERS = [null, 'Pointer', 'Middle', 'Ring', 'Pinky'];
-  // The two highest strings: name, sounding note of the open string, colour.
-  var STRINGS = { 4: { name: 'B', midi: 59, color: '#74c7ff' }, 5: { name: 'e', midi: 64, color: '#c79bff' } };
-  /* fingers: which fingers are asked. strings: which strings are on the board.
-     spot: some questions show Itsy on a fret and ask which finger plays it. */
+  var OPEN = [40, 45, 50, 55, 59, 64]; // low E to high E
+  var NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
+  var FINGERS = ['pointer', 'middle', 'ring', 'pinky'];
+  var BUGS = ['🐞', '🪲', '🐜', '🦗', '🪰'];
+  /* life: seconds a bug stays. most: bugs at once. every: seconds between bugs. numbers: fret numbers shown. */
   var LEVELS = {
-    two: { fingers: [1, 2], strings: [5], spot: false },
-    four: { fingers: [1, 2, 3, 4], strings: [5], spot: false },
-    across: { fingers: [1, 2, 3, 4], strings: [4, 5], spot: true }
+    two: { strings: [5], frets: [1, 2], count: 10, life: 6.5, most: 1, every: 1, numbers: true },
+    four: { strings: [3, 4, 5], frets: [1, 2, 3, 4], count: 14, life: 5, most: 2, every: 2.2, numbers: true },
+    across: { strings: [0, 1, 2, 3, 4, 5], frets: [1, 2, 3, 4], count: 18, life: 4, most: 3, every: 1.5, numbers: false }
+  };
+  var LIVES = 3;
+
+  function fretX(f) { return 7 + (f - 0.5) * 23; } // % from the left
+  function stringY(s) { return 16 + (5 - s) * 13.6; } // % from the top; high e on top, as in tab
+
+  /* A spot for the next bug: not where a bug already is, and not the same fret every time. */
+  function makeSpot(levelId, taken, lastFret) {
+    var L = LEVELS[levelId], spots = [];
+    L.strings.forEach(function (s) {
+      L.frets.forEach(function (f) {
+        if (!taken.some(function (t) { return t.string === s || t.fret === f; }) && (L.frets.length < 3 || f !== lastFret)) spots.push({ string: s, fret: f });
+      });
+    });
+    if (!spots.length) L.strings.forEach(function (s) {
+      L.frets.forEach(function (f) { if (!taken.some(function (t) { return t.string === s && t.fret === f; })) spots.push({ string: s, fret: f }); });
+    });
+    return spots.length ? MG.pick(spots) : null;
+  }
+  function starsFor(won, lives, wrong, caught, count) {
+    if (!won) return caught >= count / 2 ? 1 : 0;
+    return lives === LIVES && wrong <= 2 ? 3 : lives >= 2 ? 2 : 1;
+  }
+
+  var level = null, bugs = [], caught = 0, wrong = 0, lives = LIVES, streak = 0, lastFret = 0, born = 0;
+  var clock = 0, last = 0, frame = 0, over = true, paused = false, nextBug = 0;
+
+  MG.spider = {
+    LEVELS: LEVELS, makeSpot: makeSpot, starsFor: starsFor,
+    bugs: function () { return bugs; },
+    state: function () { return { caught: caught, wrong: wrong, lives: lives, over: over }; }
   };
 
-  /* Eight questions: { kind: 'fret' or 'finger', finger, string }. Every finger comes up
-     about as often as the others, and no question three times in a row. */
-  function makeRounds(levelId) {
-    var L = LEVELS[levelId], out = [], fingers = [];
-    while (fingers.length < ROUNDS) fingers = fingers.concat(L.fingers);
-    fingers = fingers.slice(0, ROUNDS);
-    function same(a, b) { return a.finger === b.finger && a.string === b.string; }
-    for (var tries = 0; tries < 100; tries++) {
-      fingers = MG.shuffle(fingers);
-      out = fingers.map(function (f, i) {
-        return { kind: L.spot && i % 2 ? 'finger' : 'fret', finger: f, string: MG.pick(L.strings) };
-      });
-      if (!out.some(function (q, i) { return i > 1 && same(q, out[i - 1]) && same(q, out[i - 2]); })) break;
-    }
-    return out;
-  }
-  function starsFor(right) { return right >= 7 ? 3 : right >= 5 ? 2 : right >= 3 ? 1 : 0; }
-  MG.spider = { LEVELS: LEVELS, makeRounds: makeRounds, starsFor: starsFor, ROUNDS: ROUNDS, current: function () { return q; } };
-
-  var level = null, rounds = [], at = 0, right = 0, q = null;
-
+  function hearts() { return new Array(lives + 1).join('❤️') + new Array(LIVES - lives + 1).join('🤍'); }
   function stats() {
-    MG.arcade.stats({ Right: right, Step: Math.min(at + 1, ROUNDS) + '/' + ROUNDS });
-    MG.arcade.progress(at, ROUNDS, 'Step ' + Math.min(at + 1, ROUNDS) + ' of ' + ROUNDS);
-  }
-  function fret(string, n) { return $('.fret[data-string="' + string + '"][data-fret="' + n + '"]'); }
-  function finger(n) { return $('.finger[data-finger="' + n + '"]'); }
-  function sound(string, n) { MG.audio.playPitch('guitar', STRINGS[string].midi + n, 0, 1.2); }
-
-  /* Itsy sits on a fret. */
-  function moveSpider(string, n) {
-    var old = $('#spider');
-    if (old) old.remove();
-    var s = el('span', { class: 'spider big-emoji', id: 'spider', 'aria-hidden': 'true' }, '🕷️');
-    fret(string, n).appendChild(s);
+    var n = LEVELS[level.id].count;
+    MG.arcade.stats({ Bugs: caught + '/' + n, Lives: hearts() });
+    MG.arcade.progress(caught, n, 'Caught ' + caught + ' of ' + n);
   }
 
-  function drawBoard() {
-    var L = LEVELS[level.id];
-    $('#fingers').replaceChildren.apply($('#fingers'), [1, 2, 3, 4].map(function (n) {
-      return el('button', { type: 'button', class: 'finger', 'data-finger': n, disabled: true, onclick: function () { pickFinger(n); },
-        'aria-label': 'Finger ' + n + ', ' + FINGERS[n] }, el('b', {}, n), el('small', {}, FINGERS[n]));
-    }));
-    var rows = L.strings.slice().reverse().map(function (s) {
-      var st = STRINGS[s], cells = [el('span', { class: 'string-name', style: '--c:' + st.color }, st.name)];
-      for (var n = 1; n <= FRETS; n++) {
-        (function (n) {
-          cells.push(el('button', {
-            type: 'button', class: 'fret', 'data-string': s, 'data-fret': n, style: '--c:' + st.color, disabled: true,
-            'aria-label': st.name + ' string, fret ' + n, onclick: function () { pickFret(s, n); }
-          }, el('i', { 'aria-hidden': 'true' }), el('small', { 'aria-hidden': 'true' }, n)));
-        })(n);
-      }
-      var row = el('div', { class: 'fret-row' });
-      cells.forEach(function (c) { row.appendChild(c); });
-      return row;
-    });
-    $('#board').replaceChildren.apply($('#board'), rows);
-  }
-
-  function enable(kind) {
-    document.querySelectorAll('.fret').forEach(function (b) { b.disabled = kind !== 'fret'; });
-    document.querySelectorAll('.finger').forEach(function (b) { b.disabled = kind !== 'finger'; });
-  }
-  function clearMarks() {
-    document.querySelectorAll('.is-asked, .is-glow, .is-right, .is-wrong').forEach(function (n) {
-      n.classList.remove('is-asked', 'is-glow', 'is-right', 'is-wrong');
-    });
-  }
-
-  function newQuestion() {
-    q = rounds[at];
-    q.tries = 0;
-    clearMarks();
-    var two = LEVELS[level.id].strings.length > 1, where = two ? ' on the ' + STRINGS[q.string].name + ' string' : '';
-    if (q.kind === 'fret') {
-      finger(q.finger).classList.add('is-asked');
-      $('#question').textContent = 'Where does finger ' + q.finger + ' go' + where + '?';
-      MG.say('Remember: one finger for each fret. Tap the fret!');
-    } else {
-      moveSpider(q.string, q.finger);
-      $('#question').textContent = 'Itsy is on fret ' + q.finger + where + '. Which finger plays it?';
-      MG.say('Look at the fret number where Itsy sits.');
+  function drawNeck() {
+    var L = LEVELS[level.id], neck = $('#neck');
+    neck.replaceChildren();
+    for (var s = 0; s < 6; s++) {
+      neck.appendChild(el('i', { class: 'string' + (L.strings.indexOf(s) < 0 ? ' is-quiet' : ''), style: 'top:' + stringY(s) + '%; --w:' + (1.5 + (5 - s) * 0.5) + 'px' }));
+      neck.appendChild(el('span', { class: 'string-name', style: 'top:' + stringY(s) + '%' }, NAMES[s]));
     }
-    enable(q.kind);
-    stats();
+    for (var f = 1; f <= 4; f++) {
+      neck.appendChild(el('i', { class: 'wire', style: 'left:' + (7 + f * 23) + '%' }));
+      if (L.numbers) neck.appendChild(el('b', { class: 'fret-num', style: 'left:' + fretX(f) + '%' }, String(f)));
+    }
+    neck.appendChild(el('i', { class: 'inlay', style: 'left:' + fretX(3) + '%' }));
   }
 
-  function correct(node) {
-    q.done = true;
-    if (!q.tries) right++;
-    enable('');
-    node.classList.add('is-right');
-    moveSpider(q.string, q.finger);
-    sound(q.string, q.finger);
-    MG.fx.burst(node, '#ffcf33', 24);
-    MG.say(MG.pick(['Yes! ', 'Great! ', 'Itsy says thank you! ']) + 'Finger ' + q.finger + ' plays fret ' + q.finger + '.', 'good');
-    at++;
-    stats();
-    MG.arcade.later(next, q.tries ? 1400 : 1100);
-  }
-  function wrong(node, text) {
-    q.tries++;
-    node.classList.add('is-wrong');
-    MG.audio.feedback(false);
-    MG.say(text, 'bad');
-    MG.arcade.later(function () { node.classList.remove('is-wrong'); }, 500);
+  function spawn() {
+    var spot = makeSpot(level.id, bugs, lastFret);
+    if (!spot) return;
+    lastFret = spot.fret;
+    var node = el('div', { class: 'bug', style: 'left:' + fretX(spot.fret) + '%; top:' + stringY(spot.string) + '%', 'data-fret': spot.fret, 'data-string': spot.string },
+      el('i', { class: 'ring' }), el('b', {}, MG.pick(BUGS)));
+    $('#bugs').appendChild(node);
+    bugs.push({ string: spot.string, fret: spot.fret, born: clock, node: node, id: ++born });
   }
 
-  function pickFret(string, n) {
-    if (!q || q.done || q.kind !== 'fret') return;
-    var node = fret(string, n);
-    if (n === q.finger && string === q.string) return correct(node);
-    sound(string, n);
-    var target = fret(q.string, q.finger);
-    target.classList.add('is-glow');
-    wrong(node, n !== q.finger ? 'One finger for each fret: finger ' + q.finger + ' goes on fret ' + q.finger + '. Tap the glowing fret!'
-      : 'Right fret, but look for the ' + STRINGS[q.string].name + ' string. Tap the glowing fret!');
-  }
-  function pickFinger(n) {
-    if (!q || q.done || q.kind !== 'finger') return;
-    var node = finger(n);
-    if (n === q.finger) return correct(node);
-    finger(q.finger).classList.add('is-glow');
-    wrong(node, 'Fret ' + q.finger + ' is played by finger ' + q.finger + ', the ' + FINGERS[q.finger].toLowerCase() + ' finger. Tap it!');
+  function gone(b) {
+    bugs = bugs.filter(function (x) { return x !== b; });
+    MG.arcade.later(function () { b.node.remove(); }, 600);
   }
 
-  function next() {
-    if (at >= ROUNDS) {
-      MG.arcade.finish({
-        stars: starsFor(right), title: right + ' of ' + ROUNDS + ' right first time',
-        text: right >= 7 ? 'One finger for each fret. You are ready to play like a real guitarist!' : 'Tip: wiggle each finger and say its number: 1, 2, 3, 4.'
+  function spiderTo(b) {
+    var sp = $('#itsy');
+    sp.style.left = fretX(b.fret) + '%';
+    sp.style.top = stringY(b.string) + '%';
+    sp.classList.remove('is-home');
+    MG.arcade.later(function () { if (!over) { sp.classList.add('is-home'); sp.style.left = ''; sp.style.top = ''; } }, 650);
+  }
+
+  function tick(ts) {
+    if (over) return;
+    var dt = Math.min(0.05, (ts - (last || ts)) / 1000);
+    last = ts;
+    if (!paused) {
+      clock += dt;
+      var L = LEVELS[level.id];
+      if (bugs.length < L.most && clock >= nextBug && caught + bugs.length < L.count + LIVES) {
+        spawn();
+        nextBug = clock + L.every;
+      }
+      bugs.slice().forEach(function (b) {
+        var left = 1 - (clock - b.born) / L.life;
+        b.node.style.setProperty('--p', Math.max(0, left));
+        b.node.classList.toggle('is-late', left < 0.3);
+        if (left <= 0) {
+          lives--;
+          streak = 0;
+          b.node.classList.add('is-away');
+          gone(b);
+          A.tone(600, 0, 0.3, 0.12, 'sine', 900);
+          MG.say('Bzzz, it flew away! That was fret ' + b.fret + ': finger ' + b.fret + '.', 'bad');
+          glow(b.fret);
+          stats();
+          check();
+        }
       });
-    } else newQuestion();
+      if (!bugs.length && nextBug > clock + 0.5) nextBug = clock + 0.5;
+    }
+    if (!over) frame = requestAnimationFrame(tick);
   }
+
+  function glow(n) {
+    var btn = $('.finger-btn[data-finger="' + n + '"]');
+    if (!btn) return;
+    btn.classList.add('is-glow');
+    MG.arcade.later(function () { btn.classList.remove('is-glow'); }, 1200);
+  }
+
+  function finger(n) {
+    if (over || paused) return;
+    var btn = $('.finger-btn[data-finger="' + n + '"]');
+    if (btn) { btn.classList.remove('is-pressed'); void btn.offsetWidth; btn.classList.add('is-pressed'); }
+    var mine = bugs.filter(function (b) { return b.fret === n; }).sort(function (a, b) { return a.born - b.born; })[0];
+    if (!mine) {
+      wrong++;
+      streak = 0;
+      A.tone(180, 0, 0.16, 0.2, 'square', 140);
+      var any = bugs[0];
+      MG.say(any ? 'No bug on fret ' + n + '. Look: that bug is on fret ' + any.fret + '!' : 'Wait for a bug to land.', 'bad');
+      if (any && LEVELS[level.id].numbers) glow(any.fret);
+      stats();
+      return;
+    }
+    caught++;
+    streak++;
+    mine.node.classList.add('is-caught');
+    gone(mine);
+    spiderTo(mine);
+    var ctx = A.context();
+    if (ctx) A.playPitch('guitar', OPEN[mine.string] + mine.fret, ctx.currentTime + 0.02, 0.8, 0.9);
+    MG.fx.burst(mine.node, '#ffcf33', 12);
+    MG.say(streak >= 3 ? streak + ' in a row! Finger ' + n + ', fret ' + n + '!' : 'Snack! Finger ' + n + ' on fret ' + n + '.', 'good');
+    stats();
+    check();
+  }
+
+  function check() {
+    var L = LEVELS[level.id];
+    if (lives > 0 && caught < L.count) return;
+    over = true;
+    cancelAnimationFrame(frame);
+    var won = lives > 0;
+    MG.arcade.later(function () {
+      MG.arcade.finish({
+        stars: starsFor(won, lives, wrong, caught, L.count),
+        title: won ? 'Itsy caught ' + caught + ' bugs!' : 'The bugs got away',
+        text: won ? 'One finger for each fret: fret 1 is finger 1, fret 4 is finger 4.' : 'Tip: look at the fret number, then tap that finger.'
+      });
+    }, 600);
+  }
+
+  function begin() {
+    var L = LEVELS[level.id];
+    over = paused = false;
+    caught = wrong = streak = lastFret = 0;
+    lives = LIVES;
+    clock = last = 0;
+    nextBug = 1;
+    bugs = [];
+    $('#bugs').replaceChildren();
+    $('#itsy').classList.add('is-home');
+    drawNeck();
+    var row = $('#fingers');
+    row.replaceChildren();
+    [1, 2, 3, 4].forEach(function (n) {
+      var on = L.frets.indexOf(n) >= 0;
+      row.appendChild(el('button', {
+        type: 'button', class: 'finger-btn', 'data-finger': n, disabled: !on,
+        onclick: function () { finger(n); }
+      }, el('b', {}, String(n)), el('small', {}, FINGERS[n - 1])));
+    });
+    A.loadPlayable('guitar');
+    MG.say('A bug is coming! Tap the finger with the same number as its fret.');
+    stats();
+    frame = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var n = +e.key;
+    if (over || !(n >= 1 && n <= 4) || $('dialog[open]')) return;
+    var btn = $('.finger-btn[data-finger="' + n + '"]');
+    if (!btn || btn.disabled) return;
+    e.preventDefault();
+    finger(n);
+  });
+  $('#bugs').addEventListener('click', function (e) {
+    if (e.target.closest('.bug') && !over) MG.say('Use the fingers below! A bug on fret 3 needs finger 3.');
+  });
 
   MG.arcade.init({
     id: 'spider',
     levels: [
-      { id: 'two', name: 'Two fingers', about: 'Fingers 1 and 2 on the high E string' },
-      { id: 'four', name: 'Four fingers', about: 'All four fingers on the high E string' },
-      { id: 'across', name: 'Two strings', about: 'The B and E strings. Which finger plays where Itsy sits?' }
+      { id: 'two', name: 'Two fingers', about: 'Bugs on frets 1 and 2 of the thin string' },
+      { id: 'four', name: 'Four fingers', about: 'All four frets, three strings, two bugs at once' },
+      { id: 'across', name: 'Bug storm', about: 'Six strings, no numbers. The dot is fret 3!' }
     ],
-    start: function (which) {
-      level = which;
-      at = right = 0;
-      rounds = makeRounds(level.id);
-      MG.audio.loadPlayable('guitar');
-      drawBoard();
-      newQuestion();
-    },
-    stop: function () { q = null; MG.audio.stopAll(); }
+    start: function (which) { level = which; begin(); },
+    stop: function () { over = true; cancelAnimationFrame(frame); $('#bugs').replaceChildren(); },
+    pause: function () { paused = true; },
+    resume: function () { paused = false; }
   });
 })();

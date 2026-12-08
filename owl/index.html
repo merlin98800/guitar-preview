@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Owl's Music Tree | Guitarlessonslb</title>
-<meta name="description" content="The music staff is a tree. Is the owl on a branch or in a gap? Which note is it?">
+<title>Owl’s Night Catch | Guitarlessonslb</title>
+<meta name="description" content="Fireflies fly along the music lines. Name each note before it flies past the owl!">
 <meta name="theme-color" content="#4a1d4e">
 <link rel="icon" href="../assets/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,17 +26,16 @@
 </header>
 <main>
 <section class="wrap start" id="start-screen"></section>
-<section class="wrap" id="play" aria-label="Owl's Music Tree" hidden>
+<section class="wrap" id="play" aria-label="Owl’s Night Catch" hidden>
   <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
-  <div class="scene tree">
-    <div class="nest" id="nest" aria-hidden="true"></div>
-    <div class="staff-box" id="staff" role="img"></div>
+  <div class="scene night" id="night">
+    <i class="moon" aria-hidden="true"></i>
+    <div class="staff" id="staff" aria-hidden="true"></div>
+    <div class="owl-perch" aria-hidden="true"><span class="owl big-emoji" id="owl">🦉</span></div>
+    <div id="flies" aria-hidden="true"></div>
+    <div class="jar" id="jar" aria-label="Fireflies caught">🫙 <b>0</b></div>
   </div>
-  <div class="answer-row" id="answers" role="group" aria-label="Answers"></div>
-  <div class="play-row">
-    <button class="btn" id="hear" type="button">🔊 Hear the note</button>
-    <button class="btn primary big" id="next" type="button" hidden>Next note</button>
-  </div>
+  <div class="letters" id="letters" role="group" aria-label="Note letters"></div>
 </section>
 </main>
 

@@ -157,7 +157,14 @@ function openPanel(result) {
         finished ? null : app.button('All levels', () => openPanel()))
     );
   } else {
-    const chooser = window.MG.levelChooser(info.id, info.levels, begin, () => openPanel(), { tag: 'h3' });
+    // Choosing a difficulty starts its first level without a star at once.
+    const startNext = () => {
+      const ids = window.MG.difficulty.levels(info.id);
+      const id = ids.find(l => !window.MG.progress.stars(info.id, l)) || ids[0];
+      const first = info.levels.find(l => l.id === id);
+      if (first) begin(first); else openPanel();
+    };
+    const chooser = window.MG.levelChooser(info.id, info.levels, begin, () => openPanel(), { tag: 'h3', onPick: startNext });
     panel.replaceChildren(
       window.MG.banner(entry, el('h2', { tabindex: '-1' }, info.name), app.button('How to play', guide.howTo)),
       // With a difficulty, the speed comes from it instead.

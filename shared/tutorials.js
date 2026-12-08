@@ -113,62 +113,92 @@
   }
 
   var EDGE = 'stroke="' + INK + '" stroke-width="3"';
-  /* Tuning Turtle */
-  function bench() { return rect(0, 0, 320, 190, '#c9ec9f'); }
-  function headstock(x, y, label) {
-    return g(x, y, rect(-50, -26, 100, 52, '#8a5226', 18, EDGE) + words(0, 10, label, 28, WHITE) +
-      g(-58, -6, anim('t-pulse', circle(0, 0, 13, '#ffcf33', EDGE) + line(0, -7, 0, 7, INK, 3))));
+  /* Turtle Tune-Up Race */
+  function beach() { return rect(0, 0, 320, 190, '#3fb3d9') + rect(0, 120, 320, 70, '#f6dc9a'); }
+  function racers(crab, turtle) {
+    return rect(14, 22, 260, 44, 'none', 22, 'stroke="#fff" stroke-width="3" stroke-dasharray="8 6"') +
+      rect(14, 76, 260, 44, 'none', 22, 'stroke="#fff" stroke-width="3" stroke-dasharray="8 6"') +
+      emoji(40 + crab, 56, '🦀', 32) + emoji(40 + turtle, 110, '🐢', 34) + emoji(298, 84, '🏁', 30);
+  }
+  function wobble(y, wavy) {
+    var d = 'M30 ' + y;
+    for (var x = 30; x <= 290; x += 20) d += 'Q' + (x + 10) + ' ' + (y + (wavy ? ((x / 20) % 2 ? 14 : -14) : 0)) + ' ' + (x + 20) + ' ' + y;
+    return '<path d="' + d + '" fill="none" stroke="#b59a62" stroke-width="5" stroke-linecap="round"/>';
+  }
+  function peg(x, y) {
+    return g(x, y, circle(0, 0, 34, '#ffcf33', 'stroke="' + INK + '" stroke-width="4"') + rect(-6, -28, 12, 26, '#fff', 6, EDGE));
   }
   function tunerArt(x, y, deg) {
     var r = deg * Math.PI / 180;
     return '<path d="M' + (x - 64) + ' ' + y + 'A64 64 0 0 1 ' + (x + 64) + ' ' + y + 'Z" fill="#fff" ' + EDGE + '/>' +
       words(x, y - 40, '✓', 18, '#1f9c66') + line(x, y, x + Math.sin(r) * 54, y - Math.cos(r) * 54, INK, 4);
   }
-  /* Finger Spider: frets 1 to 4, each 60 wide. lit: frets with a numbered finger. */
-  function fretRow(y, color, lit, spiderAt) {
-    var out = rect(60, y - 22, 250, 44, '#4a2417') + rect(60, y - 22, 8, 44, '#f6ead2');
-    for (var f = 1; f <= 4; f++) out += line(68 + f * 60, y - 22, 68 + f * 60, y + 22, '#cfc2ae', 4);
-    out += line(60, y, 310, y, color, 5);
-    (lit || []).forEach(function (n) { out += circle(38 + n * 60, y, 13, GOLD, 'stroke="' + INK + '" stroke-width="2.5"') + words(38 + n * 60, y + 6, n, 16, INK); });
-    if (spiderAt) out += emoji(38 + spiderAt * 60, y + 11, '🕷️', 30);
+  /* Spider Snack: a neck with frets 1 to 4, each 62 wide, from x 40. */
+  function bugNeck(rows, numbers) {
+    rows = rows || 6;
+    var h = rows * 18 + 6, out = rect(0, 0, 320, 190, '#4a2160') + rect(30, 24, 280, h, '#7a3f1d', 8, EDGE) + rect(30, 24, 10, h, '#f6ead2');
+    for (var f = 1; f <= 4; f++) {
+      out += line(40 + f * 66, 24, 40 + f * 66, 24 + h, '#d6d6d6', 4);
+      if (numbers) out += circle(7 + f * 66, 40 + h, 11, '#ffcf33', 'stroke="' + INK + '" stroke-width="2.5"') + words(7 + f * 66, 45 + h, f, 14, INK);
+    }
+    for (var s = 0; s < rows; s++) out += line(40, 36 + s * 18, 306, 36 + s * 18, '#f2e4c4', 2);
     return out;
   }
+  function bugOn(fret, row, ch) { return g(7 + fret * 66, 36 + row * 18, anim('t-pulse', circle(0, 0, 16, 'none', 'stroke="#3ddc97" stroke-width="4"') + emoji(0, 8, ch || '🐞', 22))); }
   function fingerRow(y, asked) {
     return [1, 2, 3, 4].map(function (n, i) {
       return g(26 + i * 72, y, rect(0, 0, 60, 66, asked === n ? GOLD : '#ffdcb8', 22, EDGE) + words(30, 42, n, 30, INK));
     }).join('');
   }
-  /* Owl's Music Tree: five branches, 24 apart, from y 40 to 136. */
-  function branches() {
-    var out = rect(0, 0, 320, 190, '#cdeeff');
-    for (var i = 0; i < 5; i++) out += line(20, 40 + i * 24, 300, 40 + i * 24, '#8a5a2c', 5);
+  /* Owl's Night Catch: five lines, 18 apart, from y 40 to 112. */
+  function nightStaff() {
+    var out = rect(0, 0, 320, 190, '#1f2462') + circle(290, 26, 14, '#fff4c2');
+    for (var i = 0; i < 5; i++) out += line(56, 40 + i * 18, 316, 40 + i * 18, '#cfd6ff', 3);
+    return out + rect(0, 0, 56, 190, '#6b4424') + emoji(28, 92, '🦉', 40);
+  }
+  function firefly(x, y, glow) {
+    return g(x, y, (glow ? circle(0, 0, 20, '#fff27a55') : '') + '<ellipse rx="13" ry="9" fill="#ffe14d" ' + EDGE + ' transform="rotate(-18)"/>' +
+      '<ellipse cx="2" cy="-14" rx="9" ry="6" fill="#ffffffb0"/>');
+  }
+  function letterRow(y, letters, lit) {
+    var w = 300 / letters.length;
+    return letters.split('').map(function (l, i) {
+      return g(10 + i * w, y, rect(2, 0, w - 4, 40, l === lit ? GOLD : '#fff', 12, EDGE) + words(w / 2, 28, l, 22, INK));
+    }).join('');
+  }
+  /* Rhythm Snake */
+  function grass() {
+    var out = rect(0, 0, 320, 190, '#b7ec90');
+    for (var y = 0; y < 190; y += 32) for (var x = (y / 32) % 2 ? 32 : 0; x < 320; x += 64) out += rect(x, y, 32, 32, '#a6e37f');
     return out;
   }
-  function owlNote(x, y) {
-    return g(x, y, '<ellipse rx="15" ry="11" fill="#9b6a3c" ' + EDGE + '/>' + circle(-5, -2, 4.5, '#fff') + circle(5, -2, 4.5, '#fff') +
-      circle(-4, -2, 2, INK) + circle(6, -2, 2, INK) + '<path d="M-2 3L0 7L2 3Z" fill="#ffb02e"/>');
+  function snakeArt(x, y, colors) {
+    var out = '';
+    colors.forEach(function (c, i) { out += rect(x - (i + 1) * 30, y - 13, 28, 26, c, 9, EDGE); });
+    return out + rect(x, y - 15, 32, 30, '#2fbf71', 11, EDGE) + circle(x + 20, y - 6, 4.5, '#fff') + circle(x + 21, y - 6, 2, INK);
   }
-  /* Snake Notes: n pieces, one for each beat. */
-  function lawn() { return rect(0, 0, 320, 190, '#b6e8a0'); }
-  function snakeArt(x, y, n, sleeping) {
-    var color = sleeping ? '#a9b6c2' : '#3ddc97', out = '';
-    for (var i = 0; i < n; i++) out += rect(x + i * 30, y - 14, 32, 28, color, 12, EDGE);
-    var hx = x + n * 30 + 14;
-    out += '<ellipse cx="' + hx + '" cy="' + y + '" rx="18" ry="16" fill="' + color + '" ' + EDGE + '/>';
-    return out + (sleeping ? words(hx + 20, y - 18, 'z z', 16, INK) : circle(hx + 4, y - 4, 4.5, '#fff') + circle(hx + 5, y - 4, 2, INK));
+  function noteIcon(x, y, kind) {
+    var head = function (hx, open) { return '<ellipse cx="' + hx + '" cy="' + (y + 8) + '" rx="8" ry="6" transform="rotate(-20 ' + hx + ' ' + (y + 8) + ')" fill="' + (open ? '#fff' : INK) + '" stroke="' + INK + '" stroke-width="3"/>'; };
+    var stem = function (sx) { return rect(sx, y - 18, 3, 26, INK); };
+    return circle(x, y, 20, '#fff', 'stroke="' + INK + '" stroke-width="2.5"') + ({
+      q: head(x - 3) + stem(x + 2.5),
+      h: head(x - 3, true) + stem(x + 2.5),
+      w: '<ellipse cx="' + x + '" cy="' + y + '" rx="10" ry="7" fill="#fff" stroke="' + INK + '" stroke-width="4"/>'
+    }[kind] || '');
   }
-  /* Dino March */
-  function field() { return rect(0, 0, 320, 190, '#ffe39a') + rect(0, 140, 320, 50, '#9bd770'); }
-  function dinoRow(count, big) {
-    var out = '', space = 280 / count;
-    for (var i = 0; i < count; i++) {
-      var x = 20 + space * (i + 0.5), first = i === 0 && big;
-      out += emoji(x, 136, first ? '🦖' : '🦕', first ? 70 : 44) + circle(x, 164, 13, '#fff', 'stroke="' + INK + '" stroke-width="2"') + words(x, 169, i + 1, 15, INK);
-    }
+  function barBoxes(y, fill) {
+    var out = '';
+    for (var i = 0; i < 4; i++) out += rect(40 + i * 62, y, 54, 44, i < fill.length ? fill[i] : '#fff', 10, i < fill.length ? EDGE : 'stroke="#c9b6cf" stroke-width="3" stroke-dasharray="6 5"');
     return out;
   }
-
-  /* ---------- Cards, notes and people ---------- */
+  /* Dino Jump */
+  function runField() { return rect(0, 0, 320, 190, '#ffe6b0') + '<path d="M150 130L210 60L240 60L300 130Z" fill="#c97b63"/>' + rect(0, 130, 320, 60, '#8fd66a'); }
+  function rock(x) { return '<path d="M' + (x - 22) + ' 132Q' + (x - 24) + ' 104 ' + (x - 4) + ' 100Q' + (x + 20) + ' 98 ' + (x + 22) + ' 132Z" fill="#a7a2b5" ' + EDGE + '/>'; }
+  function beatDots(n, y) {
+    var out = '';
+    for (var i = 0; i < n; i++) out += circle(40 + i * 64, y, i ? 11 : 15, i ? '#fff' : '#ffcf33', 'stroke="' + INK + '" stroke-width="2.5"') + words(40 + i * 64, y + 5, i + 1, 14, INK);
+    return out;
+  }
   function cardBack(x, y) {
     return g(x, y, rect(0, 0, 74, 92, '#8a4722', 9, 'stroke="#e2a84f" stroke-width="2"') + circle(37, 46, 22, '#1c0a10', 'stroke="#f2d9a4" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round"'));
   }
@@ -280,59 +310,60 @@
       } }
     ],
     turtle: [
-      { text: 'The turtle plays a note on its guitar. Listen!', art: function () {
-        return bench() + emoji(90, 140, '🐢', 84) + g(190, 70, anim('t-pulse', words(0, 0, '♪', 44, INK))) + g(240, 50, anim('t-pulse', words(0, 0, '♫', 40, '#1f9c66'), 'animation-delay:.5s'));
+      { text: 'Race the crab! Every string you tune helps the turtle swim forward.', art: function () {
+        return beach() + racers(140, 40);
       } },
-      { text: 'Your string is out of tune. Tap Higher or Lower to turn the peg.', art: function () {
-        return bench() + headstock(180, 60, 'G') + button(100, 150, 120, '⬇ Lower', '#fff') + button(230, 150, 120, '⬆ Higher', '#fff') + hand(250, 152);
+      { text: 'Two notes play together. Out of tune, they wobble: wah-wah-wah!', art: function () {
+        return rect(0, 0, 320, 190, '#fff8e8') + anim('t-pulse', wobble(90, true)) + words(160, 160, 'wah-wah-wah', 24, INK);
       } },
-      { text: 'When both notes sound the same, tap the big ✓ button!', art: function () {
-        return bench() + emoji(70, 120, '🐢', 60) + words(200, 80, '♪ = ♪', 36, INK) + button(200, 150, 170, '✓ The same', MINT) + hand(250, 152);
+      { text: 'Drag the peg, or hold Higher or Lower. When the wobble stops, it is in tune!', art: function () {
+        return rect(0, 0, 320, 190, '#fff8e8') + wobble(40, false) + peg(160, 116) + button(62, 120, 96, '⬇ Lower', '#fff') + button(258, 120, 96, '⬆ Higher', '#fff') + hand(260, 122);
       } }
     ],
     spider: [
       { text: 'Each finger has a number: 1 pointer, 2 middle, 3 ring, 4 pinky.', art: function () {
         return rect(0, 0, 320, 190, '#f9c3da') + fingerRow(40, 0) + words(160, 150, 'pointer · middle · ring · pinky', 16, INK);
       } },
-      { text: 'Finger 1 goes on fret 1, finger 2 on fret 2. One finger for each fret!', art: function () {
-        return rect(0, 0, 320, 190, '#f9c3da') + words(185, 50, 'One finger, one fret', 20, INK) + fretRow(110, '#c79bff', [1, 2, 3, 4]);
+      { text: 'A bug lands on a fret. Fret 3? Tap finger 3!', art: function () {
+        return bugNeck(2, true) + bugOn(3, 1) + fingerRow(112, 3) + hand(200, 150);
       } },
-      { text: 'Tap the fret for the finger shown. Itsy the spider walks there!', art: function () {
-        return rect(0, 0, 320, 190, '#f9c3da') + words(160, 50, 'Finger 3', 28, INK) + fretRow(120, '#c79bff', [], 3) + hand(218, 128);
+      { text: 'Be quick! When its ring runs out, the bug flies away.', art: function () {
+        return bugNeck(6, true) + bugOn(2, 2, '🦗') + bugOn(4, 4, '🪲') + emoji(290, 22, '🕷️', 26);
       } }
     ],
     owl: [
-      { text: 'The music staff is a tree with five branches. Notes sit on a branch or in a gap.', art: function () {
-        return branches() + owlNote(110, 88) + owlNote(210, 76) + emoji(280, 30, '🦉', 30);
+      { text: 'Fireflies fly along the five music lines toward the owl.', art: function () {
+        return nightStaff() + anim('t-move', firefly(250, 76, true), '--dx:60px') + firefly(180, 112);
       } },
-      { text: 'Is the owl on a branch (a line) or in a gap (a space)? Tap your answer.', art: function () {
-        return branches() + owlNote(160, 64) + button(90, 168, 120, '🌿 Branch', '#fff') + button(230, 168, 120, '🍃 Gap', '#fff') + hand(106, 170);
+      { text: 'Tap the letter of the glowing firefly before it reaches the owl!', art: function () {
+        return nightStaff() + firefly(170, 76, true) + letterRow(140, 'EFGA', 'G') + hand(198, 150);
       } },
-      { text: 'Branches are E G B D F: Every Good Bird Does Fly. Gaps spell FACE!', art: function () {
-        return branches() + ['E', 'G', 'B', 'D', 'F'].map(function (l, i) { return words(90, 46 + (4 - i) * 24, l, 18, INK); }).join('') +
-          ['F', 'A', 'C', 'E'].map(function (l, i) { return words(220, 58 + (3 - i) * 24, l, 18, '#b0367a'); }).join('');
+      { text: 'Lines are E G B D F: Every Good Bird Does Fly. Spaces spell FACE!', art: function () {
+        return nightStaff() + ['E', 'G', 'B', 'D', 'F'].map(function (l, i) { return words(110, 46 + (4 - i) * 18, l, 15, '#ffe27a'); }).join('') +
+          ['F', 'A', 'C', 'E'].map(function (l, i) { return words(230, 55 + (3 - i) * 18, l, 15, '#ff9fd0'); }).join('') + words(170, 160, 'Every Good Bird Does Fly', 15, '#fff');
       } }
     ],
     snake: [
-      { text: 'Listen: each snake is a note. Long snakes are long notes!', art: function () {
-        return lawn() + snakeArt(30, 60, 1) + snakeArt(30, 130, 4) + g(250, 70, anim('t-pulse', words(0, 0, '♪', 40, INK)));
+      { text: 'Steer the snake with the arrows, a swipe or a tap. Eat the notes!', art: function () {
+        return grass() + snakeArt(150, 96, ['#2fbf71', '#2fbf71']) + g(250, 96, anim('t-pulse', noteIcon(0, 0, 'q')));
       } },
-      { text: 'Hold the big button. Your snake grows one piece on every beat.', art: function () {
-        return lawn() + anim('t-pulse', snakeArt(40, 60, 3)) + button(160, 150, 200, 'Hold to grow', MINT) + hand(200, 152);
+      { text: 'Each note makes the snake longer: one piece for every beat.', art: function () {
+        return grass() + noteIcon(30, 36, 'q') + snakeArt(110, 36, ['#ffcf33']) + noteIcon(30, 96, 'h') + snakeArt(140, 96, ['#ff8ad8', '#ff8ad8']) +
+          noteIcon(30, 156, 'w') + snakeArt(200, 156, ['#4cc3ff', '#4cc3ff', '#4cc3ff', '#4cc3ff']);
       } },
-      { text: 'Let go when it is as long as the card. A sleeping snake is a rest: wait!', art: function () {
-        return lawn() + snakeArt(20, 80, 2) + snakeArt(170, 80, 2, true) + words(70, 150, 'Hold', 22, INK) + words(230, 150, 'Wait', 22, INK);
+      { text: 'Fill the bar with exactly 4 beats. Then your snake sings it!', art: function () {
+        return grass() + barBoxes(40, ['#ffcf33', '#ff8ad8', '#ff8ad8']) + words(160, 130, '1 + 2 + ? = 4', 26, INK) + g(160, 165, anim('t-pulse', words(0, 0, '♪ ♪', 26, INK)));
       } }
     ],
     dino: [
-      { text: 'Music walks in steps called beats. Beat 1 is the biggest: STOMP!', art: function () {
-        return field() + dinoRow(4, true) + g(60, 40, anim('t-pulse', words(0, 0, 'STOMP!', 24, INK)));
+      { text: 'The dino runs to the music. Count along: ONE two three four.', art: function () {
+        return runField() + emoji(70, 126, '🦖', 60) + beatDots(4, 160) + g(200, 50, anim('t-pulse', words(0, 0, 'ONE!', 26, INK)));
       } },
-      { text: 'Tap STOMP only on beat 1. On the other beats, the dinos tiptoe.', art: function () {
-        return field() + words(160, 50, 'ONE  two  three  four', 22, INK) + button(160, 100, 160, 'STOMP!', '#ffb347') + hand(190, 102);
+      { text: 'A rock waits on every ONE. Tap JUMP right on beat 1!', art: function () {
+        return runField() + rock(150) + g(90, 0, anim('t-hop', emoji(0, 126, '🦖', 54))) + button(250, 40, 110, 'JUMP!', '#3ddc97') + hand(262, 44);
       } },
-      { text: 'A march counts 1 2 3 4. A waltz counts 1 2 3. Listen for the big beat!', art: function () {
-        return field() + words(90, 60, 'March', 24, INK) + words(90, 100, '1 2 3 4', 28, '#b0367a') + words(230, 60, 'Waltz', 24, INK) + words(230, 100, '1 2 3', 28, '#b0367a');
+      { text: 'Some songs count 1 2 3 instead. Listen for the big beat!', art: function () {
+        return runField() + words(90, 50, 'March', 24, INK) + words(90, 86, '1 2 3 4', 26, '#b0367a') + words(230, 50, 'Waltz', 24, INK) + words(230, 86, '1 2 3', 26, '#b0367a');
       } }
     ],
     guitar: [
@@ -644,29 +675,29 @@
       feeling: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🌞', '🌧️'); }
     },
     turtle: {
-      arrow: function () { return bench() + tunerArt(200, 120, -35) + emoji(70, 140, '🐢', 64) + words(200, 170, '⬆ Higher', 20, INK); },
-      ears: function () { return bench() + emoji(100, 130, '🐢', 70) + emoji(230, 125, '👂', 64); },
-      close: function () { return bench() + words(130, 110, '♪', 64, INK) + words(190, 104, '♪', 64, '#1f9c66') + words(160, 170, 'Very close', 22, INK); }
+      meter: function () { return beach() + racers(120, 80) + tunerArt(160, 186, -30).replace(/fill="#fff"/, 'fill="#fff8e8"'); },
+      wobble: function () { return rect(0, 0, 320, 190, '#fff8e8') + wobble(70, true) + emoji(70, 160, '🐢', 50) + emoji(250, 160, '🦀', 46); },
+      ears: function () { return beach() + racers(190, 150) + emoji(250, 170, '👂', 40); }
     },
     spider: {
-      two: function () { return rect(0, 0, 320, 190, '#f9c3da') + fretRow(110, '#c79bff', [1, 2]) + emoji(60, 56, '🕷️', 34); },
-      four: function () { return rect(0, 0, 320, 190, '#f9c3da') + fretRow(95, '#c79bff', [1, 2, 3, 4]) + emoji(280, 40, '🕷️', 34); },
-      across: function () { return rect(0, 0, 320, 190, '#f9c3da') + fretRow(68, '#c79bff', [], 2) + fretRow(130, '#74c7ff', [3]); }
+      two: function () { return bugNeck(1, true) + bugOn(1, 0) + bugOn(2, 0, '🪲') + emoji(280, 90, '🕷️', 40); },
+      four: function () { return bugNeck(3, true) + bugOn(1, 0) + bugOn(3, 2, '🐜') + bugOn(4, 1, '🦗'); },
+      across: function () { return bugNeck(6, false) + circle(205, 81, 7, '#f6ead2') + bugOn(2, 1) + bugOn(3, 4, '🐜') + bugOn(4, 2, '🪰') + bugOn(1, 5, '🪲'); }
     },
     owl: {
-      lines: function () { return branches() + owlNote(160, 88) + words(260, 178, 'Line?', 18, INK); },
-      names: function () { return branches() + owlNote(140, 112) + words(240, 124, 'G', 40, '#b0367a'); },
-      ledger: function () { return branches() + line(128, 160, 192, 160, '#8a5a2c', 5) + owlNote(160, 160) + words(250, 176, 'C', 34, '#b0367a'); }
+      low: function () { return nightStaff() + firefly(150, 112, true) + firefly(240, 94) + words(110, 182, 'E F G A', 18, '#ffe27a'); },
+      all: function () { return nightStaff() + firefly(120, 58, true) + firefly(200, 85) + firefly(270, 40); },
+      ledger: function () { return nightStaff() + line(150, 148, 190, 148, '#cfd6ff', 3) + firefly(170, 148, true) + line(240, 22, 280, 22, '#cfd6ff', 3) + firefly(260, 22); }
     },
     snake: {
-      longshort: function () { return lawn() + snakeArt(30, 60, 1) + snakeArt(30, 130, 4); },
-      three: function () { return lawn() + snakeArt(30, 40, 1) + snakeArt(30, 95, 2) + snakeArt(30, 150, 4); },
-      rests: function () { return lawn() + snakeArt(30, 50, 2) + snakeArt(30, 100, 2, true) + snakeArt(30, 150, 1); }
+      ta: function () { return grass() + snakeArt(170, 100, ['#ffcf33', '#2fbf71']) + noteIcon(250, 60, 'q') + noteIcon(250, 140, 'h'); },
+      whole: function () { return grass() + snakeArt(200, 100, ['#4cc3ff', '#4cc3ff', '#4cc3ff', '#4cc3ff']) + noteIcon(260, 40, 'w'); },
+      rests: function () { return grass() + barBoxes(30, ['#ffcf33', '#c9b8ff', '#ff9f5a', '#ffcf33']) + snakeArt(220, 130, ['#ffcf33', '#c9b8ff', '#ff9f5a']); }
     },
     dino: {
-      march: function () { return field() + dinoRow(4, true); },
-      waltz: function () { return field() + dinoRow(3, false); },
-      'switch': function () { return field() + words(160, 80, '4 → 3', 52, INK) + emoji(70, 150, '🦖', 54) + emoji(250, 150, '🦕', 54); }
+      march: function () { return runField() + rock(200) + emoji(80, 126, '🦖', 56) + beatDots(4, 164); },
+      waltz: function () { return runField() + '<ellipse cx="200" cy="116" rx="30" ry="20" fill="#3fa34d" ' + EDGE + '/>' + emoji(80, 126, '🦖', 56) + beatDots(3, 164); },
+      'switch': function () { return runField() + words(160, 70, '4 → 3', 46, INK) + rock(240) + emoji(70, 126, '🦖', 52); }
     },
     chords: {
       first: function () { return words(160, 36, 'Em', 34, WHITE) + neck() + dot(1, 2, 2) + dot(2, 2, 3); },

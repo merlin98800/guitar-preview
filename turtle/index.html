@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tuning Turtle | Guitarlessonslb</title>
-<meta name="description" content="The turtle plays a note. Turn the guitar peg until your string sounds the same.">
+<title>Turtle Tune-Up Race | Guitarlessonslb</title>
+<meta name="description" content="Race the crab! Turn the peg until your string sounds just like the turtle's note. Listen for the wobble.">
 <meta name="theme-color" content="#4a1d4e">
 <link rel="icon" href="../assets/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,30 +26,25 @@
 </header>
 <main>
 <section class="wrap start" id="start-screen"></section>
-<section class="wrap" id="play" aria-label="Tuning Turtle" hidden>
+<section class="wrap" id="play" aria-label="Turtle Tune-Up Race" hidden>
   <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
-  <div class="scene workshop">
-    <div class="turtle-side">
-      <div class="turtle big-emoji" id="turtle" aria-hidden="true">🐢</div>
-      <p class="bubble" id="bubble"></p>
-    </div>
-    <div class="my-guitar">
-      <div class="tuner" id="tuner" aria-hidden="true">
-        <span class="tuner-low">Too low</span><span class="tuner-ok">✓</span><span class="tuner-high">Too high</span>
-        <i class="needle" id="needle"></i>
-      </div>
-      <div class="headstock" aria-hidden="true"><span class="peg" id="peg"></span><b id="string-name"></b></div>
-      <i class="wire" id="wire" aria-hidden="true"></i>
-    </div>
+  <div class="scene beach" aria-hidden="true">
+    <div class="lane"><span class="racer" id="crab">🦀</span></div>
+    <div class="lane"><span class="racer is-turtle" id="racer">🐢</span></div>
+    <span class="flag">🏁</span>
   </div>
-  <div class="answer-row">
-    <button class="turn-btn" id="lower" type="button"><span aria-hidden="true">⬇</span> Lower</button>
-    <button class="turn-btn" id="higher" type="button"><span aria-hidden="true">⬆</span> Higher</button>
-  </div>
-  <div class="play-row">
-    <button class="btn" id="hear" type="button">🔊 Hear both</button>
-    <button class="btn primary big" id="check" type="button">✓ They sound the same</button>
-    <button class="btn primary big" id="next" type="button" hidden>Next string</button>
+  <div class="tune-panel" id="tuner-box">
+    <div class="string-box">
+      <b class="which" id="which" aria-label="String">G</b>
+      <i class="wire" id="wire"></i>
+      <button class="btn small" id="pluck" type="button">🔊 Pluck</button>
+    </div>
+    <div class="tuner" id="tuner" aria-hidden="true"><i class="zone"></i><i class="needle" id="needle"></i></div>
+    <div class="peg-row">
+      <button class="turn-btn" id="lower" type="button">⬇ Lower</button>
+      <div class="peg-wrap"><button class="peg" id="peg" type="button" aria-label="Tuning peg: drag to turn"><i></i></button><i class="lock" id="lock"></i></div>
+      <button class="turn-btn" id="higher" type="button">⬆ Higher</button>
+    </div>
   </div>
 </section>
 </main>

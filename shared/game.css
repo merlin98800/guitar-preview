@@ -101,13 +101,14 @@
 #guide-dots .on { background: #6d2a72; }
 
 /* Moving parts of the pictures. --dx and --dy say where a part starts or ends. */
-.t-tap, .t-swipe, .t-move, .t-on, .t-lit, .t-pulse, .t-glow, .t-curtain { animation: 3s infinite; }
+.t-tap, .t-swipe, .t-move, .t-on, .t-lit, .t-pulse, .t-glow, .t-curtain, .t-hop { animation: 3s infinite; }
 .t-tap { animation-name: t-tap; }
 .t-swipe { animation-name: t-swipe; }
 .t-move { animation-name: t-move; }
 .t-on { animation-name: t-on; }
 .t-lit { animation-name: t-lit; }
 .t-curtain { animation-name: t-curtain; }
+.t-hop { animation-name: t-hop; }
 .t-pulse { animation-name: t-pulse; animation-duration: 1.5s; }
 .t-glow { animation-name: t-glow; animation-duration: 1.5s; }
 @keyframes t-tap {
@@ -122,6 +123,7 @@
 @keyframes t-lit { 0% { opacity: .15; } 5%, 24% { opacity: 1; } 34%, 100% { opacity: .15; } }
 @keyframes t-curtain { 0%, 8%, 80%, 100% { transform: translate(var(--open)); } 38%, 54% { transform: translate(var(--shut)); } }
 @keyframes t-pulse { 50% { transform: scale(1.2); } }
+@keyframes t-hop { 0%, 30%, 62%, 100% { transform: none; } 46% { transform: translateY(-48px); } }
 @keyframes t-glow { 50% { opacity: .75; } }
 
 @media (max-width: 700px) {
@@ -171,3 +173,4 @@
   #guide, #guide-art * { animation: none !important; }
   .track-bar i, .level.is-next { animation: none; }
 }
+.tap-to-play { display: flex; margin: 0 auto 1.2rem; font-size: 1.4rem; }

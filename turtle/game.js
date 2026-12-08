@@ -1,177 +1,270 @@
-/* Tuning Turtle: the turtle plays a note on its guitar. Turn the peg on your string
-   until both notes sound the same. */
+/* Turtle Tune-Up Race: the turtle races a crab. Each string you tune moves the turtle
+   forward. The turtle's note and your string play together: when they are out of tune
+   they wobble (wah-wah-wah). Turn the peg until the wobble stops. */
 (function () {
   'use strict';
   var MG = window.MG, $ = MG.$, el = MG.el;
-  var ROUNDS = 6, MOST = 6; // a string is never more than six turns out of tune
+  var A = MG.audio;
 
-  // The open strings, low E to high E.
   var STRINGS = [
     { name: 'E', midi: 40 }, { name: 'A', midi: 45 }, { name: 'D', midi: 50 },
     { name: 'G', midi: 55 }, { name: 'B', midi: 59 }, { name: 'e', midi: 64 }
   ];
-  /* step: semitones for each turn of the peg. start: how many turns out of tune a string
-     begins. meter: a tuner shows which way to turn. */
+  /* off: cents out of tune at the start. near: cents that count as in tune.
+     race: seconds the crab takes. meter: a needle shows the way. wobble: the string shakes when out of tune. */
   var LEVELS = {
-    arrow: { step: 1, start: [2, 4], strings: [3, 4, 5], meter: true },
-    ears: { step: 1, start: [2, 4], strings: [1, 2, 3, 4, 5], meter: false },
-    close: { step: 0.5, start: [1, 3], strings: [0, 1, 2, 3, 4, 5], meter: false }
+    meter: { strings: [3, 4, 5], off: [150, 300], near: 22, race: 80, meter: true, wobble: true, drag: 1.4 },
+    wobble: { strings: [2, 3, 4, 5], off: [100, 240], near: 16, race: 90, meter: false, wobble: true, drag: 1.1 },
+    ears: { strings: [0, 1, 2, 3, 4, 5], off: [60, 180], near: 12, race: 120, meter: false, wobble: false, drag: 0.8 }
+  };
+  var HOLD = 0.7; // seconds in tune before the string counts
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function makeOffsets(levelId) {
+    var L = LEVELS[levelId];
+    return L.strings.map(function () { return Math.round(rand(L.off[0], L.off[1])) * (Math.random() < 0.5 ? -1 : 1); });
+  }
+  function starsFor(won, crab) { return !won ? 0 : crab < 0.6 ? 3 : crab < 0.85 ? 2 : 1; }
+
+  var level = null, order = [], at = 0, cents = 0, inTune = 0, clock = 0, last = 0, frame = 0, over = true, paused = false, locked = false;
+  var voices = null, holdDir = 0, holdFor = 0, pluckAt = 0;
+
+  MG.turtle = {
+    LEVELS: LEVELS, STRINGS: STRINGS, makeOffsets: makeOffsets, starsFor: starsFor,
+    state: function () { return { string: order[at], cents: cents, tuned: at, total: order.length, crab: crab(), over: over, locked: locked }; },
+    nudge: function (c) { turn(c); }
   };
 
-  function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function crab() { return level ? Math.min(1, clock / LEVELS[level.id].race) : 0; }
+  function hz(midi, c) { return 440 * Math.pow(2, (midi - 69 + (c || 0) / 100) / 12); }
 
-  /* Returns { string, turns }: turns above (+) or below (-) the turtle's note. Never 0. */
-  function makeRound(levelId, prev) {
-    var L = LEVELS[levelId], string;
-    do { string = MG.pick(L.strings); } while (L.strings.length > 1 && prev && string === prev.string);
-    return { string: string, turns: rand(L.start[0], L.start[1]) * (Math.random() < 0.5 ? -1 : 1) };
+  /* ---------- Sound: two voices that keep ringing, plucked again every few seconds ---------- */
+  var wave = null;
+  function voice(ctx, freq, peak) {
+    if (!wave) wave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.55, 0.35, 0.2, 0.12]));
+    var osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.setPeriodicWave(wave);
+    osc.frequency.value = freq;
+    g.gain.value = 0;
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start();
+    return { osc: osc, gain: g, peak: peak };
   }
-  function starsFor(perfect) { return perfect >= 5 ? 3 : perfect >= 3 ? 2 : perfect >= 1 ? 1 : 0; }
-  MG.turtle = { LEVELS: LEVELS, STRINGS: STRINGS, makeRound: makeRound, starsFor: starsFor, ROUNDS: ROUNDS, current: function () { return round; } };
-
-  var level = null, round = null, played = 0, perfect = 0, guitar = null, session = 0;
-
-  function target() { return STRINGS[round.string].midi; }
-  function mine() { return target() + round.turns * LEVELS[level.id].step; }
-
-  function talk(text) { $('#bubble').textContent = text; }
-  function stats() {
-    MG.arcade.stats({ Perfect: perfect, String: Math.min(played + 1, ROUNDS) + '/' + ROUNDS });
-    MG.arcade.progress(played, ROUNDS, 'String ' + Math.min(played + 1, ROUNDS) + ' of ' + ROUNDS);
+  function startVoices() {
+    stopVoices();
+    var ctx = A.context();
+    if (!ctx) return;
+    var s = STRINGS[order[at]];
+    voices = { ref: voice(ctx, hz(s.midi), 0.11), mine: voice(ctx, hz(s.midi, cents), 0.13) };
+    pluck();
   }
-
   function pluck() {
+    var ctx = A.context();
+    if (!voices || !ctx) return;
+    var t = ctx.currentTime;
+    [voices.ref, voices.mine].forEach(function (v) {
+      v.gain.gain.cancelScheduledValues(t);
+      v.gain.gain.setTargetAtTime(v.peak, t, 0.01);
+      v.gain.gain.setTargetAtTime(v.peak * 0.4, t + 0.05, 0.7);
+    });
+    pluckAt = clock;
     var w = $('#wire');
     w.classList.remove('is-plucked');
     void w.offsetWidth;
     w.classList.add('is-plucked');
   }
-
-  /* The turtle's note, then yours. */
-  function hear(mineOnly) {
-    if (!round) return;
-    var ctx = MG.audio.context();
-    if (!ctx) return;
-    MG.audio.stopAll();
-    var t = ctx.currentTime + 0.05;
-    if (!mineOnly) {
-      MG.audio.playPitch('guitar', target(), t, 0.8);
-      $('#turtle').classList.add('is-singing');
-      MG.arcade.later(function () { $('#turtle').classList.remove('is-singing'); }, 800);
-      t += 0.95;
-    }
-    MG.audio.playPitch('guitar', mine(), t, 1);
-    MG.arcade.later(pluck, (t - ctx.currentTime) * 1000);
+  function stopVoices() {
+    if (!voices) return;
+    var ctx = A.context();
+    [voices.ref, voices.mine].forEach(function (v) {
+      try {
+        v.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+        v.osc.stop(ctx.currentTime + 0.3);
+      } catch (e) { /* already stopped */ }
+    });
+    voices = null;
   }
 
-  /* The tuner and the glowing button, in the easy level only. */
-  function drawMeter() {
+  /* ---------- Turning the peg ---------- */
+  function turn(by) {
+    if (over || locked || paused) return;
+    cents = Math.max(-400, Math.min(400, cents + by));
+    if (voices) {
+      var ctx = A.context();
+      voices.mine.osc.frequency.setTargetAtTime(hz(STRINGS[order[at]].midi, cents), ctx.currentTime, 0.02);
+    }
+    drawPeg();
+  }
+
+  function drawPeg() {
     var L = LEVELS[level.id];
-    $('#tuner').hidden = !L.meter;
-    $('#needle').style.rotate = Math.max(-60, Math.min(60, round.turns * 15)) + 'deg';
-    $('#tuner').classList.toggle('is-ok', round.turns === 0);
-    $('#higher').classList.toggle('is-hint', L.meter && !round.done && round.turns < 0);
-    $('#lower').classList.toggle('is-hint', L.meter && !round.done && round.turns > 0);
+    $('#peg').style.rotate = (cents * 0.9) + 'deg';
+    $('#needle').style.rotate = Math.max(-70, Math.min(70, cents * 0.35)) + 'deg';
+    $('#tuner').classList.toggle('is-ok', Math.abs(cents) < L.near);
+    var hint = L.meter && !locked && Math.abs(cents) >= L.near;
+    $('#higher').classList.toggle('is-hint', hint && cents < 0);
+    $('#lower').classList.toggle('is-hint', hint && cents > 0);
   }
 
-  function setButtons(on) {
-    ['#higher', '#lower', '#check'].forEach(function (s) { $(s).disabled = !on; });
+  function drawRace() {
+    $('#crab').style.left = 'calc(' + (crab() * 86) + '% + 4px)';
+    $('#racer').style.left = 'calc(' + (at / order.length * 86) + '% + 4px)';
   }
 
-  function newRound() {
-    round = makeRound(level.id, round);
-    round.tries = 0;
-    $('#string-name').textContent = STRINGS[round.string].name;
-    $('#turtle').className = 'turtle big-emoji';
-    $('#next').hidden = true;
-    $('#check').hidden = false;
-    setButtons(true);
-    drawMeter();
+  function hearts() { return at + '/' + order.length; }
+  function stats() {
+    MG.arcade.stats({ Tuned: hearts(), Crab: Math.round(crab() * 100) + '%' });
+    MG.arcade.progress(at, order.length, 'String ' + Math.min(at + 1, order.length) + ' of ' + order.length);
+  }
+
+  function showString() {
+    var s = STRINGS[order[at]];
+    $('#which').textContent = s.name;
+    $('#wire').style.setProperty('--w', (6 - order[at]) * 0.8 + 2 + 'px');
+    cents = offsets[at];
+    inTune = 0;
+    locked = false;
+    drawPeg();
+    startVoices();
     stats();
-    talk('Listen to my ' + STRINGS[round.string].name + ' string!');
-    MG.say('Is your string higher or lower than the turtle’s? Turn the peg.');
-    var me = session;
-    guitar.then(function () { if (session === me) MG.arcade.later(function () { hear(); }, 300); });
   }
 
-  function turn(dir) {
-    if (!round || round.done) return;
-    round.turns = Math.max(-MOST, Math.min(MOST, round.turns + dir));
-    var peg = $('#peg');
-    peg.style.rotate = (parseFloat(peg.style.rotate) || 0) + dir * 45 + 'deg';
-    drawMeter();
-    hear();
-  }
-
-  function check() {
-    if (!round || round.done) return;
-    round.tries++;
-    if (round.turns === 0) {
-      round.done = true;
-      played++;
-      if (round.tries === 1) perfect++;
-      setButtons(false);
-      drawMeter();
-      $('#turtle').className = 'turtle big-emoji is-happy';
-      MG.fx.burst($('#turtle'), '#8ff0b0', 28);
-      MG.audio.feedback(true);
-      talk(MG.pick(['Perfect! We sound the same!', 'In tune! Let’s play together!', 'Lovely!']));
-      MG.say('In tune! Both notes are the same.', 'good');
-      stats();
-      MG.arcade.later(next, 1700);
-    } else if (round.tries < 3) {
-      $('#turtle').className = 'turtle big-emoji is-sad';
-      MG.audio.feedback(false);
-      talk('Hmm, not the same yet.');
-      MG.say(LEVELS[level.id].step < 1 ? 'Not the same yet. Listen closely, then turn the peg.'
-        : 'Not yet! Your string is too ' + (round.turns > 0 ? 'high. Tap Lower.' : 'low. Tap Higher.'), 'bad');
-      MG.arcade.later(function () { if (round && !round.done) hear(); }, 600);
-    } else {
-      // After three tries, the turtle tunes it, so the player hears how it should sound.
-      round.done = true;
-      played++;
-      round.turns = 0;
-      setButtons(false);
-      drawMeter();
-      talk('Let me help!');
-      MG.say('Here it is in tune. Listen: the two notes sound the same now.', 'bad');
-      MG.arcade.later(function () { hear(); }, 500);
-      $('#check').hidden = true;
-      $('#next').hidden = false;
-      stats();
+  var offsets = [];
+  function tick(ts) {
+    if (over) return;
+    var dt = Math.min(0.05, (ts - (last || ts)) / 1000);
+    last = ts;
+    if (!paused) {
+      clock += dt;
+      var L = LEVELS[level.id];
+      if (holdDir) {
+        holdFor += dt;
+        turn(holdDir * dt * (holdFor < 0.5 ? 30 : holdFor < 1.2 ? 70 : 140));
+      }
+      if (!locked && clock - pluckAt > 2.4) pluck();
+      // The wobble: the string shakes as fast as the two notes beat against each other.
+      if (L.wobble && !locked) {
+        var beat = Math.abs(hz(STRINGS[order[at]].midi, cents) - hz(STRINGS[order[at]].midi));
+        var amp = Math.min(12, Math.abs(cents) / 12);
+        $('#wire').style.translate = '0 ' + (Math.sin(clock * Math.PI * 2 * Math.min(beat, 9)) * amp).toFixed(1) + 'px';
+      } else $('#wire').style.translate = '';
+      if (!locked) {
+        inTune = Math.abs(cents) < L.near ? inTune + dt : 0;
+        $('#lock').style.setProperty('--p', Math.min(1, inTune / HOLD));
+        if (inTune >= HOLD) tuned();
+      }
+      drawRace();
+      if (crab() >= 1 && !over) lose();
+      if (Math.floor(clock) !== Math.floor(clock - dt)) stats();
     }
+    if (!over) frame = requestAnimationFrame(tick);
   }
 
-  function next() {
-    if (played >= ROUNDS) {
+  function tuned() {
+    locked = true;
+    holdDir = 0;
+    cents = 0;
+    turn(0);
+    if (voices) voices.mine.osc.frequency.value = hz(STRINGS[order[at]].midi);
+    locked = true;
+    drawPeg();
+    $('#lock').style.setProperty('--p', 1);
+    var ctx = A.context();
+    if (ctx) A.tone(1320, ctx.currentTime, 0.5, 0.12, 'sine');
+    MG.fx.burst($('#tuner-box'), '#3ddc97', 18);
+    at++;
+    drawRace();
+    $('#racer').classList.remove('is-go');
+    void $('#racer').offsetWidth;
+    $('#racer').classList.add('is-go');
+    stats();
+    if (at >= order.length) {
+      MG.say('All strings in tune! Go, turtle, go!', 'good');
+      MG.arcade.later(win, 900);
+      return;
+    }
+    MG.say(MG.pick(['In tune! The wobble stopped.', 'Perfect! Both notes are the same now.', 'In tune! Swim, turtle!']), 'good');
+    MG.arcade.later(function () { if (!over) { stopVoices(); showString(); MG.say('Next string: ' + STRINGS[order[at]].name + '. Listen for the wobble.'); } }, 1300);
+  }
+
+  function win() {
+    over = true;
+    cancelAnimationFrame(frame);
+    stopVoices();
+    var c = crab();
+    MG.arcade.finish({
+      stars: starsFor(true, c), title: 'The turtle wins!',
+      text: c < 0.6 ? 'Super fast tuning! You heard the wobble every time.' : 'Listen for the wah-wah-wah. When it stops, the string is in tune.'
+    });
+  }
+  function lose() {
+    over = true;
+    cancelAnimationFrame(frame);
+    stopVoices();
+    MG.arcade.later(function () {
       MG.arcade.finish({
-        stars: starsFor(perfect), title: perfect + ' of ' + ROUNDS + ' tuned first time',
-        text: perfect >= 5 ? 'Your ears are ready to tune a real guitar!' : 'Tip: hum the turtle’s note, then hum yours. Does your voice go up or down?'
+        stars: 0, title: 'The crab won this time',
+        text: 'You tuned ' + at + ' of ' + order.length + ' strings. Tip: big turns first, then tiny ones when the wobble gets slow.'
       });
-    } else newRound();
+    }, 500);
   }
 
-  $('#higher').addEventListener('click', function () { turn(1); });
-  $('#lower').addEventListener('click', function () { turn(-1); });
-  $('#hear').addEventListener('click', function () { hear(); });
-  $('#check').addEventListener('click', check);
-  $('#next').addEventListener('click', next);
+  function begin() {
+    var L = LEVELS[level.id];
+    over = paused = false;
+    holdDir = 0;
+    at = 0;
+    clock = last = 0;
+    order = L.strings.slice().reverse(); // thin strings first: they are easiest to hear
+    offsets = makeOffsets(level.id);
+    $('#tuner').hidden = !L.meter;
+    $('#lock').hidden = false;
+    drawRace();
+    stats();
+    MG.say('Hear the wobble? Turn the peg until the two notes sound the same!');
+    A.unlock().catch(function () {}).then(function () { if (!over) { showString(); frame = requestAnimationFrame(tick); } });
+  }
+
+  /* The peg: drag it round (or up and down), or hold the buttons. */
+  var drag = null;
+  $('#peg').addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    $('#peg').setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  $('#peg').addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var d = (e.clientX - drag.x) - (e.clientY - drag.y);
+    drag = { x: e.clientX, y: e.clientY };
+    turn(d * LEVELS[level.id].drag);
+  });
+  ['pointerup', 'pointercancel'].forEach(function (t) { $('#peg').addEventListener(t, function () { drag = null; }); });
+  [['#higher', 1], ['#lower', -1]].forEach(function (b) {
+    var btn = $(b[0]);
+    btn.addEventListener('pointerdown', function (e) { e.preventDefault(); holdDir = b[1]; holdFor = 0; turn(b[1] * 4); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { btn.addEventListener(t, function () { holdDir = 0; }); });
+    btn.addEventListener('click', function (e) { if (e.detail === 0) turn(b[1] * 6); });
+  });
+  $('#pluck').addEventListener('click', function () { if (!over && !locked) pluck(); });
+  document.addEventListener('keydown', function (e) {
+    if (over || $('dialog[open]')) return;
+    var by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    turn(by * (e.shiftKey ? 2 : 5));
+  });
 
   MG.arcade.init({
     id: 'turtle',
     levels: [
-      { id: 'arrow', name: 'Tuner helper', about: 'A tuner shows which way to turn the peg' },
-      { id: 'ears', name: 'Just your ears', about: 'No tuner. Listen and decide: higher or lower?' },
-      { id: 'close', name: 'Very close', about: 'Small turns on every string. Listen carefully!' }
+      { id: 'meter', name: 'Tuner helper', about: 'Three thin strings. A needle shows which way to turn' },
+      { id: 'wobble', name: 'Watch the wobble', about: 'Four strings. The string shakes until it is in tune' },
+      { id: 'ears', name: 'Ears only', about: 'All six strings, nothing to see. Listen for the wah-wah!' }
     ],
-    start: function (which) {
-      level = which;
-      session++;
-      played = perfect = 0;
-      round = null;
-      guitar = MG.audio.loadPlayable('guitar');
-      newRound();
-    },
-    stop: function () { session++; round = null; MG.audio.stopAll(); }
+    start: function (which) { level = which; begin(); },
+    stop: function () { over = true; holdDir = 0; cancelAnimationFrame(frame); stopVoices(); },
+    pause: function () { paused = true; holdDir = 0; },
+    resume: function () { paused = false; }
   });
 })();

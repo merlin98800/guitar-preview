@@ -170,25 +170,227 @@
 
   }
 
-  /* The sticker book: every level is a sticker, grey until it has a star. */
-  function drawStickers() {
-    var got = 0, all = 0;
-    var pages = MG.GAMES.map(function (game) {
-      var row = el('ul', { class: 'sticker-row' });
-      game.levels.forEach(function (level) {
-        var n = MG.progress.stars(game.id, level);
-        all++;
-        if (n) got++;
-        var art = el('span', { class: 'sticker' + (n === 3 ? ' is-shiny' : n ? '' : ' is-empty'), 'aria-hidden': 'true' });
-        if (n) art.innerHTML = MG.levelArt(game.id, level);
-        else art.textContent = '?';
-        row.appendChild(el('li', { 'aria-label': n ? (n === 3 ? 'Shiny sticker' : 'Sticker') : 'Empty space' }, art));
+  /* ---------- The sticker book ---------- */
+  /* Every level is a sticker, won with its first star; three stars make it shiny.
+     Stickers climb a ladder of music badges, so each one is a step towards the next badge.
+     The book shows one game's page at a time: turn the pages with the arrows, a swipe or the
+     little pictures above. Tapping a sticker makes it wiggle and says what it is. */
+  var RANKS = [
+    { at: 0, face: '🌱', name: 'Music Seed' },
+    { at: 1, face: '🌿', name: 'Music Sprout' },
+    { at: 5, face: '🎵', name: 'Little Musician' },
+    { at: 12, face: '🥁', name: 'Rhythm Buddy' },
+    { at: 25, face: '🎸', name: 'Junior Rocker' },
+    { at: 45, face: '🎤', name: 'Music Star' },
+    { at: 70, face: '🏅', name: 'Super Star' },
+    { at: 100, face: '👑', name: 'Music Legend' }
+  ];
+  function rankOf(n) {
+    var r = RANKS[0];
+    RANKS.forEach(function (x) { if (n >= x.at) r = x; });
+    return r;
+  }
+  MG.ranks = { list: RANKS, of: rankOf };
+
+  /* Every sticker won: { 'game/level': 1, or 3 when shiny } */
+  function stickerMap() {
+    var map = {};
+    MG.GAMES.forEach(function (g) {
+      g.levels.forEach(function (l) {
+        var n = MG.progress.stars(g.id, l);
+        if (n) map[g.id + '/' + l] = n === 3 ? 3 : 1;
       });
-      return el('section', { class: 'sticker-page is-' + game.color }, el('h3', {}, game.name), row);
     });
-    $('#sticker-pages').replaceChildren.apply($('#sticker-pages'), pages);
+    return map;
+  }
+  var page = '', fresh = {}; // the open page (a game id); stickers just won, which glow
+
+  function stickerArt(game, level, n) {
+    var art = el('span', { class: 'sticker' + (n === 3 ? ' is-shiny' : n ? '' : ' is-empty'), 'aria-hidden': 'true' });
+    if (n) art.innerHTML = MG.levelArt(game, level);
+    else art.textContent = '?';
+    return art;
+  }
+
+  function drawRank(got) {
+    var r = rankOf(got), i = RANKS.indexOf(r), up = RANKS[i + 1];
+    var pct = up ? Math.round((got - r.at) / (up.at - r.at) * 100) : 100;
+    var ladder = el('ol', { class: 'rank-ladder', 'aria-label': 'Music badges' });
+    RANKS.forEach(function (x, k) {
+      ladder.appendChild(el('li', { class: k < i ? 'is-got' : k === i ? 'is-got is-now' : null, title: x.name + (k > i ? ': ' + x.at + ' stickers' : '') },
+        el('span', { 'aria-hidden': 'true' }, k > i ? '🔒' : x.face), el('span', { class: 'sr' }, x.name + (k <= i ? ', won' : ''))));
+    });
+    $('#rank').replaceChildren(
+      el('span', { class: 'rank-badge', 'aria-hidden': 'true' }, r.face),
+      el('div', { class: 'rank-copy' },
+        el('small', {}, 'My music badge'),
+        el('b', { id: 'rank-name' }, r.name),
+        el('span', { class: 'meter', role: 'img', 'aria-label': pct + '% of the way to the next badge' }, el('i', { style: 'width:' + pct + '%' })),
+        el('span', { id: 'rank-next' }, up
+          ? (up.at - got) + ' more sticker' + (up.at - got === 1 ? '' : 's') + ' to become ' + up.name + ' ' + up.face
+          : 'You have the top badge! Now make every sticker shiny ✨')),
+      ladder);
+  }
+
+  function drawTabs() {
+    var tabs = MG.GAMES.map(function (game) {
+      var got = game.levels.filter(function (l) { return MG.progress.stars(game.id, l); }).length;
+      var full = got === game.levels.length;
+      var art = el('span', { class: 'tab-art', 'aria-hidden': 'true' });
+      art.innerHTML = MG.levelArt(game.id, game.levels[0]);
+      var on = game.id === page;
+      return el('button', {
+        type: 'button', role: 'tab', class: 'book-tab is-' + game.color + (full ? ' is-full' : '') + (got ? '' : ' is-blank'),
+        'data-page': game.id, 'aria-selected': String(on), tabindex: on ? '0' : '-1', title: game.name,
+        onclick: function () { turnTo(game.id); }
+      }, art, el('span', { class: 'tab-count' }, full ? '🏆' : got + '/' + game.levels.length), el('span', { class: 'sr' }, game.name));
+    });
+    $('#book-tabs').replaceChildren.apply($('#book-tabs'), tabs);
+  }
+
+  function drawPage(dir) {
+    var game = byId(page), box = $('#book-page');
+    var got = 0, shiny = 0;
+    var slots = el('ul', { class: 'slots' });
+    game.levels.forEach(function (level, i) {
+      var n = MG.progress.stars(game.id, level), key = game.id + '/' + level;
+      if (n) got++;
+      if (n === 3) shiny++;
+      // Real stickers are never stuck on quite straight.
+      var tilt = n ? ((i * 37 + game.id.length * 13) % 9) - 4 : 0;
+      var slot = el('button', {
+        type: 'button', class: 'slot' + (n ? ' is-got' : '') + (fresh[key] ? ' is-new' : ''), style: '--tilt:' + tilt + 'deg',
+        'aria-label': 'Level ' + (i + 1) + ': ' + (n === 3 ? 'shiny sticker' : n ? 'sticker' : 'not won yet'),
+        onclick: function () { tapSticker(game, level, i, n, slot); }
+      }, stickerArt(game.id, level, n), el('span', { class: 'slot-num', 'aria-hidden': 'true' }, i + 1));
+      slots.appendChild(el('li', {}, slot));
+    });
+    var full = got === game.levels.length, allShiny = shiny === game.levels.length;
+    box.className = 'book-page is-' + game.color + (full ? ' is-full' : '') + (dir ? ' turn-' + dir : '');
+    box.setAttribute('aria-label', game.name);
+    box.replaceChildren(
+      el('header', {}, el('h3', {}, game.name), el('span', { class: 'page-count' }, got + ' of ' + game.levels.length)),
+      slots,
+      full ? el('div', { class: 'stamp' + (allShiny ? ' is-shiny' : ''), 'aria-label': allShiny ? 'All shiny' : 'Page complete' }, allShiny ? '✨ All shiny!' : '🏆 Page complete!') : '',
+      el('a', { class: 'btn small primary page-play', href: playHref(game), onclick: function (e) { enter(game, e); } }, '▶ Play ' + game.name));
+    $('#sticker-tip').replaceChildren(full
+      ? (allShiny ? 'Wow! Every sticker on this page is shiny!' : 'Page complete! Win 3 stars in a level to make its sticker shiny.')
+      : 'Tap a sticker!');
+    var at = MG.GAMES.indexOf(game);
+    $('#page-prev').disabled = at === 0;
+    $('#page-next').disabled = at === MG.GAMES.length - 1;
+  }
+
+  function turnTo(id, quiet) {
+    var from = MG.GAMES.indexOf(byId(page)), to = MG.GAMES.indexOf(byId(id));
+    if (to < 0) return;
+    page = id;
+    MG.store.set('bookPage', id);
+    drawTabs();
+    drawPage(quiet || from === to ? '' : to > from ? 'next' : 'prev');
+    var tab = $('.book-tab[data-page="' + id + '"]');
+    if (tab && !quiet) tab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+  function turn(by) {
+    var at = MG.GAMES.indexOf(byId(page)) + by;
+    if (at >= 0 && at < MG.GAMES.length) turnTo(MG.GAMES[at].id);
+  }
+  $('#page-prev').addEventListener('click', function () { turn(-1); });
+  $('#page-next').addEventListener('click', function () { turn(1); });
+  $('#book-tabs').addEventListener('keydown', function (e) {
+    var by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!by) return;
+    e.preventDefault();
+    turn(by);
+    $('.book-tab[data-page="' + page + '"]').focus();
+  });
+  // A swipe turns the page, as in a real book.
+  (function () {
+    var x0 = null, y0 = 0;
+    var area = $('#book-page');
+    area.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; });
+    area.addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? 1 : -1);
+    });
+  })();
+
+  /* A little two-note chime (only after the player has tapped, as browsers ask). */
+  function chime(high) {
+    if (!MG.audio || !MG.audio.context()) return;
+    MG.audio.unlock().then(function (ctx) {
+      var t = ctx.currentTime, f = high ? 1318.5 : 1046.5;
+      MG.audio.tone(f, t, 0.18, 0.12, 'triangle');
+      MG.audio.tone(f * 1.5, t + 0.09, 0.3, 0.1, 'triangle');
+    }).catch(function () { /* no sound on this device */ });
+  }
+
+  function tapSticker(game, level, i, n, slot) {
+    var tip = $('#sticker-tip');
+    slot.classList.remove('is-wiggle');
+    void slot.offsetWidth;
+    slot.classList.add('is-wiggle');
+    if (n) {
+      chime(n === 3);
+      if (MG.fx) MG.fx.burst(slot, n === 3 ? '#ffcf33' : null, n === 3 ? 30 : 16);
+      tip.replaceChildren('Level ' + (i + 1) + ' ', el('span', { class: 'tip-stars', 'aria-label': n + ' of 3 stars' }, '★★★'.slice(0, n) + '☆☆☆'.slice(n)),
+        n === 3 ? ' Shiny! You won all 3 stars.' : ' Win 3 stars to make it shiny!');
+      return;
+    }
+    var open = !MG.difficulty.has(game.id) || MG.difficulty.isOpen(game.id, level);
+    tip.replaceChildren(open ? 'Win a star in level ' + (i + 1) + ' to get this sticker! ' : '🔒 Win the levels before level ' + (i + 1) + ' first. ',
+      el('a', { href: playHref(game), onclick: function (e) { enter(game, e); } }, '▶ Play'));
+  }
+
+  function drawStickers() {
+    var map = stickerMap(), got = Object.keys(map).length;
+    var all = MG.GAMES.reduce(function (s, g) { return s + g.levels.length; }, 0);
     $('#sticker-count').textContent = got + ' of ' + all;
     $('#sticker-count').setAttribute('aria-label', got + ' of ' + all + ' stickers');
+    drawRank(got);
+    if (!byId(page)) page = byId(MG.store.get('bookPage', '')) ? MG.store.get('bookPage', '') : next ? next.game.id : MG.GAMES[0].id;
+    drawTabs();
+    drawPage('');
+  }
+
+  /* Stickers won since the last visit to this page get a celebration, and a glow in the book. */
+  function celebrate() {
+    var now = stickerMap(), seen = MG.store.get('stickersSeen', null);
+    MG.store.set('stickersSeen', now);
+    if (!seen || typeof seen !== 'object') return; // the first visit: nothing to celebrate yet
+    var won = Object.keys(now).filter(function (k) { return (seen[k] || 0) < now[k]; });
+    if (!won.length) return;
+    var before = rankOf(Object.keys(seen).filter(function (k) { return now[k]; }).length);
+    var after = rankOf(Object.keys(now).length);
+    var box = $('#new-stickers');
+    var list = el('ul', { class: 'new-list' });
+    won.slice(0, 6).forEach(function (k, i) {
+      var p = k.split('/'), shiny = now[k] === 3;
+      fresh[k] = true;
+      list.appendChild(el('li', { style: '--i:' + i },
+        stickerArt(p[0], p[1], now[k]), el('b', {}, shiny && seen[k] ? 'Shiny now!' : shiny ? 'New and shiny!' : 'New!'),
+        el('small', {}, byId(p[0]).name)));
+    });
+    var one = won.length === 1, rankUp = after !== before;
+    box.replaceChildren(
+      el('h2', { id: 'new-stickers-title' }, one ? 'A new sticker!' : won.length + ' new stickers!'),
+      list,
+      rankUp ? el('p', { class: 'rank-up' }, el('span', { class: 'rank-badge', 'aria-hidden': 'true' }, after.face),
+        el('span', {}, el('small', {}, 'New music badge'), el('b', {}, after.name))) : '',
+      el('button', {
+        type: 'button', class: 'btn primary big', id: 'to-book', onclick: function () {
+          box.close();
+          turnTo(won[0].split('/')[0], true);
+          $('#stickers').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, '📒 Put ' + (one ? 'it' : 'them') + ' in my book'));
+    box.showModal();
+    if (MG.fx) setTimeout(MG.fx.confetti, 250);
+    won.slice(0, 6).forEach(function (k, i) { setTimeout(function () { chime(now[k] === 3); }, 300 + i * 260); });
+    MG.voice.speak((one ? 'You got a new sticker!' : 'You got new stickers!') + (rankUp ? ' You are now a ' + after.name + '!' : ''));
+    page = won[0].split('/')[0];
   }
 
   function drawAll() {
@@ -378,7 +580,8 @@
     box.scrollTop = 0;
   }
   // Show new stars when the browser's Back button restores this page.
-  window.addEventListener('pageshow', function (e) { if (e.persisted) drawAll(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { celebrate(); drawAll(); } });
 
+  celebrate();
   drawAll();
 })();

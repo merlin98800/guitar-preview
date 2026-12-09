@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play the Piano | Guitarlessonslb</title>
+<meta name="description" content="A colourful piano to play freely, or follow the glowing keys to play a song.">
+<meta name="theme-color" content="#4a1d4e">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/play.css">
+</head>
+<body class="free-play-page">
+<header class="bar">
+  <a class="btn small" href="../index.html"><span aria-hidden="true">‹</span> Back</a>
+  <h1 class="play-title"><span aria-hidden="true">🎹</span> Play the Piano</h1>
+  <button class="btn small toggle" id="names" type="button">ABC</button>
+</header>
+<main class="wrap play-main">
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <!-- Play freely, or choose a song: the next key to play glows. -->
+  <div class="songs" id="songs" role="radiogroup" aria-label="Song"></div>
+  <div class="song-line" id="song-line" aria-hidden="true"></div>
+  <div class="piano-wrap">
+    <button class="btn octave" id="lower" type="button" aria-label="Lower notes">‹ <small>Lower</small></button>
+    <div class="keys" id="keys" role="group" aria-label="Piano keys"></div>
+    <button class="btn octave" id="higher" type="button" aria-label="Higher notes"><small>Higher</small> ›</button>
+  </div>
+  <div class="play-row">
+    <button class="btn big" id="listen" type="button" hidden><span aria-hidden="true">👂</span> Listen first</button>
+    <button class="btn primary big" id="restart" type="button" hidden><span aria-hidden="true">🔁</span> Play it again</button>
+  </div>
+  <p class="keys-help">On a keyboard: the letters <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> play the white keys, and <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> the black keys.</p>
+</main>
+<script src="../shared/audio.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

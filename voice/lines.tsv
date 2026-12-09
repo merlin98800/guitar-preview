@@ -85,7 +85,9 @@ ddae2fc0	A half note needs 2 beats, but only 1 beat is left.
 904c53bf	A is already in the pot.
 d773a561	A long bar means one finger holds many strings.
 dc379d78	A major soup!
+5df06a36	A major: a happy chord.
 6ef04174	A minor soup!
+b9c00890	A minor: a sad chord.
 93decf28	A new, empty song.
 1c4ccf3a	A pair of eighth notes is 1 beat.
 6fbc7735	A quarter note is 1 beat.
@@ -140,6 +142,7 @@ ff718b46	Board 3!
 f5e2f0fe	Bzzz, it flew away!
 a5d86ffd	C is already in the pot.
 7f5ad076	C major soup!
+6aaeaa34	C major: a happy chord.
 c4890a1a	C minor soup!
 318c64b9	C sharp is already in the pot.
 016071aa	C sharp major soup!
@@ -149,6 +152,7 @@ e60c2c52	C!
 49b39ff2	Can you remember them all?
 fb150b82	Catch 20 notes to win!
 5e227625	Caught!
+b9025595	Check that the sound is on.
 9629de2e	Check the connection, then try again.
 0eb29b78	Chef’s kiss!
 6238980c	Choose a chord at the bottom.
@@ -165,6 +169,7 @@ c95ce1d1	Count quietly in your head.
 e27fb91c	Count the steps from the lines.
 1fe0fb34	D is already in the pot.
 7d734c91	D major soup!
+c4f563c9	D major: a happy chord.
 6813414d	D minor soup!
 bad33d24	D sharp is already in the pot.
 b87e62e1	D sharp major soup!
@@ -207,7 +212,9 @@ a0eecc35	Drag across them all.
 71dc101f	Drag the peg, or hold Higher or Lower.
 3dd09be3	E is already in the pot.
 39aa3e14	E major soup!
+0c2f57aa	E major: a happy chord.
 28675498	E minor soup!
+d9bf9654	E minor: a sad chord.
 e00c22e0	E!
 ba8af3f2	Each board has more cards!
 cd04f0a6	Each finger has a number: 1 pointer, 2 middle, 3 ring, 4 pinky.
@@ -248,6 +255,12 @@ d83354f0	Finish the three song goals to win three stars.
 ade176a3	Finished!
 b43fa41b	Fireflies fly along the five music lines toward the owl.
 9de2a9c9	First, press Listen.
+1b292204	Follow the glowing keys to play Hot Cross Buns!
+ad1541aa	Follow the glowing keys to play Mary Had a Little Lamb!
+ec407d26	Follow the glowing keys to play Ode to Joy!
+9439a122	Follow the glowing keys to play Row, Row, Row Your Boat!
+2f26bc2d	Follow the glowing keys to play Twinkle, Twinkle, Little Star!
+b04b5c54	Follow the glowing keys.
 1801e44b	Follow the music sheet.
 2c65b3e8	For an X, tap once and do not swipe.
 81186955	Forgot the tune?
@@ -255,6 +268,7 @@ b054a681	Fret 3?
 39123b5f	From the bottom up, they are E, A, D, G, B and E.
 04f78021	G is already in the pot.
 102e9a52	G major soup!
+67f3dbe8	G major: a happy chord.
 aa70412e	G minor soup!
 23fffc3d	G sharp is already in the pot.
 6310ac36	G sharp major soup!
@@ -271,6 +285,7 @@ a201bac9	Goal complete!
 1b9f99b3	Great ears!
 972cd96d	Great job!
 b140f026	Great rhythm!
+894bf3aa	Great strumming!
 adc7f90c	Great timing!
 b1c09f8d	Guitar picks fly to the glowing ring.
 70a18f0a	Happy or sad?
@@ -455,6 +470,7 @@ e9f46192	Now fill the next bar with 4 beats.
 1717b45d	Now find 6 pairs.
 ee8b867a	Now find 7 pairs.
 1f98df9f	Now find 8 pairs.
+f8bb8be6	Now strum!
 ee76b7f9	Now tap the same strings in the same order.
 b7b5f224	Now there are 1.
 476c157c	Now there are 10.
@@ -476,6 +492,7 @@ fe6953e6	nowhere: it was the same.
 71cdfd44	One more note!
 70b74bbb	One word is missing.
 0bf0b26e	Oops!
+349f3149	Open strings: no fingers needed.
 81a5fc52	Ouch, its own tail!
 7244834b	Ouch, three bumps
 8f63a91a	Ouch!
@@ -508,7 +525,9 @@ befffe3b	Perfect echo!
 4a2bdb51	Perfect G sharp minor soup!
 46016242	Perfect jump!
 7459deae	Perfect!
+22db5d8a	Pick a chord, then swipe down across the strings!
 a9910fdc	Pick three notes for the soup.
+7003c2a3	Play anything you like.
 d1c155ed	Play eight rounds.
 923fcbee	Please try again.
 0fdf2842	Please turn the sound on and press Restart.
@@ -548,8 +567,10 @@ bdc56ad9	Right: the frog jumps!
 e544610b	Say each name aloud while the curtain is open.
 0d69a5c2	See the circles?
 e42df202	Shh!
+ba26be1b	Slide your finger for a glide!
 ae0af9ed	Snack!
 63a8fc42	Some songs count 1 2 3 instead.
+5f5494a4	Sound is not available here.
 98bcc85f	Sound is not available in this browser.
 85783ffb	Spaces spell F A C E.
 afee7511	Spaces spell FACE!
@@ -563,6 +584,7 @@ a084d1a5	Step 1: press Listen and watch your coach.
 ca7a50ac	Step 2: press Play Along and move with your coach.
 8436f152	Step 3: press Tap to Practice to earn stars.
 e16401ac	Strum Along uses it too.
+07e98d56	Strum!
 6aae90c3	Super fast tuning!
 29485791	Super listening!
 6cb8665d	Swim, turtle!
@@ -722,6 +744,7 @@ a22343bd	Too long!
 27cf186c	Try a slower tempo, or listen once more.
 734f55fc	Try again, or use a hint.
 5569785a	Try again.
+3685b89f	Try another chord.
 98ea32a0	Try to go around.
 b5113c80	Try with no mistakes for three stars!
 3bbc281e	Turn before you bump.
@@ -758,6 +781,14 @@ bf41b853	Whoosh!
 60a9df42	Yay!
 4e9f3590	Yes!
 c0863c21	You are a master chord chef!
+9dbfaa2c	You are now a Junior Rocker!
+128fe648	You are now a Little Musician!
+88ad3b1f	You are now a Music Legend!
+e2524a5f	You are now a Music Seed!
+bb7138c7	You are now a Music Sprout!
+2a483c36	You are now a Music Star!
+a6d93c03	You are now a Rhythm Buddy!
+987622f6	You are now a Super Star!
 b71d1f01	You can feel beat 1.
 03be4311	You can use these buttons too.
 153547d9	You caught 0 fireflies!
@@ -816,7 +847,9 @@ ffeb3f06	You finished Rhythm Snake!
 22894d15	You finished Spider Snack!
 a66904de	You finished Strum Along!
 e5a55f74	You finished Turtle Tune-Up Race!
+0a1bfe84	You got a new sticker!
 b2e32edb	You got it!
+8dda6bec	You got new stickers!
 703488a2	You got one star!
 7e79801d	You have 20 saved songs.
 6df72107	You have three hearts.
@@ -916,6 +949,11 @@ ca743c8d	You jumped 9 of 15 rocks!
 8b949876	You jumped 9 of 9 rocks!
 612e3094	You lose a light if a comet lands.
 ecb3de9e	You named every note.
+35461c36	You played Hot Cross Buns!
+23438f38	You played Mary Had a Little Lamb!
+76afce24	You played Ode to Joy!
+0cd1c620	You played Row, Row, Row Your Boat!
+f5acff47	You played Twinkle, Twinkle, Little Star!
 f52fdb17	You really listen to how music feels!
 36d81873	You win 2 points!
 01f0807c	You win the pair and hear the instrument play!

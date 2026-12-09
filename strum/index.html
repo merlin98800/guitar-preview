@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strum the Guitar | Guitarlessonslb</title>
+<meta name="description" content="Pick a chord and strum a real-sounding guitar. Swipe across the strings or tap them one by one.">
+<meta name="theme-color" content="#4a1d4e">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/play.css">
+</head>
+<body class="free-play-page">
+<header class="bar">
+  <a class="btn small" href="../index.html"><span aria-hidden="true">‹</span> Back</a>
+  <h1 class="play-title"><span aria-hidden="true">🎸</span> Strum the Guitar</h1>
+  <button class="btn small toggle" id="names" type="button" aria-pressed="true">ABC</button>
+</header>
+<main class="wrap play-main">
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <!-- Pick a chord: the finger dots on the neck show how to hold it on a real guitar. -->
+  <div class="chords" id="chords" role="radiogroup" aria-label="Chord"></div>
+  <!-- Swipe across the strings to strum, or tap one string. -->
+  <div class="guitar" id="guitar" role="group" aria-label="Guitar strings. Swipe across them to strum.">
+    <div class="neck" aria-hidden="true"><i class="nut"></i><i class="fret" style="--f:1"></i><i class="fret" style="--f:2"></i><i class="fret" style="--f:3"></i></div>
+    <div class="body" aria-hidden="true"><i class="hole"></i><i class="bridge"></i></div>
+    <div class="strings" id="strings"></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="notes-fly" id="notes-fly" aria-hidden="true"></div>
+  </div>
+  <div class="play-row">
+    <button class="btn primary big" id="strum" type="button"><span aria-hidden="true">⬇</span> Strum!</button>
+    <button class="btn big" id="strum-up" type="button"><span aria-hidden="true">⬆</span> Strum up</button>
+  </div>
+  <p class="keys-help">On a keyboard: <kbd>1</kbd> to <kbd>8</kbd> pick a chord, <kbd>↓</kbd> or <kbd>Space</kbd> strums down, <kbd>↑</kbd> strums up.</p>
+</main>
+<script src="../shared/audio.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

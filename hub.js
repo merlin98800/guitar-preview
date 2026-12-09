@@ -13,6 +13,11 @@
 
   var playHref = MG.playHref;
 
+  /* What is said when a child points at something, or holds a finger on it: "Frog Pond Pitch. Higher or lower?" */
+  function sayText(name, more) {
+    return (name + (/[.!?]$/.test(name) ? ' ' : '. ') + (more || '')).trim();
+  }
+
   /* The first time a game with levels opens, the player chooses where to start. */
   function enter(game, e) {
     if (!MG.difficulty.canChoose(game.id)) return;
@@ -64,7 +69,7 @@
     var isNext = !!next && game.id === next.game.id;
     var done = MG.difficulty.has(game.id) && MG.difficulty.complete(game.id);
     return el('li', { class: 'tile-card is-' + game.color + (isNext ? ' is-today' : '') + (done ? ' is-done' : ''), 'data-id': game.id },
-      el('a', { href: playHref(game), title: game.about, onclick: function (e) { enter(game, e); } },
+      el('a', { href: playHref(game), title: game.about, 'data-say': sayText(game.name, game.about), onclick: function (e) { enter(game, e); } },
         art,
         isNext ? el('span', { class: 'today' }, '⭐ ' + next.why) : null,
         done ? el('span', { class: 'badge' }, '🏆') : null,
@@ -92,7 +97,7 @@
       games.forEach(function (g) { got += MG.progress.total(g); max += g.levels.length * 3; });
       var on = w.id === world;
       var tab = el('button', {
-        type: 'button', class: 'world', role: 'tab', id: 'tab-' + w.id, 'data-world': w.id,
+        type: 'button', class: 'world', role: 'tab', id: 'tab-' + w.id, 'data-world': w.id, 'data-say': sayText(w.name),
         'aria-selected': String(on), 'aria-controls': 'panel-' + w.id, tabindex: on ? '0' : '-1'
       }, el('span', { class: 'w-icon', 'aria-hidden': 'true' }, w.icon), el('b', {}, w.name),
         el('small', {}, games.length + ' games · ★ ' + got));
@@ -138,6 +143,7 @@
       $('#next-level').textContent = '';
       $('#next-art').innerHTML = '';
       a.onclick = null;
+      a.setAttribute('data-say', 'Play the 3D guitar!');
       return;
     }
     var game = next.game;
@@ -149,25 +155,43 @@
     $('#next-level').textContent = levelText(game);
     $('#next-art').innerHTML = MG.levelArt(game.id, MG.difficulty.has(game.id) ? MG.difficulty.current(game.id) : game.levels[0]);
     a.setAttribute('aria-label', next.why + ': ' + game.name + ', ' + levelText(game) + '. Play');
+    a.setAttribute('data-say', sayText(next.why, sayText(game.name)));
   }
 
-  function drawProgress() {
-    var sum = MG.progress.summary(), got = sum.stars, max = sum.maxStars;
-    $('#total').textContent = '★ ' + got + ' / ' + max;
-    $('#total').setAttribute('aria-label', got + ' of ' + max + ' stars earned');
+  /* A first-time player has a hand pointing at the Play button until they play something. */
+  function drawHand() {
+    var fresh = !MG.store.get('last', '') && !MG.progress.summary().stars;
+    $('#point-hand').hidden = !fresh;
+    $('#main-action').classList.toggle('is-first', fresh);
+  }
 
-    $('#path-list').replaceChildren.apply($('#path-list'), MG.PATH.map(function (step, i) {
+  /* The counter at the top: the music badge and the stickers, which mean more to a child than
+     a count of stars out of hundreds. It opens the sticker book. */
+  function drawProgress() {
+    var got = Object.keys(stickerMap()).length, r = rankOf(got);
+    var total = $('#total');
+    total.replaceChildren(el('span', { class: 'total-badge', 'aria-hidden': 'true' }, r.face), el('b', {}, String(got)),
+      el('span', { class: 'total-word' }, got === 1 ? ' sticker' : ' stickers'));
+    total.setAttribute('aria-label', r.name + ' badge, ' + got + (got === 1 ? ' sticker' : ' stickers') + '. Open my sticker book');
+    total.setAttribute('data-say', 'Open my sticker book.');
+  }
+
+  /* The guitar first steps, in the grown-ups corner: a suggested order for the guitar games. */
+  function pathList() {
+    var sum = MG.progress.summary();
+    var list = el('ol', { class: 'path', id: 'path-list' });
+    MG.PATH.forEach(function (step, i) {
       var game = byId(step.game);
       var done = MG.progress.stepDone(step);
       var isNext = step === sum.next;
-      return el('li', { class: done ? 'is-done' : isNext ? 'is-next' : null }, el('a', {
-        href: game.href, 'aria-current': isNext ? 'step' : null, onclick: function (e) { enter(game, e); }
+      var row = el('li', { class: done ? 'is-done' : isNext ? 'is-next' : null }, el('a', {
+        href: game.href, 'aria-current': isNext ? 'step' : null, onclick: function (e) { $('#grown').close(); enter(game, e); }
       },
         el('span', { class: 'num', 'aria-hidden': 'true' }, done ? '✓' : i + 1),
         el('span', {}, el('b', {}, step.title), el('small', {}, game.name + (done ? ' · done' : isNext ? ' · next' : '')))));
-    }));
-    $('#path-title').textContent = sum.next ? 'Guitar first steps' : 'You finished the guitar first steps!';
-
+      list.appendChild(row);
+    });
+    return list;
   }
 
   /* ---------- The sticker book ---------- */
@@ -241,7 +265,7 @@
       var on = game.id === page;
       return el('button', {
         type: 'button', role: 'tab', class: 'book-tab is-' + game.color + (full ? ' is-full' : '') + (got ? '' : ' is-blank'),
-        'data-page': game.id, 'aria-selected': String(on), tabindex: on ? '0' : '-1', title: game.name,
+        'data-page': game.id, 'aria-selected': String(on), tabindex: on ? '0' : '-1', title: game.name, 'data-say': sayText(game.name),
         onclick: function () { turnTo(game.id); }
       }, art, el('span', { class: 'tab-count' }, full ? '🏆' : got + '/' + game.levels.length), el('span', { class: 'sr' }, game.name));
     });
@@ -317,6 +341,28 @@
     });
   })();
 
+  /* The book folds away to one row (the badge and the count), and opens with a tap.
+     It remembers which way it was left. */
+  function foldBook(open, quiet) {
+    var book = $('#sticker-book'), body = $('#book-body');
+    book.classList.toggle('is-folded', !open);
+    book.classList.toggle('is-quiet', !!quiet);
+    $('#book-toggle').setAttribute('aria-expanded', String(open));
+    $('#fold-word').textContent = open ? 'Close' : 'Open';
+    if (open) body.removeAttribute('inert'); else body.setAttribute('inert', '');
+    MG.store.set('bookOpen', open);
+    if (!quiet) chime(open);
+  }
+  $('#book-toggle').addEventListener('click', function () {
+    var open = $('#sticker-book').classList.contains('is-folded');
+    foldBook(open);
+    if (open) setTimeout(function () { $('#sticker-book').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 380);
+  });
+  // Links to the book (the counter at the top, "Stickers" in the menu) open it.
+  document.querySelectorAll('a[href="#stickers"]').forEach(function (a) {
+    a.addEventListener('click', function () { if ($('#sticker-book').classList.contains('is-folded')) foldBook(true); });
+  });
+
   /* A little two-note chime (only after the player has tapped, as browsers ask). */
   function chime(high) {
     if (!MG.audio || !MG.audio.context()) return;
@@ -350,6 +396,9 @@
     $('#sticker-count').textContent = got + ' of ' + all;
     $('#sticker-count').setAttribute('aria-label', got + ' of ' + all + ' stickers');
     drawRank(got);
+    var r = rankOf(got);
+    $('#peek-badge').textContent = r.face;
+    $('#peek-name').textContent = r.name;
     if (!byId(page)) page = byId(MG.store.get('bookPage', '')) ? MG.store.get('bookPage', '') : next ? next.game.id : MG.GAMES[0].id;
     drawTabs();
     drawPage('');
@@ -382,6 +431,7 @@
       el('button', {
         type: 'button', class: 'btn primary big', id: 'to-book', onclick: function () {
           box.close();
+          foldBook(true, true);
           turnTo(won[0].split('/')[0], true);
           $('#stickers').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -399,24 +449,56 @@
     drawGames();
     drawProgress();
     drawStickers();
+    drawHand();
   }
 
-  var sure = false;
-  function unsure() {
-    sure = false;
-    $('#reset').textContent = 'Reset my stars';
+  /* ---------- Pointing and tapping ---------- */
+  /* Children who cannot read yet hear what a card is: point at it with a mouse, or hold a
+     finger on it. Every tap also gives a little squish and a soft pop, as phones have no hover. */
+  var SAY_HOLD = 550, sayTimer = 0, held = null;
+  function sayOn() { return MG.store.get('sayNames', true) !== false && MG.voice.can() && MG.voice.on(); }
+  function sayLater(target, wait) {
+    clearTimeout(sayTimer);
+    sayTimer = setTimeout(function () { if (sayOn()) MG.voice.speak(target.getAttribute('data-say')); }, wait);
   }
-  $('#reset').addEventListener('click', function () {
-    if (!sure) {
-      sure = true;
-      $('#reset').textContent = 'Tap again to erase all stars';
-      return;
-    }
-    MG.progress.reset();
-    unsure();
-    drawAll();
+  document.addEventListener('pointerover', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var t = e.target.closest('[data-say]');
+    if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
+    sayLater(t, 350);
   });
-  $('#reset').addEventListener('blur', unsure);
+  document.addEventListener('pointerout', function (e) {
+    var t = e.target.closest('[data-say]');
+    if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) clearTimeout(sayTimer);
+  });
+
+  var PRESS = '.tile-card a, .world, .book-tab, .next-up, .just-play a, .total, .book-toggle, .turn, .page-play, #to-book';
+  function pop() {
+    if (!MG.audio || !MG.audio.context()) return;
+    MG.audio.unlock().then(function (ctx) { MG.audio.tone(420, ctx.currentTime, 0.07, 0.05, 'sine', 760); }).catch(function () { /* no sound */ });
+  }
+  function release() {
+    document.querySelectorAll('.is-pressed').forEach(function (x) { x.classList.remove('is-pressed'); });
+    if (held) { clearTimeout(held.timer); held = null; }
+  }
+  var touchy = false;
+  document.addEventListener('pointerdown', function (e) {
+    touchy = e.pointerType !== 'mouse';
+    var t = e.target.closest(PRESS);
+    if (t && e.button === 0) { t.classList.add('is-pressed'); pop(); }
+    var s = e.pointerType !== 'mouse' && e.target.closest('[data-say]');
+    if (s) {
+      held = { el: s, said: false, timer: setTimeout(function () { if (!sayOn()) return; held.said = true; MG.voice.speak(s.getAttribute('data-say')); }, SAY_HOLD) };
+    }
+  });
+  ['pointerup', 'pointercancel', 'dragstart'].forEach(function (type) {
+    document.addEventListener(type, function () { setTimeout(release, 30); });
+  });
+  // After a long press that said the name, the finger lifting does not open the game.
+  document.addEventListener('click', function (e) {
+    if (held && held.said && held.el.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  document.addEventListener('contextmenu', function (e) { if (touchy && e.target.closest('[data-say]')) e.preventDefault(); });
 
   /* ---------- Grown-ups corner ---------- */
   /* It opens after holding the button for two seconds, so children do not wander in. */
@@ -514,6 +596,23 @@
     return el('div', { class: 'row reset-one' }, pick, btn);
   }
 
+  /* Erase every star, after a second tap. */
+  function resetAll() {
+    var sure = false, btn = el('button', { type: 'button', class: 'btn small', id: 'reset' }, 'Reset all stars');
+    btn.addEventListener('click', function () {
+      if (!sure) { sure = true; btn.textContent = 'Tap again to erase all stars'; btn.classList.add('is-sure'); return; }
+      MG.progress.reset();
+      sure = false;
+      btn.textContent = 'Done!';
+      btn.classList.remove('is-sure');
+      MG.store.set('stickersSeen', {});
+      drawAll();
+      fillGrown();
+    });
+    btn.addEventListener('blur', function () { if (sure) { sure = false; btn.textContent = 'Reset all stars'; btn.classList.remove('is-sure'); } });
+    return el('div', { class: 'row reset-one' }, btn);
+  }
+
   function summaryBits() {
     var sum = MG.progress.summary(), stickers = 0, levels = 0;
     MG.GAMES.forEach(function (g) { g.levels.forEach(function (l) { levels++; if (MG.progress.stars(g.id, l)) stickers++; }); });
@@ -566,15 +665,20 @@
       el('h3', {}, 'Settings'),
       MG.voice.can() ? toggle('set-voice', 'Read words aloud (tutorials and results)', MG.voice.on(), MG.voice.set) : null,
       MG.voice.can() ? voicePicker() : null,
+      MG.voice.can() ? toggle('set-say-names', 'Say game names when pointing at them or holding a finger on them', MG.store.get('sayNames', true) !== false, function (on) { MG.store.set('sayNames', on); }) : null,
       toggle('set-vibrate', 'Buzz on phones for right and wrong answers', MG.store.get('vibrate', true) !== false, function (on) { MG.store.set('vibrate', on); }),
       el('p', { class: 'note' }, 'Start one game again from the beginning:'),
       resetOne(),
+      resetAll(),
+      el('details', { class: 'first-steps' }, el('summary', {}, el('h3', { id: 'path-title' }, MG.progress.summary().next ? 'Guitar first steps' : 'Guitar first steps: all done!')),
+        el('p', { class: 'note' }, 'A suggested order for learning the guitar with these games.'), pathList()),
       el('h3', {}, 'Play without the internet'),
       offlineBox(),
       el('div', { class: 'lessons' },
         el('h3', {}, '🎸 Real guitar lessons'),
         el('p', {}, 'These games are a start. Guitarlessonslb teaches children and adults to play for real.'),
-        el('a', { class: 'btn primary', id: 'lessons-link', href: MG.LESSONS, target: '_blank', rel: 'noopener' }, 'Find out about lessons')));
+        el('a', { class: 'btn primary', id: 'lessons-link', href: MG.LESSONS, target: '_blank', rel: 'noopener' }, 'Find out about lessons')),
+      el('p', { class: 'row grown-links' }, el('a', { href: 'lyrics/index.html' }, 'Teachers: add song lyrics'), el('a', { href: 'credits.html' }, 'Credits')));
     fillGrown();
     box.showModal();
     box.scrollTop = 0;
@@ -584,4 +688,6 @@
 
   celebrate();
   drawAll();
+  // A fresh visit opens the book only if it was left open (new stickers open it anyway).
+  foldBook(MG.store.get('bookOpen', false) === true || $('#new-stickers').open, true);
 })();

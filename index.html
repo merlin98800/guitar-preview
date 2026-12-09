@@ -22,7 +22,7 @@
 <header class="bar">
   <a class="brand" href="https://guitarlessonslb.com/" aria-label="Guitarlessonslb main site"><img src="assets/logo-mark.png" alt="" width="21" height="46"><span>Guitarlessonslb</span></a>
   <nav aria-label="On this page"><a href="#games">Games</a><a href="#stickers">Stickers</a></nav>
-  <p class="total" id="total"></p>
+  <a class="total" id="total" href="#stickers"></a>
 </header>
 <main>
   <section class="hero">
@@ -34,14 +34,14 @@
         <a class="next-up" id="main-action" href="guitar.html">
           <span class="next-art" id="next-art" aria-hidden="true"></span>
           <span class="next-copy"><small id="next-why">Play now</small><b id="next-name">Play the guitar</b><span id="next-level"></span></span>
-          <span class="next-go" aria-hidden="true">▶ Play</span>
+          <span class="next-go" aria-hidden="true">▶ Play<i class="point-hand" id="point-hand" hidden>👈</i></span>
         </a>
         <!-- Instruments to play freely, with nothing to win -->
         <nav class="just-play" aria-label="Just play">
           <span>Just play:</span>
-          <a href="strum/index.html" id="play-strum"><span aria-hidden="true">🎸</span> Guitar</a>
-          <a href="piano/index.html" id="play-piano"><span aria-hidden="true">🎹</span> Piano</a>
-          <a href="guitar.html" id="play-3d"><span aria-hidden="true">✨</span> 3D guitar</a>
+          <a href="strum/index.html" id="play-strum" data-say="Strum the guitar!"><span aria-hidden="true">🎸</span> Guitar</a>
+          <a href="piano/index.html" id="play-piano" data-say="Play the piano!"><span aria-hidden="true">🎹</span> Piano</a>
+          <a href="guitar.html" id="play-3d" data-say="Play the 3D guitar!"><span aria-hidden="true">✨</span> 3D guitar</a>
         </nav>
       </div>
       <div class="mascot" aria-hidden="true">
@@ -120,41 +120,41 @@
   </section>
 
   <!-- One sticker for each level with a star; three stars make it shiny. Stickers climb the
-       music badges. The book shows one game's page at a time, like a real book. -->
+       music badges. The book shows one game's page at a time, like a real book. It folds
+       away to a single row with the badge, and opens with a tap. -->
   <section class="wrap" id="stickers" aria-labelledby="stickers-title">
     <div class="sticker-book" id="sticker-book">
-      <div class="book-head">
-        <h2 id="stickers-title">My sticker book</h2>
-        <b class="sticker-count" id="sticker-count"></b>
+      <h2 class="book-head" id="stickers-title">
+        <button class="book-toggle" id="book-toggle" type="button" aria-expanded="true" aria-controls="book-body" data-say="My sticker book.">
+          <span class="peek-badge" id="peek-badge" aria-hidden="true"></span>
+          <span class="book-name">My sticker book <small id="peek-name"></small></span>
+          <b class="sticker-count" id="sticker-count"></b>
+          <span class="fold-btn" aria-hidden="true"><span class="fold-word" id="fold-word">Close</span> <i>▾</i></span>
+        </button>
+      </h2>
+      <div class="book-body" id="book-body">
+        <div class="book-inner">
+          <div class="rank" id="rank"></div>
+          <div class="book-tabs" id="book-tabs" role="tablist" aria-label="Pages"></div>
+          <div class="book">
+            <button class="btn turn prev" id="page-prev" type="button" aria-label="Page before">‹</button>
+            <section class="book-page" id="book-page" role="tabpanel" aria-live="polite"></section>
+            <button class="btn turn next" id="page-next" type="button" aria-label="Next page">›</button>
+          </div>
+          <p class="sticker-tip" id="sticker-tip" role="status" aria-live="polite">Tap a sticker!</p>
+        </div>
       </div>
-      <div class="rank" id="rank"></div>
-      <div class="book-tabs" id="book-tabs" role="tablist" aria-label="Pages"></div>
-      <div class="book">
-        <button class="btn turn prev" id="page-prev" type="button" aria-label="Page before">‹</button>
-        <section class="book-page" id="book-page" role="tabpanel" aria-live="polite"></section>
-        <button class="btn turn next" id="page-next" type="button" aria-label="Next page">›</button>
-      </div>
-      <p class="sticker-tip" id="sticker-tip" role="status" aria-live="polite">Tap a sticker!</p>
     </div>
   </section>
   <!-- A celebration for stickers won since the last visit to this page -->
   <dialog id="new-stickers" aria-labelledby="new-stickers-title"></dialog>
-  <!-- Less important than the games, so it sits at the bottom, folded. -->
-  <section class="wrap" id="path" aria-labelledby="path-title">
-    <details class="first-steps">
-      <summary><h2 id="path-title">Guitar first steps</h2></summary>
-      <ol class="path" id="path-list"></ol>
-    </details>
-  </section>
 </main>
 <footer class="foot"><div class="wrap">
   <p>Stars are saved only on this device.</p>
+  <!-- Settings, the guitar first steps, teachers' tools and credits are in the grown-ups corner. -->
   <div class="row">
     <button class="btn small grown-btn" id="grown-ups" type="button" aria-describedby="grown-how"><span aria-hidden="true">👪</span> Grown-ups <i class="hold-ring" aria-hidden="true"></i></button>
     <span class="sr" id="grown-how">Press and hold for two seconds.</span>
-    <a href="lyrics/index.html">Teachers: add song lyrics</a>
-    <a href="credits.html">Credits</a>
-    <button class="link" id="reset" type="button">Reset my stars</button>
   </div>
 </div></footer>
 <dialog id="pick" aria-labelledby="pick-title"></dialog>

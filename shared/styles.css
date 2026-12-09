@@ -113,7 +113,9 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--be
 .bar nav { display: flex; gap: 4px; margin-left: auto; }
 .bar nav a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 14px; text-decoration: none; font: 700 1rem var(--display); border-radius: 999px; }
 .bar nav a:hover { background: var(--plum-2); }
-.total { padding: 8px 16px; border: var(--edge); border-radius: 999px; background: linear-gradient(var(--peach-hi), var(--peach-lo)); color: var(--ink); font: 700 1.05rem var(--display); white-space: nowrap; box-shadow: 0 3px 0 var(--ink); }
+.total { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 4px 16px 4px 6px; border: var(--edge); border-radius: 999px; background: linear-gradient(var(--peach-hi), var(--peach-lo)); color: var(--ink); font: 700 1.05rem var(--display); white-space: nowrap; box-shadow: 0 3px 0 var(--ink); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+a.total:hover, a.total:focus-visible { transform: translateY(-2px) rotate(-2deg); box-shadow: 0 5px 0 var(--ink); }
+.total-badge { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--ink); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffd966 60%, #ffb830); font-size: 1.1rem; }
 #stats { display: flex; gap: clamp(12px, 3vw, 34px); margin-left: auto; text-align: right; }
 #stats:empty { display: none; }
 .bar .help { margin-left: 4px; }
@@ -475,10 +477,30 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--be
 #result .result-exits .btn { text-decoration: none; }
 /* The sticker book on the main page: a badge to climb, and one page at a time */
 .sticker-book { margin-bottom: 26px; padding: clamp(14px, 3vw, 22px); border: var(--edge); border-radius: var(--r); background: var(--card); box-shadow: 0 4px 0 var(--ink); }
-.book-head { display: flex; align-items: center; gap: 12px; }
-.book-head::before { content: "📒"; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: var(--edge); border-radius: 12px; background: linear-gradient(#ffe27a, #ffc43d); font-size: 1.3rem; }
-.book-head h2 { margin: 0; font-size: 1.35rem; }
+.book-head { margin: 0; font-size: 1.35rem; }
+/* The whole top row is one button that folds the book away and opens it again. */
+.book-toggle { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.book-toggle::before { content: "📒"; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: var(--edge); border-radius: 12px; background: linear-gradient(#ffe27a, #ffc43d); font-size: 1.3rem; transition: transform .2s; }
+.book-toggle:hover::before, .book-toggle:focus-visible::before { transform: rotate(-8deg) scale(1.08); }
+.book-name { display: grid; line-height: 1.15; }
+.book-name small { font: 700 .9rem var(--display); color: #b0367a; }
+.peek-badge { display: none; place-items: center; flex: none; width: 44px; height: 44px; border: var(--edge); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffd966 60%, #ffb830); font-size: 1.35rem; }
 .sticker-count { margin-left: auto; padding: 4px 12px; border: var(--edge); border-radius: 999px; background: #fff; font: 700 .95rem var(--display); white-space: nowrap; }
+.fold-btn { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 40px; padding: 0 12px; border: var(--edge); border-radius: 999px; background: linear-gradient(var(--peach-hi), var(--peach-lo)); box-shadow: 0 3px 0 var(--ink); font: 700 .95rem var(--display); transition: transform .15s, box-shadow .15s; }
+.fold-btn i { font-style: normal; transition: transform .3s; transform: rotate(180deg); }
+.book-toggle:hover .fold-btn, .book-toggle:focus-visible .fold-btn { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
+.book-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .38s cubic-bezier(.3, 1.2, .5, 1), opacity .3s; }
+.book-inner { min-height: 0; overflow: hidden; }
+/* Folded: one row with the badge, the badge's name and the count */
+.is-folded .book-body { grid-template-rows: 0fr; opacity: 0; }
+.is-folded .peek-badge { display: grid; animation: badge-pop .5s ease-out; }
+.is-folded .book-toggle::before { display: none; }
+.is-folded .fold-btn i { transform: none; }
+.is-folded .fold-btn { animation: nudge 2.2s ease-in-out infinite; }
+.sticker-book:not(.is-folded) .book-name small { display: none; }
+.sticker-book.is-folded { padding-block: 10px; }
+.is-quiet .book-body { transition: none; }
+@keyframes badge-pop { 0% { transform: scale(.4) rotate(-20deg); } 70% { transform: scale(1.15) rotate(6deg); } 100% { transform: none; } }
 /* The music badge, with how far it is to the next one */
 .rank { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 14px; margin: 16px 0 12px; padding: 12px 16px; border: var(--edge); border-radius: 20px;
   background: linear-gradient(120deg, #fff4c9, #ffe0f0); }
@@ -706,3 +728,33 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--be
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 #stickers { margin-top: 40px; }
+
+/* ---------- Pointing and tapping on the main page ---------- */
+/* Holding a finger on a card says its name, so phones must not open their own long-press menu. */
+.hub [data-say] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* A squish under the finger: phones have no hover, so every tap shows it was felt. */
+.hub .is-pressed { transform: scale(.94) !important; box-shadow: 0 1px 0 var(--ink) !important; transition-duration: .06s !important; }
+.hub .tile-card a.is-pressed, .hub .next-up.is-pressed { transform: scale(.97) translateY(3px) !important; }
+/* A hand points at the Play button until the first game is played. */
+.next-go { position: relative; }
+.point-hand { position: absolute; right: 18px; top: 50%; font-style: normal; font-size: 1.9rem; line-height: 1; transform: translateY(-50%); animation: point 1s ease-in-out infinite; pointer-events: none; }
+.point-hand[hidden] { display: none; }
+@keyframes point { 0%, 100% { transform: translate(0, -50%); } 50% { transform: translate(-12px, -50%) rotate(-8deg); } }
+.next-up.is-first { box-shadow: 0 0 0 5px #ffc43d, 0 6px 0 var(--ink); }
+/* The grown-ups corner holds the guitar first steps, teachers' tools and credits. */
+#grown .first-steps { margin-top: 20px; box-shadow: none; }
+#grown .first-steps h3 { margin: 0; font-size: 1.1rem; }
+#grown .first-steps .note { margin: 0; padding: 0 18px; }
+#grown .path { grid-template-columns: 1fr 1fr; padding-top: 10px; }
+#grown .grown-links { gap: 6px 24px; margin-top: 18px; }
+#grown .grown-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; }
+@media (max-width: 700px) {
+  .total { padding-right: 12px; font-size: .95rem; }
+  .total-word { display: none; }
+  .book-head { font-size: 1.1rem; }
+  .book-toggle { gap: 8px; }
+  .fold-word { display: none; }
+  .fold-btn { width: 40px; justify-content: center; padding: 0; }
+  #grown .path { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .point-hand, .is-folded .fold-btn, .is-folded .peek-badge { animation: none !important; } }

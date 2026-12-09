@@ -126,6 +126,7 @@ d6264bbc	Awesome!
 b48d1e13	B major soup!
 01c885bf	B minor soup!
 e70c2de5	B!
+9c30133f	Balloon Beat Pop.
 dbdf7574	Balloons float up to the dotted line, right on the beat.
 485f3807	Be quick!
 00718cd9	Board 2!
@@ -138,6 +139,7 @@ ff718b46	Board 3!
 77651492	Boing!
 2469fd9c	Both notes are the same now.
 5de236c6	BPM.
+b8d81d4c	Build chords, then play a whole song with them.
 623c0fb5	Bump!
 f5e2f0fe	Bzzz, it flew away!
 a5d86ffd	C is already in the pot.
@@ -160,8 +162,14 @@ b9025595	Check that the sound is on.
 39ee3749	Choose a song, then choose a level.
 b017b667	Choose Easy, Medium or Hard.
 00d65bad	Choose how long your note will last.
+6bc70496	Chord Builder.
+30bd076f	Chord Chef.
+5553135d	Clap, tap and snap along with the coach!
 e8691c73	Cleared.
+ec788d7a	Construct Your Song.
+29047886	Cook chord soup with the right three notes!
 d57dcd4e	Copy it right and the tune grows by one note.
+acb70531	Copy it!
 d6ccea5d	Count along: ONE two three four.
 b490a7d6	Count before you eat!
 c95ce1d1	Count quietly in your head.
@@ -202,6 +210,7 @@ de5e36c4	Delicious F minor soup!
 00279b39	Delicious G sharp minor soup!
 5bc498d3	Did the note go up or down?
 6e060dae	Did the second note go up?
+a31927f3	Dino Jump.
 704b2ab2	Do each movement once, then count its beats.
 8933d882	Do not tap on rests.
 76b5d278	Do not tap.
@@ -227,7 +236,9 @@ cb75e1a1	Each string has a name.
 8ca9c652	Each tune gets one note longer.
 d1da4d9a	Earn 2 points for a correct first try, or 1 if you need a hint or another try.
 4f452dac	Easy levels are open now.
+c4b9291b	Eat notes to fill each bar with 4 beats!
 150deb9b	Eat the notes!
+6a77d502	Echo Me.
 f14d1131	Every bar had exactly 4 beats.
 4a7bc5f4	Every string you tune helps the turtle swim forward.
 786908a2	F is already in the pot.
@@ -238,10 +249,13 @@ e74f6e12	F sharp is already in the pot.
 e0736343	F sharp minor soup!
 e30c2799	F!
 bf323359	Fewer tries earn more stars.
+2c5d50ac	Fill in the Lyrics.
 a2ae435f	Fill the bar with exactly 4 beats!
 56f37238	Find a sound card, listen, then find its instrument.
+e948ff2f	Find each note on the neck before its comet lands.
 831ec121	Find every pair on three boards.
 19537ad4	Find that note and tap it before the comet lands.
+56281a0a	Find the Missing Instrument.
 b945ec9e	Finger 1 on fret 1.
 94957303	Finger 1, fret 1!
 f6c37686	Finger 2 on fret 2.
@@ -265,6 +279,7 @@ b04b5c54	Follow the glowing keys.
 2c65b3e8	For an X, tap once and do not swipe.
 81186955	Forgot the tune?
 b054a681	Fret 3?
+f281f0bc	Frog Pond Pitch.
 39123b5f	From the bottom up, they are E, A, D, G, B and E.
 04f78021	G is already in the pot.
 102e9a52	G major soup!
@@ -288,11 +303,13 @@ b140f026	Great rhythm!
 894bf3aa	Great strumming!
 adc7f90c	Great timing!
 b1c09f8d	Guitar picks fly to the glowing ring.
+af274f0f	Guitar.
 70a18f0a	Happy or sad?
 5a1383a7	Hard levels are open now.
 785b248e	Harder levels ask: soft or loud?
 07c1498b	Hear the wobble?
 4f9f2cab	Hello!
+33792f2f	Help the frog jump!
 7c959062	Here is another letter.
 aa053b48	Here is the recipe: A sharp, C sharp, F.
 eac2bb19	Here is the recipe: A sharp, D, F.
@@ -319,6 +336,7 @@ c6d530a3	Here is the recipe: G sharp, B, D sharp.
 693b4f42	Here is the recipe: G, A sharp, D.
 5a1d3e53	Here is the recipe: G, B, D.
 908c55c5	Here they come!
+f6727d6a	Higher or lower?
 45c9b716	Hoo-ray, A!
 44c9b583	Hoo-ray, B!
 43c9b3f0	Hoo-ray, C!
@@ -330,8 +348,10 @@ fac3a188	Hop!
 f20e856b	If a string turns red, fix it and try again.
 a434493e	In the harder levels, you type it.
 5a1ef274	In tune!
+54bd0013	Instrument Memory.
 69e603e6	is 1 beat.
 96469332	Is it slow or fast?
+6ecebd07	Is the music slow or fast?
 15b0cecc	Is this music slow or fast?
 aa30b1d7	Is this music soft or loud?
 0c7771b6	It helps you remember.
@@ -399,6 +419,7 @@ ba275dad	Jump on every ONE!
 3e68fbfd	Jump only on beat 1.
 f972961f	Jump right on the big beat: ONE!
 a73f5c0d	Jump!
+7c57360a	Keep going.
 723f0902	Keep practising!
 81afe532	Leave it alone!
 d7c7a8d1	Leave the sneaky balloons alone.
@@ -413,6 +434,7 @@ e806fc40	Let’s play some music together.
 43a45fe0	Listen for the big beat!
 7d4f5226	Listen for the wah-wah-wah.
 b28ae2df	Listen for the wobble.
+5aed9747	Listen to a melody, then play it back.
 b06f8ad2	Listen to it play.
 ab95dc50	Listen to it!
 02266cb3	Listen to one bar, then jump on every ONE!
@@ -429,10 +451,14 @@ a412bdec	Look at everyone on the stage.
 12ec7c7d	Look: that bug is on fret 4!
 b80c2304	Lots of extra hops!
 c220c10f	Made a mistake?
+3fe33544	Match pairs and hear each instrument!
 0d228869	Medium levels are open now.
 e41ff111	More players join as you go.
 84d094f2	More players!
 f15fba41	Move with your coach!
+be1f2da6	Music skills.
+21461c9d	My sticker book.
+ee1e0333	Name each firefly note before it flies away!
 ac4d92b6	Next string: A.
 ab4d9123	Next string: B.
 b14d9a95	Next string: D.
@@ -458,6 +484,7 @@ f4d2f317	Not a pair.
 d38abfb0	Not quite.
 fa0bf6df	Not that one.
 f0009668	Not that string.
+39dd6c6a	Note Comets.
 93179ca2	Nothing gets past you!
 24ba0a9d	Now a longer one!
 aafd0019	Now choose a game and earn stars!
@@ -488,16 +515,20 @@ fe6953e6	nowhere: it was the same.
 2ea0fc35	On Easy, mistakes are free!
 57ed27c5	One finger for each fret: fret 1 is finger 1, fret 4 is finger 4.
 4693325f	One instrument has gone.
+614552b1	One instrument hides.
 6d467e4c	One instrument leaves!
 71cdfd44	One more note!
 70b74bbb	One word is missing.
 0bf0b26e	Oops!
+0eb9e00f	Open my sticker book.
 349f3149	Open strings: no fingers needed.
 81a5fc52	Ouch, its own tail!
 7244834b	Ouch, three bumps
 8f63a91a	Ouch!
 d8fda211	Out of tune, they wobble: wah-wah-wah!
 57eb6e4d	Over the rock!
+7bd640bf	Owl’s Night Catch.
+b8726fd3	Parrot Says.
 5a32b757	Perfect A major soup!
 e13d860b	Perfect A minor soup!
 95721f97	Perfect A sharp major soup!
@@ -527,11 +558,16 @@ befffe3b	Perfect echo!
 7459deae	Perfect!
 22db5d8a	Pick a chord, then swipe down across the strings!
 a9910fdc	Pick three notes for the soup.
+c7d1f348	Play and learn.
 7003c2a3	Play anything you like.
 d1c155ed	Play eight rounds.
+f8928d67	Play the 3D guitar!
+46c35465	Play the piano!
+81404fe8	Play the Rhythm.
 923fcbee	Please try again.
 0fdf2842	Please turn the sound on and press Restart.
 58ac3cf7	Pointing finger is 1.
+2854f81e	Pop balloons on the beat.
 f74acbf1	pop each happy balloon when it touches the line!
 51335fd0	Pop!
 1d4823e9	Press “Hear it again”.
@@ -543,6 +579,7 @@ c5bb4d9b	Press Strum to hear your chord.
 56960557	Press Undo to get the last one back.
 29e84d4a	Press Undo.
 146564cc	Pretty bird!
+1d86e030	Put the missing word back into the song.
 b604e1df	Quick, remember them!
 3af56b97	Race the crab!
 82d53b81	Read the order: C major soup!
@@ -558,15 +595,19 @@ e54d9d73	Ready for the next rhythm?
 ea8d3816	Rhythm 1!
 e98d3683	Rhythm 2!
 e88d34f0	Rhythm 3!
+25306d61	Rhythm Snake.
 3ca5b72d	Ribbit!
 8e2f7f66	Right on ONE!
 ca6bc1b3	Right on the beat!
 816c0785	Right the first time?
 bdc56ad9	Right: the frog jumps!
+f01cbb76	Run to the music and jump on beat 1!
 74359dcc	Save your jumps for beat 1.
 e544610b	Say each name aloud while the curtain is open.
 0d69a5c2	See the circles?
 e42df202	Shh!
+52d24275	Skip the sneaky ones!
+63efcc94	Sleepy or Party?
 ba26be1b	Slide your finger for a glide!
 ae0af9ed	Snack!
 63a8fc42	Some songs count 1 2 3 instead.
@@ -575,6 +616,7 @@ ae0af9ed	Snack!
 85783ffb	Spaces spell F A C E.
 afee7511	Spaces spell FACE!
 dd6db4cd	Spaces: F A C E.
+b5bc76ea	Spider Snack.
 96e31366	Splash!
 b6a94979	Squawk!
 8a54d243	Stand up and move with your coach!
@@ -584,6 +626,9 @@ a084d1a5	Step 1: press Listen and watch your coach.
 ca7a50ac	Step 2: press Play Along and move with your coach.
 8436f152	Step 3: press Tap to Practice to earn stars.
 e16401ac	Strum Along uses it too.
+8f9f2577	Strum Along.
+bee5dccc	Strum in time with the band!
+a81b9b85	Strum the guitar!
 07e98d56	Strum!
 6aae90c3	Super fast tuning!
 29485791	Super listening!
@@ -609,6 +654,7 @@ cfa42285	Tap the finger with the same number as its fret.
 27ee96ab	Tap the letter of the glowing firefly before it reaches the owl!
 6f275851	Tap the letter of the glowing firefly.
 dc9853ff	Tap the right answer, then hear it play.
+1eda6eba	Tap the right finger so Itsy catches the bugs!
 ac413f6e	Tap the same spots in the same order.
 38f8d40a	Tap the sleepy bear or the party monkey.
 2f313a9d	Tap the strings in the same order.
@@ -710,6 +756,7 @@ ef3a6977	The note went nowhere: it was the same.
 80128f13	The note went up.
 578ccd84	The parrot is dancing.
 e0524fc3	The parrot plays some guitar strings.
+e63e7e87	The parrot plays some strings.
 a7b96868	The parrot wants to be your band mate!
 75bb7b93	The parrot will play it again.
 09bc30f9	The right notes make a yummy soup and a lovely chord!
@@ -740,6 +787,7 @@ e7cc8cad	Tip: look at the fret number, then tap that finger.
 f669f498	Tip: say the colours or letters out loud while the parrot plays.
 4cd3e686	Tip: sing the two notes quietly.
 6020ca6b	To play a fret, tap between the lines.
+5f6becb7	Today’s game.
 a22343bd	Too long!
 27cf186c	Try a slower tempo, or listen once more.
 734f55fc	Try again, or use a hint.
@@ -747,8 +795,10 @@ a22343bd	Too long!
 3685b89f	Try another chord.
 98ea32a0	Try to go around.
 b5113c80	Try with no mistakes for three stars!
+bbb5589a	Tune the string before the crab wins the race!
 3bbc281e	Turn before you bump.
 5d5a4325	Turn the peg until the two notes sound the same!
+112e7e09	Turtle Tune-Up Race.
 aceee384	Two notes play together.
 973d888c	Two notes share it.
 d3cb5d9c	Two stars!
@@ -777,6 +827,7 @@ acc6bdbe	Which one is missing?
 5cecf5e5	Who is missing?
 bf41b853	Whoosh!
 17affe9e	Would you dance, or fall asleep?
+9ba59ae7	Write a melody on guitar or piano and save it.
 3fa05979	Wrong: splash!
 60a9df42	Yay!
 4e9f3590	Yes!
@@ -960,6 +1011,7 @@ f52fdb17	You really listen to how music feels!
 7c2f420e	You wrote a whole song!
 2d7c784b	Your ears will warm up!
 260fd7ae	Your left-hand fingers have numbers.
+d87abb23	Your next game.
 514576cb	Your song has reached 32 measures.
 8817581f	Your song is still here.
 b174e055	Your turn!

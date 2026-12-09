@@ -11,8 +11,11 @@
   /* helper: the first note is already in the pot, and only plain notes are offered. */
   var LEVELS = {
     helper: { chords: ['C', 'F', 'G'], sharps: false, given: true, ladder: true },
+    helper2: { chords: ['C', 'F', 'G', 'D', 'A', 'E'], sharps: true, given: true, ladder: true },
     major: { chords: ['C', 'D', 'E', 'F', 'G', 'A'], sharps: true },
-    minor: { chords: ['Am', 'Dm', 'Em', 'C', 'G', 'D', 'Bm'], sharps: true }
+    sad: { chords: ['Am', 'Dm', 'Em'], sharps: false, ladder: true },
+    minor: { chords: ['Am', 'Dm', 'Em', 'C', 'G', 'D', 'Bm'], sharps: true },
+    surprise: { chords: ['Am', 'Dm', 'Em', 'Bm', 'F♯m', 'C♯m', 'C', 'G', 'D', 'A', 'E', 'B'], sharps: true }
   };
 
   /* 'Dm' -> { name, root, minor, notes: [pitch classes], label } */
@@ -177,8 +180,11 @@
     id: 'chef',
     levels: [
       { id: 'helper', name: 'Little helper', about: 'The first note is in the pot. Add two more' },
+      { id: 'helper2', name: 'More helper soups', about: 'Six chords. The first note is still in the pot' },
       { id: 'major', name: 'Happy soups', about: 'Major chords, from all twelve notes' },
-      { id: 'minor', name: 'Happy and sad soups', about: 'Major and minor chords' }
+      { id: 'sad', name: 'First sad soups', about: 'Minor chords sound sad. The ladder helps you' },
+      { id: 'minor', name: 'Happy and sad soups', about: 'Major and minor chords' },
+      { id: 'surprise', name: 'Chef’s surprise', about: 'Twelve chords, happy and sad, with tricky sharps' }
     ],
     start: function (which) {
       level = which;

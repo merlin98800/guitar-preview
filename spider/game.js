@@ -12,8 +12,11 @@
   /* life: seconds a bug stays. most: bugs at once. every: seconds between bugs. numbers: fret numbers shown. */
   var LEVELS = {
     two: { strings: [5], frets: [1, 2], count: 10, life: 6.5, most: 1, every: 1, numbers: true },
+    three: { strings: [5], frets: [1, 2, 3], count: 12, life: 6, most: 1, every: 1, numbers: true },
     four: { strings: [3, 4, 5], frets: [1, 2, 3, 4], count: 14, life: 5, most: 2, every: 2.2, numbers: true },
-    across: { strings: [0, 1, 2, 3, 4, 5], frets: [1, 2, 3, 4], count: 18, life: 4, most: 3, every: 1.5, numbers: false }
+    web: { strings: [2, 3, 4, 5], frets: [1, 2, 3, 4], count: 16, life: 4.6, most: 2, every: 2, numbers: true },
+    across: { strings: [0, 1, 2, 3, 4, 5], frets: [1, 2, 3, 4], count: 18, life: 4, most: 3, every: 1.5, numbers: false },
+    giant: { strings: [0, 1, 2, 3, 4, 5], frets: [1, 2, 3, 4], count: 22, life: 3.6, most: 3, every: 1.3, numbers: false }
   };
   var LIVES = 3;
 
@@ -221,8 +224,11 @@
     id: 'spider',
     levels: [
       { id: 'two', name: 'Two fingers', about: 'Bugs on frets 1 and 2 of the thin string' },
+      { id: 'three', name: 'Three fingers', about: 'Frets 1, 2 and 3 of the thin string' },
       { id: 'four', name: 'Four fingers', about: 'All four frets, three strings, two bugs at once' },
-      { id: 'across', name: 'Bug storm', about: 'Six strings, no numbers. The dot is fret 3!' }
+      { id: 'web', name: 'Busy web', about: 'Four strings, more bugs, a little quicker' },
+      { id: 'across', name: 'Bug storm', about: 'Six strings, no numbers. The dot is fret 3!' },
+      { id: 'giant', name: 'Giant storm', about: 'Six strings, three bugs at once, and they are fast!' }
     ],
     start: function (which) { level = which; begin(); },
     stop: function () { over = true; cancelAnimationFrame(frame); $('#bugs').replaceChildren(); },

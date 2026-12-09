@@ -22,8 +22,11 @@
      time: seconds to fly across. most: fireflies at once. help: letters written by the lines. */
   var LEVELS = {
     low: { steps: [0, 1, 2, 3], letters: 'EFGA', count: 10, time: 9, most: 1, help: true },
+    more: { steps: [0, 1, 2, 3, 4, 5], letters: 'EFGABC', count: 10, time: 8.5, most: 1, help: true },
     all: { steps: [0, 1, 2, 3, 4, 5, 6, 7, 8], letters: LETTERS, count: 12, time: 7.5, most: 1, help: false },
-    ledger: { steps: [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], letters: LETTERS, count: 14, time: 6.5, most: 2, help: false }
+    quick: { steps: [0, 1, 2, 3, 4, 5, 6, 7, 8], letters: LETTERS, count: 14, time: 6.5, most: 1, help: false },
+    ledger: { steps: [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], letters: LETTERS, count: 14, time: 6.5, most: 2, help: false },
+    storm: { steps: [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], letters: LETTERS, count: 16, time: 5.8, most: 2, help: false }
   };
   var LIVES = 3, CATCH_X = 16; // a firefly left of this (in % of the width) has got away
 
@@ -242,8 +245,11 @@
     id: 'owl',
     levels: [
       { id: 'low', name: 'First fireflies', about: 'Four low notes: E, F, G and A, with helper letters' },
+      { id: 'more', name: 'More fireflies', about: 'Six notes, E to C, with helper letters' },
       { id: 'all', name: 'The whole tree', about: 'Every note on the five lines, from E to F' },
-      { id: 'ledger', name: 'Night storm', about: 'Notes above and below the lines, two at a time!' }
+      { id: 'quick', name: 'Quick fireflies', about: 'Every note on the lines, flying faster' },
+      { id: 'ledger', name: 'Night storm', about: 'Notes above and below the lines, two at a time!' },
+      { id: 'storm', name: 'Firefly storm', about: 'Every note, two at a time, and very fast!' }
     ],
     start: function (which) { level = which; begin(); },
     stop: function () {

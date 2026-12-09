@@ -9,8 +9,11 @@
      window: seconds early or late that still count. */
   var LEVELS = {
     steady: { bpm: 72, bars: 6, sneaky: 0, eighths: 0, window: 0.2 },
+    longer: { bpm: 76, bars: 8, sneaky: 0, eighths: 0, window: 0.19 },
     sneaky: { bpm: 80, bars: 6, sneaky: 0.4, eighths: 0, window: 0.17 },
-    quick: { bpm: 96, bars: 7, sneaky: 0.25, eighths: 0.3, window: 0.14 }
+    party: { bpm: 86, bars: 8, sneaky: 0.5, eighths: 0, window: 0.16 },
+    quick: { bpm: 96, bars: 7, sneaky: 0.25, eighths: 0.3, window: 0.14 },
+    speedy: { bpm: 104, bars: 8, sneaky: 0.3, eighths: 0.45, window: 0.13 }
   };
   var COLORS = ['#ff5c8a', '#ffb199', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff'];
   var LEAD = 2.4; // seconds a balloon takes to rise to the line
@@ -173,8 +176,11 @@
     id: 'balloons',
     levels: [
       { id: 'steady', name: 'Steady beat', about: 'A slow, steady beat. Pop every balloon' },
+      { id: 'longer', name: 'Longer song', about: 'More balloons, a little faster. Pop them all!' },
       { id: 'sneaky', name: 'Sneaky balloons', about: 'Sneaky balloons sneak in between beats. Leave them!' },
-      { id: 'quick', name: 'Quick feet', about: 'Faster, with happy balloons between beats too' }
+      { id: 'party', name: 'Balloon party', about: 'Lots of sneaky balloons. Only pop on the beat!' },
+      { id: 'quick', name: 'Quick feet', about: 'Faster, with happy balloons between beats too' },
+      { id: 'speedy', name: 'Speedy balloons', about: 'The fastest song, with many in-between balloons' }
     ],
     start: function (which) { level = which; begin(); },
     stop: function () {

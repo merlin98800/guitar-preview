@@ -37,16 +37,41 @@
 
   /* ---------- Read aloud ---------- */
   /* Young players may not read yet, so tutorials, results and the message line can be spoken.
-     Browsers only speak after the player has tapped the page; before that, nothing happens. */
-  var talk = window.speechSynthesis, voiceOn = true, theVoice = null;
+     Browsers only speak after the player has tapped the page; before that, nothing happens.
+     Devices have several voices, and most sound like a machine. The most natural one is
+     chosen: Edge's "Natural" voices, Google's voices in Chrome, Apple's Enhanced and Premium
+     voices. A grown-up can choose another one in the grown-ups corner. */
+  var talk = window.speechSynthesis, voiceOn = true, theVoice = null, voiceList = [];
+  function voiceScore(v) {
+    var n = v.name, score = 0;
+    if (/Natural|Neural|Online/i.test(n)) score += 100;
+    if (/Premium|Enhanced|Siri/i.test(n)) score += 80;
+    if (/Google/i.test(n)) score += 60;
+    if (/Jenny|Aria|Ava|Emma|Sonia|Libby|Samantha|Karen|Moira|Serena|Allison|Susan|Female/i.test(n)) score += 20;
+    if (/^en[-_](US|GB)/i.test(v.lang)) score += 10;
+    if (v.localService === false) score += 5;
+    // Old voices that sound robotic
+    if (/compact|eSpeak|Zira|David|Mark|Hazel|George|Fred|Albert|Bad News|Bells|Boing|Bubbles|Cellos|Whisper|Zarvox|Trinoids|Wobble|Jester|Organ|Superstar|Ralph|Junior/i.test(n)) score -= 60;
+    return score;
+  }
   function findVoice() {
-    var list = talk.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
-    var liked = /Samantha|Aria|Jenny|Zira|Google US English|Karen|Moira|Female/i;
-    theVoice = list.filter(function (v) { return liked.test(v.name); })[0] || list[0] || null;
+    voiceList = talk.getVoices().filter(function (v) { return /^en/i.test(v.lang); })
+      .sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
+    var wanted = MG.store ? MG.store.get('voiceName', '') : '';
+    theVoice = voiceList.filter(function (v) { return v.name === wanted; })[0] || voiceList[0] || null;
   }
   if (talk) {
     findVoice();
     if (talk.addEventListener) talk.addEventListener('voiceschanged', findVoice);
+  }
+  /* Words as a person would say them: no emoji or symbols, "3/10" as "3 of 10". */
+  function spoken(text) {
+    return String(text)
+      .replace(/(\d+)\s*\/\s*(\d+)/g, '$1 of $2')
+      .replace(/→/g, ' to ').replace(/×\s*(\d)/g, 'times $1')
+      .replace(/[★☆⬆⬇➡▶🔊🔈♪♫✓✕‹›]/g, '')
+      .replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '')
+      .replace(/\s+/g, ' ').trim();
   }
   MG.voice = {
     can: function () { return !!talk; },
@@ -56,16 +81,31 @@
       MG.store.set('voice', voiceOn);
       if (!voiceOn) MG.voice.stop();
     },
+    /* The English voices on this device, the most natural first. */
+    list: function () { return voiceList.slice(); },
+    name: function () { return theVoice ? theVoice.name : ''; },
+    choose: function (name) {
+      MG.store.set('voiceName', name);
+      findVoice();
+    },
     speak: function (text) {
       if (!MG.voice.on() || !text) return;
       try {
         talk.cancel();
-        var u = new window.SpeechSynthesisUtterance(String(text).replace(/[★⬆⬇➡▶🔊]/g, ''));
-        if (theVoice) u.voice = theVoice;
-        u.lang = theVoice ? theVoice.lang : 'en-US';
-        u.rate = 0.92;
-        u.pitch = 1.1;
-        talk.speak(u);
+        // One sentence at a time, with the small pause a person makes between them.
+        // (Long sentences can also stop half way in some browsers.)
+        var parts = spoken(text).match(/[^.!?]+[.!?]*/g) || [];
+        parts.forEach(function (part) {
+          part = part.trim();
+          if (!part) return;
+          var u = new window.SpeechSynthesisUtterance(part);
+          if (theVoice) u.voice = theVoice;
+          u.lang = theVoice ? theVoice.lang : 'en-US';
+          // Natural voices sound best at their own pitch; a little slower is easier for children.
+          u.rate = theVoice && voiceScore(theVoice) >= 60 ? 0.95 : 0.9;
+          u.pitch = 1;
+          talk.speak(u);
+        });
       } catch (e) { /* no voice on this device */ }
     },
     stop: function () { if (talk) try { talk.cancel(); } catch (e) { /* nothing to stop */ } }
@@ -135,6 +175,7 @@
     }
   };
   voiceOn = MG.store.get('voice', true) !== false;
+  if (talk) findVoice(); // now the saved choice of voice can be read
 
   /* Timers that can be paused while the menu is open. */
   MG.makeTimers = function () {

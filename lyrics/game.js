@@ -3,6 +3,17 @@
   'use strict';
   var MG = window.MG, $ = MG.$, el = MG.el;
   var WORDS_PER_GAME = 8;
+  /* How each level gives the word. choose: tap one of the word tiles (choices: how many;
+     otherwise 2, then 3, then 4). hint: some letters are shown at the start (show: 1, or
+     'half' of the word). type: the whole word from memory. words: words in one round. */
+  var MODES = {
+    choose: { mode: 'choose' },
+    choose4: { mode: 'choose', choices: 4, words: 10 },
+    half: { mode: 'hint', show: 'half' },
+    hint: { mode: 'hint', show: 1 },
+    type: { mode: 'type' },
+    'type-all': { mode: 'type', words: 12 }
+  };
 
   // Traditional songs, all in the public domain.
   var SAMPLES = [
@@ -80,7 +91,7 @@
 
   var songs = MG.store.get('songs', []);
   if (!Array.isArray(songs)) songs = [];
-  var mode = 'choose', text = '', words = [], current = -1, done = false;
+  var opts = MODES.choose, mode = 'choose', text = '', words = [], current = -1, done = false;
   var total = WORDS_PER_GAME, count = 0, points = 0, worth = 2, shown = 0;
   var editing = null, confirmDelete = false;
 
@@ -117,7 +128,8 @@
   }
 
   function start(level) {
-    mode = level.id;
+    opts = MODES[level.id] || MODES.choose;
+    mode = opts.mode;
     var parts = sections(selected().text);
     var choice = $('#section').value;
     text = choice === 'all' ? parts.join('\n\n') : parts[+choice];
@@ -127,7 +139,7 @@
       var longer = words.filter(function (w) { return normalise(w.text).replace(/\p{M}/gu, '').length > 1; });
       if (longer.length) words = longer;
     }
-    total = Math.min(WORDS_PER_GAME, words.length);
+    total = Math.min(opts.words || WORDS_PER_GAME, words.length);
     current = -1;
     count = points = 0;
     $('#song-title').textContent = selected().title;
@@ -166,11 +178,15 @@
     count++;
     done = false;
     worth = 2;
-    shown = mode === 'hint' ? 1 : 0;
+    shown = 0;
+    if (mode === 'hint') {
+      var size = (words[current].text.normalize('NFC').match(/.\p{M}*/gu) || []).length;
+      shown = opts.show === 'half' ? Math.max(1, Math.min(size - 1, Math.ceil(size / 2))) : 1;
+    }
     draw(false);
     $('#form').hidden = mode === 'choose';
     $('#tiles').hidden = mode !== 'choose';
-    $('#tiles').replaceChildren.apply($('#tiles'), mode !== 'choose' ? [] : makeChoices(words, words[current].text, choiceCount(count - 1, total)).map(function (word) {
+    $('#tiles').replaceChildren.apply($('#tiles'), mode !== 'choose' ? [] : makeChoices(words, words[current].text, opts.choices || choiceCount(count - 1, total)).map(function (word) {
       var btn = el('button', { class: 'tile', type: 'button', dir: 'auto', onclick: function () { guess(word, btn); } }, word.toLocaleLowerCase());
       btn.word = word;
       return btn;
@@ -308,8 +324,11 @@
     id: 'lyrics',
     levels: [
       { id: 'choose', name: 'Pick the word', about: 'Tap the word that fits' },
+      { id: 'choose4', name: 'Pick from four', about: 'Four words to choose from, and more blanks' },
+      { id: 'half', name: 'Half the word', about: 'Half the letters are shown. Type the rest' },
       { id: 'hint', name: 'Type with help', about: 'The first letter is shown' },
-      { id: 'type', name: 'From memory', about: 'Type the whole word yourself' }
+      { id: 'type', name: 'From memory', about: 'Type the whole word yourself' },
+      { id: 'type-all', name: 'Song master', about: 'Twelve words from memory. Do you know the whole song?' }
     ],
     extra: $('#song-picker'), after: $('#teacher'),
     start: start, stop: function () { MG.audio.stopAll(); }

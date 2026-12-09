@@ -98,7 +98,7 @@
     }).join('');
   }
   function parrotArt(n) {
-    var list = [[3, 4, 5], [2, 3, 4, 5], [0, 1, 2, 3, 4, 5]][n];
+    var list = Array.isArray(n) ? n : [[3, 4, 5], [2, 3, 4, 5], [0, 1, 2, 3, 4, 5]][n];
     return rect(0, 0, 320, 190, '#6fcf86') + rect(14, 120, 70, 10, '#8a5a2c', 5) + emoji(48, 116, '🦜', 64) +
       stringRows(list.slice().reverse(), 100, 95 - list.length * 12, 1);
   }
@@ -651,75 +651,115 @@
   var LEVEL_ART = {
     frog: {
       leaps: function () { return pond() + lily(60, 110, 36) + emoji(60, 102, '🐸', 36) + lily(250, 36, 40, '⬆') + lily(250, 160, 40, '⬇') + line(100, 96, 210, 44, WHITE, 3); },
+      bounce: function () { return pond() + lily(60, 106, 36) + emoji(60, 98, '🐸', 36) + lily(244, 50, 40, '⬆') + lily(244, 150, 40, '⬇') + line(100, 94, 204, 60, WHITE, 3); },
       steps: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(240, 70, 40, '⬆') + lily(240, 132, 40, '⬇') + line(100, 92, 200, 74, WHITE, 3); },
-      same: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(240, 40, 36, '⬆') + lily(250, 100, 36, '➡') + lily(240, 160, 36, '⬇'); }
+      stay: function () { return pond() + lily(100, 104, 46) + emoji(100, 96, '🐸', 42) + words(230, 92, 'Stay', 34, WHITE) + words(230, 130, 'or jump?', 24, WHITE); },
+      same: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(240, 40, 36, '⬆') + lily(250, 100, 36, '➡') + lily(240, 160, 36, '⬇'); },
+      tiny: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(200, 72, 28, '⬆') + lily(214, 100, 28, '➡') + lily(200, 128, 28, '⬇') + emoji(282, 54, '✨', 30); }
     },
     balloons: {
       steady: function () { return sky() + [0, 1, 2, 3].map(function (i) { return balloon(55 + i * 70, 70 + i * 22, ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33'][i], '😊'); }).join(''); },
+      longer: function () { return sky() + [0, 1, 2, 3, 4, 5].map(function (i) { return balloon(34 + i * 50, 60 + i * 14, ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199', '#ff5c8a'][i], '😊', 0.72); }).join(''); },
       sneaky: function () { return sky() + balloon(70, 70, '#ff5c8a', '😊') + balloon(140, 110, '#7a6a8f', '😏') + balloon(210, 80, '#4cc3ff', '😊') + balloon(275, 120, '#7a6a8f', '😏'); },
-      quick: function () { return sky() + [0, 1, 2, 3, 4, 5].map(function (i) { return balloon(36 + i * 50, 66 + (i % 3) * 30, ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199'][i], '😊', 0.75); }).join('') + words(290, 30, '⚡', 26, GOLD); }
+      party: function () { return sky() + [0, 1, 2, 3, 4].map(function (i) { return balloon(40 + i * 60, 70 + (i % 2) * 40, i % 2 ? '#7a6a8f' : ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199', '#ff5c8a'][i], i % 2 ? '😏' : '😊', 0.8); }).join('') + emoji(290, 36, '🎉', 28); },
+      quick: function () { return sky() + [0, 1, 2, 3, 4, 5].map(function (i) { return balloon(36 + i * 50, 66 + (i % 3) * 30, ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199'][i], '😊', 0.75); }).join('') + words(290, 30, '⚡', 26, GOLD); },
+      speedy: function () { return sky() + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return balloon(26 + i * 44, 60 + (i % 3) * 30, ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199', '#ff5c8a'][i], i === 3 ? '😏' : '😊', 0.62); }).join('') + words(296, 30, '⚡⚡', 22, GOLD); }
     },
     chef: {
       helper: function () { return rect(0, 0, 320, 190, '#ffe6cf') + ladderArt(40, 'CDEFG', [0]) + pot(160, 96, ['🍅']); },
+      helper2: function () { return rect(0, 0, 320, 190, '#ffe6cf') + ladderArt(40, 'DEFGA', [0]) + pot(160, 96, ['🌽']); },
       major: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🍅', '🥦', '🍄']) + words(160, 176, 'Happy soup', 22, '#b0367a'); },
-      minor: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🍆', '🍅', '🥦'], '#a9b8ff') + words(160, 176, 'Happy and sad soups', 20, '#4b5a78'); }
+      sad: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🍆', '🫐'], '#a9b8ff') + words(160, 176, 'Sad soup', 22, '#4b5a78'); },
+      minor: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🍆', '🍅', '🥦'], '#a9b8ff') + words(160, 176, 'Happy and sad soups', 20, '#4b5a78'); },
+      surprise: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🌶️', '🍆', '🍅'], '#ffd36e') + words(160, 176, 'Surprise soup!', 22, '#b0367a') + emoji(276, 44, '⭐', 30); }
     },
     parrot: {
       three: function () { return parrotArt(0); },
+      'three-long': function () { return parrotArt(0) + words(282, 40, '×6', 26, WHITE); },
       four: function () { return parrotArt(1); },
-      six: function () { return parrotArt(2); }
+      five: function () { return parrotArt([1, 2, 3, 4, 5]); },
+      six: function () { return parrotArt(2); },
+      champion: function () { return parrotArt(2) + emoji(286, 40, '🏆', 30); }
     },
     mood: {
       speed: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🐻', '🐒'); },
+      loud: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🐁', '📣'); },
       volume: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🐭', '🐘'); },
-      feeling: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🌞', '🌧️'); }
+      feeling: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🌞', '🌧️'); },
+      mixed: function () { return rect(0, 0, 320, 190, '#5c2560') + [['🐻', 20], ['🐘', 120], ['🌞', 220]].map(function (p) { return g(p[1], 50, rect(0, 0, 80, 80, '#fff', 16, 'stroke="' + INK + '" stroke-width="3"') + emoji(40, 58, p[0], 44)); }).join(''); },
+      tricky: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🌞', '🌧️') + words(160, 176, '?', 30, GOLD); }
     },
     turtle: {
       meter: function () { return beach() + racers(120, 80) + tunerArt(160, 186, -30).replace(/fill="#fff"/, 'fill="#fff8e8"'); },
+      meter4: function () { return beach() + racers(150, 110) + tunerArt(160, 186, 20).replace(/fill="#fff"/, 'fill="#fff8e8"'); },
       wobble: function () { return rect(0, 0, 320, 190, '#fff8e8') + wobble(70, true) + emoji(70, 160, '🐢', 50) + emoji(250, 160, '🦀', 46); },
-      ears: function () { return beach() + racers(190, 150) + emoji(250, 170, '👂', 40); }
+      wobble6: function () { return rect(0, 0, 320, 190, '#fff8e8') + [40, 62, 84, 106].map(function (y, i) { return wobble(y, i % 2 === 0); }).join('') + emoji(70, 166, '🐢', 44) + emoji(250, 166, '🦀', 40); },
+      ears: function () { return beach() + racers(190, 150) + emoji(250, 170, '👂', 40); },
+      'super-ears': function () { return beach() + racers(220, 200) + emoji(250, 170, '👂', 40) + emoji(290, 160, '⚡', 30); }
     },
     spider: {
       two: function () { return bugNeck(1, true) + bugOn(1, 0) + bugOn(2, 0, '🪲') + emoji(280, 90, '🕷️', 40); },
+      three: function () { return bugNeck(1, true) + bugOn(1, 0) + bugOn(2, 0, '🪲') + bugOn(3, 0, '🐜') + emoji(290, 90, '🕷️', 36); },
       four: function () { return bugNeck(3, true) + bugOn(1, 0) + bugOn(3, 2, '🐜') + bugOn(4, 1, '🦗'); },
-      across: function () { return bugNeck(6, false) + circle(205, 81, 7, '#f6ead2') + bugOn(2, 1) + bugOn(3, 4, '🐜') + bugOn(4, 2, '🪰') + bugOn(1, 5, '🪲'); }
+      web: function () { return bugNeck(4, true) + bugOn(1, 1) + bugOn(2, 3, '🐜') + bugOn(4, 0, '🦗') + bugOn(3, 2, '🪲'); },
+      across: function () { return bugNeck(6, false) + circle(205, 81, 7, '#f6ead2') + bugOn(2, 1) + bugOn(3, 4, '🐜') + bugOn(4, 2, '🪰') + bugOn(1, 5, '🪲'); },
+      giant: function () { return bugNeck(6, false) + circle(205, 81, 7, '#f6ead2') + bugOn(1, 0) + bugOn(2, 3, '🐜') + bugOn(3, 1, '🪰') + bugOn(4, 4, '🪲') + bugOn(2, 5, '🦗'); }
     },
     owl: {
       low: function () { return nightStaff() + firefly(150, 112, true) + firefly(240, 94) + words(110, 182, 'E F G A', 18, '#ffe27a'); },
+      more: function () { return nightStaff() + firefly(130, 103, true) + firefly(210, 76) + firefly(270, 58) + words(110, 182, 'E F G A B C', 18, '#ffe27a'); },
       all: function () { return nightStaff() + firefly(120, 58, true) + firefly(200, 85) + firefly(270, 40); },
-      ledger: function () { return nightStaff() + line(150, 148, 190, 148, '#cfd6ff', 3) + firefly(170, 148, true) + line(240, 22, 280, 22, '#cfd6ff', 3) + firefly(260, 22); }
+      quick: function () { return nightStaff() + firefly(110, 85, true) + firefly(180, 58) + firefly(250, 112) + words(292, 30, '⚡', 24, GOLD); },
+      ledger: function () { return nightStaff() + line(150, 148, 190, 148, '#cfd6ff', 3) + firefly(170, 148, true) + line(240, 22, 280, 22, '#cfd6ff', 3) + firefly(260, 22); },
+      storm: function () { return nightStaff() + line(110, 148, 150, 148, '#cfd6ff', 3) + firefly(130, 148, true) + firefly(190, 76, true) + line(240, 22, 280, 22, '#cfd6ff', 3) + firefly(260, 22) + firefly(220, 112); }
     },
     snake: {
       ta: function () { return grass() + snakeArt(170, 100, ['#ffcf33', '#2fbf71']) + noteIcon(250, 60, 'q') + noteIcon(250, 140, 'h'); },
+      'ta-long': function () { return grass() + snakeArt(230, 100, ['#ffcf33', '#2fbf71', '#ffcf33', '#2fbf71', '#ffcf33']) + noteIcon(270, 40, 'q') + noteIcon(270, 160, 'h'); },
       whole: function () { return grass() + snakeArt(200, 100, ['#4cc3ff', '#4cc3ff', '#4cc3ff', '#4cc3ff']) + noteIcon(260, 40, 'w'); },
-      rests: function () { return grass() + barBoxes(30, ['#ffcf33', '#c9b8ff', '#ff9f5a', '#ffcf33']) + snakeArt(220, 130, ['#ffcf33', '#c9b8ff', '#ff9f5a']); }
+      hungry: function () { return grass() + snakeArt(210, 110, ['#4cc3ff', '#ffcf33', '#2fbf71', '#4cc3ff', '#ffcf33']) + noteIcon(270, 40, 'w') + noteIcon(120, 40, 'h'); },
+      rests: function () { return grass() + barBoxes(30, ['#ffcf33', '#c9b8ff', '#ff9f5a', '#ffcf33']) + snakeArt(220, 130, ['#ffcf33', '#c9b8ff', '#ff9f5a']); },
+      speedy: function () { return grass() + barBoxes(30, ['#ffcf33', '#c9b8ff', '#ff9f5a', '#4cc3ff']) + snakeArt(240, 130, ['#ffcf33', '#c9b8ff', '#ff9f5a', '#4cc3ff', '#2fbf71']) + words(290, 176, '⚡', 22, GOLD); }
     },
     dino: {
       march: function () { return runField() + rock(200) + emoji(80, 126, '🦖', 56) + beatDots(4, 164); },
+      'march-long': function () { return runField() + rock(170) + rock(250) + emoji(70, 126, '🦖', 52) + beatDots(4, 164); },
       waltz: function () { return runField() + '<ellipse cx="200" cy="116" rx="30" ry="20" fill="#3fa34d" ' + EDGE + '/>' + emoji(80, 126, '🦖', 56) + beatDots(3, 164); },
-      'switch': function () { return runField() + words(160, 70, '4 → 3', 46, INK) + rock(240) + emoji(70, 126, '🦖', 52); }
+      woods: function () { return runField() + '<ellipse cx="170" cy="116" rx="30" ry="20" fill="#3fa34d" ' + EDGE + '/><ellipse cx="250" cy="116" rx="30" ry="20" fill="#3fa34d" ' + EDGE + '/>' + emoji(70, 126, '🦖', 52) + words(160, 176, '1 2 3', 24, INK); },
+      'switch': function () { return runField() + words(160, 70, '4 → 3', 46, INK) + rock(240) + emoji(70, 126, '🦖', 52); },
+      party: function () { return runField() + words(160, 70, '4 → 3 → 4', 38, INK) + rock(250) + emoji(66, 126, '🦖', 52) + emoji(290, 40, '🎉', 28); }
     },
     chords: {
       first: function () { return words(160, 36, 'Em', 34, WHITE) + neck() + dot(1, 2, 2) + dot(2, 2, 3); },
+      more: function () { return chordCircles(['C', 'G', 'D']); },
       open: function () { return chordCircles(['C', 'G', 'D', 'Am']); },
       barre: function () { return words(160, 36, 'F', 34, WHITE) + neck() + rect(fretX(1) - 11, TOP - 11, 22, GAP * 5 + 22, GOLD, 11) + dot(3, 2, 2) + dot(1, 3, 3) + dot(2, 3, 4); },
+      master: function () { return chordCircles(['F', 'Bm', 'A', 'Dm']) + emoji(292, 40, '🏆', 28); },
       speed: function () { return rect(148, 14, 24, 20, GOLD, 4) + circle(160, 104, 70, GOLD) + circle(160, 104, 58, INK) + words(160, 122, '60', 52, WHITE); }
     },
     strum: {
       'first-light': function () { return picks(['↓', '↓']); },
+      'sunny-steps': function () { return picks(['↓', '↓', '↓']); },
       'cedar-road': function () { return picks(['↓', '↓', '↑']); },
-      'night-train': function () { return picks(['↓', '✕', '↑']); }
+      'harbour-lights': function () { return picks(['↓', '↑', '↓']); },
+      'night-train': function () { return picks(['↓', '✕', '↑']); },
+      'desert-wind': function () { return picks(['↑', '✕', '↑']); }
     },
     comets: {
       open: function () { return lowNeck() + comet(90, 64, 'E') + comet(176, 78, 'A') + comet(252, 60, 'D'); },
       first: function () { return lowNeck() + comet(116, 70, 'C') + comet(218, 62, 'F'); },
+      far: function () { return lowNeck() + comet(96, 70, 'G') + comet(176, 60, 'A') + comet(256, 74, 'B'); },
       sharp: function () { return lowNeck() + comet(116, 62, 'F♯') + comet(218, 72, 'C♯'); },
-      read: function () { return circle(160, 95, 78, '#ffe3bd', 'stroke="' + CORAL + '" stroke-width="5"') + [0, 1, 2, 3, 4].map(function (i) { return line(108, 71 + i * 13, 212, 71 + i * 13, INK, 2); }).join('') + '<g transform="translate(160 97) scale(1.5)">' + note(0, 0) + '</g>'; }
+      read: function () { return circle(160, 95, 78, '#ffe3bd', 'stroke="' + CORAL + '" stroke-width="5"') + [0, 1, 2, 3, 4].map(function (i) { return line(108, 71 + i * 13, 212, 71 + i * 13, INK, 2); }).join('') + '<g transform="translate(160 97) scale(1.5)">' + note(0, 0) + '</g>'; },
+      'read-far': function () { return circle(160, 95, 78, '#ffe3bd', 'stroke="' + CORAL + '" stroke-width="5"') + [0, 1, 2, 3, 4].map(function (i) { return line(108, 71 + i * 13, 212, 71 + i * 13, INK, 2); }).join('') + line(146, 45, 176, 45, INK, 2) + '<g transform="translate(160 52) scale(1.5)">' + note(0, 0) + '</g>'; }
     },
     echo: {
       gentle: function () { return neck() + spots([[3, 0], [3, 2], [4, 0], [4, 3], [5, 0], [5, 3]]) + dot(4, 0, 'B'); },
+      middle: function () { return neck() + spots([[2, 0], [2, 2], [3, 0], [3, 2], [4, 0], [4, 3], [5, 0], [5, 3]]) + dot(3, 2, 'A'); },
       all: function () { return neck() + spots([[0, 0], [0, 3], [1, 0], [1, 2], [2, 0], [2, 2], [3, 0], [3, 2], [4, 0], [4, 3], [5, 0], [5, 3]]) + dot(1, 2, 'B'); },
-      ear: function () { return words(190, 42, '♪', 38, GOLD) + neck() + dot(3, 0, 'G') + [[4, 1], [3, 2], [5, 3]].map(function (p) { return words(fretX(p[1]), rowY(p[0]) + 12, '?', 34, GOLD); }).join(''); }
+      peek: function () { return words(190, 42, '♪', 38, GOLD) + neck() + dot(3, 0, 'G') + dot(4, 0, 'B') + [[2, 2], [5, 3]].map(function (p) { return words(fretX(p[1]), rowY(p[0]) + 12, '?', 34, GOLD); }).join(''); },
+      ear: function () { return words(190, 42, '♪', 38, GOLD) + neck() + dot(3, 0, 'G') + [[4, 1], [3, 2], [5, 3]].map(function (p) { return words(fretX(p[1]), rowY(p[0]) + 12, '?', 34, GOLD); }).join(''); },
+      'ear-all': function () { return words(190, 42, '♪♪', 38, GOLD) + neck() + dot(1, 2, 'B') + [[0, 3], [2, 2], [3, 0], [5, 3]].map(function (p) { return words(fretX(p[1]), rowY(p[0]) + 12, '?', 34, GOLD); }).join(''); }
     },
     rhythm: {
       s1: function () { return bigNotes([[160, 1, 0]]); },
@@ -732,6 +772,7 @@
       s7b: function () { return bigNotes([[150, 0, 1]], 0, true); }
     },
     memory: {
+      tiny: function () { return cardFace(74, 46, 'piano.png') + cardFace(172, 46, 'piano.png'); },
       easy: function () { return cardFace(30, 46, 'piano.png') + cardBack(123, 46) + cardFace(216, 46, 'piano.png'); },
       intermediate: function () { return cardFace(30, 46, 'trumpet.jpg') + cardFace(123, 46, 'harp.jpg') + cardBack(216, 46); },
       difficult: function () { return cardFace(74, 46, 'harp.jpg') + nameCard(172, 'Harp'); },
@@ -748,8 +789,11 @@
     },
     lyrics: {
       choose: function () { return lyric('star') + [66, 160, 254].map(function (x) { return rect(x - 36, 146, 72, 26, GOLD, 8); }).join(''); },
+      choose4: function () { return lyric('star') + [40, 120, 200, 280].map(function (x) { return rect(x - 32, 146, 64, 26, GOLD, 8); }).join(''); },
+      half: function () { return lyric('st _ _'); },
       hint: function () { return lyric('s _ _ _'); },
-      type: function () { return lyric('_ _ _ _'); }
+      type: function () { return lyric('_ _ _ _'); },
+      'type-all': function () { return lyric('_ _ _ _') + emoji(286, 40, '🏆', 28); }
     },
     compose: {
       guitar: function () { return staff(60, 8, 200) + note(100, 56) + note(150, 46) + note(200, 51) + '<g transform="translate(0 62) scale(1 .68)">' + neck() + '</g>'; },

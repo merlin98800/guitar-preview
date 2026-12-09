@@ -112,8 +112,9 @@ function endGame() {
 const chosen = {}; // kept here too, in case this browser cannot save it
 function speedOf({ info }) {
   if (!info.speeds) return null;
-  // The difficulty chosen before playing also sets the speed.
-  const id = window.MG.difficulty.get(info.id) || chosen[info.id] || store.get('speed.' + info.id, '');
+  // The difficulty of the level being played sets the speed: Easy levels are slow.
+  const D = window.MG.difficulty;
+  const id = (level && D.tierOf(info.id, level.id)) || D.get(info.id) || chosen[info.id] || store.get('speed.' + info.id, '');
   return info.speeds.find(s => s.id === id) || info.speeds[0];
 }
 function speedPicker({ info }) {
@@ -140,27 +141,31 @@ function openPanel(result) {
   const entry = catalog.find(g => g.id === info.id);
   showingResult = !!result;
   if (result) {
+    // One big button for the best next step, as in the other games (see arcade.js).
     const D = window.MG.difficulty;
-    const next = info.levels.find(l => l.id === D.next(info.id, level.id));
-    const goOn = next && result.stars;
-    // The last level of the chosen difficulty: the player may now choose another.
-    const finished = !next && result.stars > 0 && D.done(info.id);
+    const step = D.after(info.id, level.id, result.stars);
+    const next = step.level && info.levels.find(l => l.id === step.level);
+    const tier = step.tier && D.info(step.tier);
+    const up = next ? (tier ? `${tier.face} Well done! ${tier.name} levels are open now.` : '')
+      : step.game || (result.stars && D.complete(info.id)) ? `🏆 You finished ${info.name}!` : '';
+    const nextGame = !next && step.game ? el('a', { class: 'btn primary big', id: 'next-game', href: window.MG.playHref(step.game) }, `▶ Next game: ${step.game.name}`) : null;
     panel.replaceChildren(
       el('p', { class: 'stars', role: 'img', 'aria-label': `${result.stars} of 3 stars` },
         ...[0, 1, 2].map(i => el('span', { class: i < result.stars ? 'on' : '', style: `animation-delay:${0.15 + i * 0.18}s` }, '★'))),
       el('h2', { tabindex: '-1' }, result.title),
-      el('p', {}, finished ? `${result.text} You finished every ${D.info(D.get(info.id)).name} level!` : result.text),
+      up ? el('p', { class: 'result-up' + (next ? '' : ' is-done') }, up) : '',
+      el('p', {}, result.text),
       el('div', { class: 'again' },
-        goOn ? app.button(`Next: ${next.name}`, () => begin(next), 'primary big') : null,
-        finished ? app.button('Choose a new difficulty', () => { D.ask(info.id); openPanel(); }, 'primary big') : null,
-        app.button('Play again', () => begin(level), goOn || finished ? '' : 'primary big'),
-        finished ? null : app.button('All levels', () => openPanel()))
+        next ? app.button(`▶ Level ${D.number(info.id, next.id)}: ${next.name}`, () => begin(next), 'primary big') : null,
+        nextGame,
+        app.button('Play again', () => begin(level), next || nextGame ? '' : 'primary big'),
+        app.button('All levels', () => openPanel()))
     );
+    window.MG.voice.speak(result.title + (up ? '. ' + up : ''));
   } else {
     // Choosing a difficulty starts its first level without a star at once.
     const startNext = () => {
-      const ids = window.MG.difficulty.levels(info.id);
-      const id = ids.find(l => !window.MG.progress.stars(info.id, l)) || ids[0];
+      const id = window.MG.difficulty.current(info.id);
       const first = info.levels.find(l => l.id === id);
       if (first) begin(first); else openPanel();
     };
@@ -197,6 +202,7 @@ function begin(which) {
   showingResult = false;
   level = which;
   progress.played(Game.info.id);
+  window.MG.difficulty.follow(Game.info.id, which.id);
   const G = Game;
   const starting = waiting = game = new G(app, which);
   $('#panel').hidden = true;

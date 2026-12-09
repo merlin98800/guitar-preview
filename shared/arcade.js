@@ -100,10 +100,10 @@
 
   var game = null, current = null, timers = MG.makeTimers();
 
-  /* The level to play now: the first of the chosen difficulty without a star, or its first. */
+  /* The level to play now: the first open level without a star, from the chosen difficulty on. */
   function nextLevel() {
-    var ids = MG.difficulty.levels(game.id);
-    var id = ids.filter(function (l) { return !MG.progress.stars(game.id, l); })[0] || ids[0];
+    var id = MG.difficulty.has(game.id) ? MG.difficulty.current(game.id)
+      : (game.levels.filter(function (l) { return !MG.progress.stars(game.id, l.id); })[0] || game.levels[0]).id;
     return game.levels.filter(function (l) { return l.id === id; })[0] || null;
   }
 
@@ -135,6 +135,7 @@
     MG.streak.reset();
     MG.voice.stop();
     MG.progress.played(game.id);
+    MG.difficulty.follow(game.id, level.id);
     // This runs from a tap, so it is the moment to allow sound.
     MG.audio.unlock().catch(function () { /* the game explains if it needs sound */ });
     if ($('#result').open) $('#result').close();
@@ -223,37 +224,46 @@
     return el('p', { class: 'result-best' }, 'Your best: ' + new Array(before + 1).join('★'));
   }
 
-  /* result: { stars, title, text } */
+  /* result: { stars, title, text }
+     The result always has one big button for the best next step: the next level, the next
+     game once every level has a star, or Play again when there was no star. */
   function finish(result) {
     if (!current) return;
     timers.clear();
     var before = MG.progress.stars(game.id, current.id);
     MG.progress.save(game.id, current.id, result.stars);
-    var nextId = MG.difficulty.next(game.id, current.id);
-    var next = game.levels.filter(function (l) { return l.id === nextId; })[0];
-    // The last level of the chosen difficulty: the player may now choose another.
-    var finished = MG.difficulty.has(game.id) && result.stars > 0 && MG.difficulty.done(game.id) && !next;
-    var box = $('#result');
-    // One big button for the best next step; the others are smaller.
+    var info = MG.GAMES.filter(function (g) { return g.id === game.id; })[0];
+    var step = MG.difficulty.after(game.id, current.id, result.stars);
+    var next = step.level && game.levels.filter(function (l) { return l.id === step.level; })[0];
+    var box = $('#result'), up = null;
     var again = el('button', { type: 'button', class: 'btn big', id: 'play-again', onclick: function () { play(current, true); } }, '🔁 Play again');
     var row = el('div', { class: 'row result-row' });
-    if (next && result.stars) {
-      row.appendChild(el('button', { type: 'button', class: 'btn primary big', id: 'next-level', onclick: function () { play(next); } }, '▶ Next: ' + next.name));
-    } else if (finished) {
-      row.appendChild(el('button', { type: 'button', class: 'btn primary big', id: 'new-difficulty', onclick: function () { MG.difficulty.ask(game.id); showLevels(); } }, 'Choose a new difficulty'));
-    } else again.classList.add('primary');
+    if (next) {
+      var n = MG.difficulty.number(game.id, next.id);
+      row.appendChild(el('button', { type: 'button', class: 'btn primary big', id: 'next-level', onclick: function () { play(next); } },
+        '▶ ' + (n ? 'Level ' + n + ': ' : 'Next: ') + next.name));
+      if (step.tier) {
+        var d = MG.difficulty.info(step.tier);
+        up = el('p', { class: 'result-up' }, d.face + ' Well done! ' + d.name + ' levels are open now.');
+      }
+    } else if (step.game) {
+      up = el('p', { class: 'result-up is-done' }, '🏆 You finished ' + info.name + '!');
+      row.appendChild(el('a', { class: 'btn primary big', id: 'next-game', href: MG.base + MG.playHref(step.game) },
+        '▶ Next game: ' + step.game.name));
+    } else {
+      if (result.stars && MG.difficulty.complete(game.id)) up = el('p', { class: 'result-up is-done' }, '🏆 You finished ' + info.name + '!');
+      again.classList.add('primary');
+    }
     row.appendChild(again);
     // The result covers the Back button at the top, so the way out is here too.
     row.appendChild(el('div', { class: 'result-exits' },
-      finished ? null : el('button', { type: 'button', class: 'btn small', id: 'result-levels', onclick: showLevels }, el('span', { 'aria-hidden': 'true' }, '‹ '), 'All levels'),
+      el('button', { type: 'button', class: 'btn small', id: 'result-levels', onclick: showLevels }, el('span', { 'aria-hidden': 'true' }, '‹ '), 'All levels'),
       el('a', { class: 'btn small', id: 'result-home', href: MG.base + 'index.html#games' }, el('span', { 'aria-hidden': 'true' }, '🏠 '), 'All games')));
-    var text = result.text;
-    if (finished) text += ' You finished every ' + MG.difficulty.info(MG.difficulty.get(game.id)).name + ' level!';
     box.replaceChildren(starRow(result.stars, 'big'), el('h2', { id: 'result-title' }, result.title), news(before, result.stars) || '',
-      el('p', {}, text), row);
+      up || '', el('p', {}, result.text), row);
     box.showModal();
     if (result.stars) MG.fx.confetti();
-    MG.voice.speak(result.title);
+    MG.voice.speak(result.title + (up ? '. ' + up.textContent : ''));
   }
 
   /* Easy is gentle: a mistake costs no life, the game slows down a little and a missed

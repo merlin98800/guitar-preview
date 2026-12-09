@@ -30,10 +30,13 @@
     <div class="wrap">
       <div>
         <h1>Learn guitar <em>by playing!</em></h1>
-        <p class="lead">Strum a 3D guitar, build your first chords, find the beat and write your own songs.</p>
-        <div class="row">
-          <a class="btn primary big" id="main-action" href="guitar.html">🎸 Play the guitar</a>
-        </div>
+        <!-- The one game to play now: the last one, if it has levels left, or today's game. -->
+        <a class="next-up" id="main-action" href="guitar.html">
+          <span class="next-art" id="next-art" aria-hidden="true"></span>
+          <span class="next-copy"><small id="next-why">Play now</small><b id="next-name">Play the guitar</b><span id="next-level"></span></span>
+          <span class="next-go" aria-hidden="true">▶ Play</span>
+        </a>
+        <a class="free-play" href="guitar.html"><span aria-hidden="true">🎸</span> Or just play the 3D guitar</a>
       </div>
       <div class="mascot" aria-hidden="true">
         <div class="sunburst"></div>
@@ -93,20 +96,20 @@
   </section>
 
   <section class="wrap" id="games" aria-labelledby="games-title">
-    <h2 class="section-title" data-icon="🎮" id="games-title">What would you like to learn?</h2>
-    <div class="chips" id="filters" role="group" aria-label="Show games for"></div>
-    <p class="sr" id="shown" role="status"></p>
-    <section class="group" data-group="fun">
-      <div class="group-title"><h3>🎈 Play and learn</h3><p>Quick, fun music games for young players.</p></div>
-      <ul class="cards music"></ul>
+    <h2 class="section-title" data-icon="🎮" id="games-title">Choose a game</h2>
+    <!-- Three kinds of games, one at a time, so the page stays short. -->
+    <div class="worlds" id="worlds" role="tablist" aria-label="Kinds of games"></div>
+    <section class="group" data-group="fun" id="panel-fun" role="tabpanel" aria-labelledby="tab-fun">
+      <p class="group-note">Quick, fun music games for young players.</p>
+      <ul class="cards"></ul>
     </section>
-    <section class="group" data-group="guitar">
-      <div class="group-title"><h3>🎸 Guitar games</h3><p>Play these on the 3D guitar.</p></div>
-      <ul class="cards guitar"></ul>
+    <section class="group" data-group="guitar" id="panel-guitar" role="tabpanel" aria-labelledby="tab-guitar">
+      <p class="group-note">Play these on the 3D guitar.</p>
+      <ul class="cards"></ul>
     </section>
-    <section class="group" data-group="music">
-      <div class="group-title"><h3>🎵 Music skills</h3><p>Rhythm, instruments, lyrics and songwriting.</p></div>
-      <ul class="cards music"></ul>
+    <section class="group" data-group="music" id="panel-music" role="tabpanel" aria-labelledby="tab-music">
+      <p class="group-note">Rhythm, instruments, lyrics and songwriting.</p>
+      <ul class="cards"></ul>
     </section>
   </section>
 
@@ -121,7 +124,7 @@
   <!-- Less important than the games, so it sits at the bottom, folded. -->
   <section class="wrap" id="path" aria-labelledby="path-title">
     <details class="first-steps">
-      <summary><h2 id="path-title">New here? Follow these five steps.</h2></summary>
+      <summary><h2 id="path-title">Guitar first steps</h2></summary>
       <ol class="path" id="path-list"></ol>
     </details>
   </section>

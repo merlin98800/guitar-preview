@@ -19,7 +19,9 @@
       { id: 'sad', face: '🌧️', name: 'Rainy cloud', about: 'sad music' }
     ]
   };
-  var LEVELS = { speed: ['speed'], volume: ['speed', 'volume'], feeling: ['feeling'] };
+  var LEVELS = { speed: ['speed'], loud: ['volume'], volume: ['speed', 'volume'], feeling: ['feeling'], mixed: ['speed', 'volume', 'feeling'], tricky: ['feeling'] };
+  /* On these levels the speed and loudness change too, to try to trick the ears. */
+  var TRICKY = { tricky: true };
   var MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10];
   // Each tune leans on the third note of the scale, which is what makes it happy or sad.
   var TUNES = [[0, 2, 4, 2, 0, 2, 4, 7], [0, 1, 2, 4, 2, 1, 0, 0], [4, 2, 0, 2, 4, 4, 2, 0], [0, 2, 4, 7, 4, 2, 0, 0], [2, 1, 0, 2, 4, 2, 1, 0]];
@@ -42,7 +44,9 @@
     var kinds = LEVELS[levelId], out = [];
     for (var i = 0; i < ROUNDS; i++) {
       var kind = kinds[i % kinds.length];
-      out.push(makeQuestion(kind, KINDS[kind][Math.floor(i / kinds.length) % 2].id));
+      var one = makeQuestion(kind, KINDS[kind][Math.floor(i / kinds.length) % 2].id);
+      if (TRICKY[levelId]) { one.bpm = rand(60, 150); one.gain = MG.pick([0.35, 0.7, 1]); }
+      out.push(one);
     }
     return MG.shuffle(out);
   }
@@ -146,8 +150,11 @@
     id: 'mood',
     levels: [
       { id: 'speed', name: 'Slow or fast', about: 'Is it a sleepy bear or a party monkey?' },
+      { id: 'loud', name: 'Mouse or elephant', about: 'Is the music soft like a mouse, or loud like an elephant?' },
       { id: 'volume', name: 'Soft or loud', about: 'Slow or fast, and quiet mouse or loud elephant' },
-      { id: 'feeling', name: 'Happy or sad', about: 'Major music sounds happy. Minor sounds sad' }
+      { id: 'feeling', name: 'Happy or sad', about: 'Major music sounds happy. Minor sounds sad' },
+      { id: 'mixed', name: 'Mix it up', about: 'Slow or fast? Soft or loud? Happy or sad? Listen for each one' },
+      { id: 'tricky', name: 'Tricky feelings', about: 'Happy or sad, even when the music is fast, slow, soft or loud' }
     ],
     start: function (which) {
       level = which;

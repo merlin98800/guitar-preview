@@ -11,82 +11,144 @@
     return;
   }
 
-  var skill = 'all';
+  var playHref = MG.playHref;
 
-  /* A game with difficulties starts its next level right away, with no level list first. */
-  function playHref(game) {
-    return game.href.indexOf('#') < 0 && MG.difficulty.has(game.id) ? game.href + '#go' : game.href;
-  }
-
-  /* Before a game opens, the player chooses a difficulty, unless one is chosen already. */
+  /* The first time a game with levels opens, the player chooses where to start. */
   function enter(game, e) {
     if (!MG.difficulty.canChoose(game.id)) return;
     e.preventDefault();
-    var box = $('#pick'), chosen = MG.difficulty.info(MG.difficulty.get(game.id));
+    var box = $('#pick');
     box.replaceChildren(
       el('button', { type: 'button', class: 'btn small close', 'aria-label': 'Close', onclick: function () { box.close(); } }, '✕'),
-      el('h2', { id: 'pick-title' }, chosen ? 'You finished ' + chosen.name + '! ' + chosen.face : game.name),
-      el('p', {}, chosen ? 'Choose a difficulty for your next adventure.' : 'How good are you? You keep this difficulty until you finish all its levels.'),
+      el('h2', { id: 'pick-title' }, game.name),
+      el('p', {}, 'Where do you want to start? When you finish those levels, the next ones open.'),
       MG.difficulty.picker(game.id, function () { location.href = playHref(game); }));
     box.showModal();
   }
 
   /* One play-and-learn game is picked for each day, so there is always a clear place to start.
-     Games with stars still to win come first. */
+     Games with levels still to win come first. */
   function todayId() {
     var fun = MG.GAMES.filter(function (g) { return g.group === 'fun'; });
-    var open = fun.filter(function (g) { return MG.progress.total(g) < g.levels.length * 3; });
+    var open = fun.filter(function (g) { return !MG.difficulty.complete(g.id); });
     var list = open.length ? open : fun, now = new Date();
     var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
     return list.length ? list[day % list.length].id : '';
   }
-  var today = '';
+
+  /* The one game to play now: the last one while it has levels left, then the game after it,
+     then today's game. { game, why } */
+  function upNext() {
+    var last = byId(MG.store.get('last', ''));
+    if (last && MG.difficulty.has(last.id)) {
+      if (!MG.difficulty.complete(last.id)) return { game: last, why: 'Keep going' };
+      var after = MG.progress.suggest(last.id);
+      if (after) return { game: after, why: 'Your next game' };
+    }
+    var today = byId(todayId());
+    return today ? { game: today, why: 'Today’s game' } : null;
+  }
+  var next = null;
+
+  /* "Level 3 of 6", for a game with levels. */
+  function levelText(game) {
+    if (!MG.difficulty.has(game.id)) return game.levels.length + ' ways to play';
+    if (MG.difficulty.complete(game.id)) return '🏆 Finished! Play for more stars';
+    return 'Level ' + MG.difficulty.number(game.id, MG.difficulty.current(game.id)) + ' of ' + game.levels.length;
+  }
 
   function card(game) {
     var stars = MG.progress.total(game), max = game.levels.length * 3;
     var art = el('span', { class: 'art', 'aria-hidden': 'true' });
     art.innerHTML = MG.levelArt(game.id, game.levels[0]);
-    var d = MG.difficulty.info(MG.difficulty.get(game.id));
-    var isToday = game.id === today;
-    return el('li', { class: 'tile-card is-' + game.color + (isToday ? ' is-today' : ''), 'data-id': game.id }, el('a', { href: playHref(game), onclick: function (e) { enter(game, e); } },
-      art,
-      isToday ? el('span', { class: 'today' }, '⭐ Today’s game') : null,
-      d ? el('span', { class: 'badge' }, d.face + ' ' + d.name) : null,
-      el('span', { class: 'copy' },
-        el('b', { class: 'title' }, game.name),
-        el('span', { class: 'about' }, game.about),
-        el('span', { class: 'meter', role: 'img', 'aria-label': stars + ' of ' + max + ' stars' },
-          el('i', { style: 'width:' + Math.round(stars / max * 100) + '%' })),
-        el('small', { 'aria-hidden': 'true' }, stars ? stars + ' of ' + max + ' ★' : game.levels.length + ' levels'))));
+    var isNext = !!next && game.id === next.game.id;
+    var done = MG.difficulty.has(game.id) && MG.difficulty.complete(game.id);
+    return el('li', { class: 'tile-card is-' + game.color + (isNext ? ' is-today' : '') + (done ? ' is-done' : ''), 'data-id': game.id },
+      el('a', { href: playHref(game), title: game.about, onclick: function (e) { enter(game, e); } },
+        art,
+        isNext ? el('span', { class: 'today' }, '⭐ ' + next.why) : null,
+        done ? el('span', { class: 'badge' }, '🏆') : null,
+        el('span', { class: 'copy' },
+          el('b', { class: 'title' }, game.name),
+          el('span', { class: 'about' }, game.about),
+          el('span', { class: 'meter', role: 'img', 'aria-label': stars + ' of ' + max + ' stars' },
+            el('i', { style: 'width:' + Math.round(stars / max * 100) + '%' })),
+          el('small', {}, levelText(game)))));
   }
 
+  /* ---------- The three kinds of games ---------- */
+  var WORLDS = [
+    { id: 'fun', icon: '🎈', name: 'Play and learn' },
+    { id: 'guitar', icon: '🎸', name: 'Guitar' },
+    { id: 'music', icon: '🎵', name: 'Music skills' }
+  ];
+  var world = MG.store.get('world', '');
+
+  function drawWorlds() {
+    if (!WORLDS.some(function (w) { return w.id === world; })) world = next ? next.game.group : 'fun';
+    var tabs = WORLDS.map(function (w) {
+      var games = MG.GAMES.filter(function (g) { return g.group === w.id; });
+      var got = 0, max = 0;
+      games.forEach(function (g) { got += MG.progress.total(g); max += g.levels.length * 3; });
+      var on = w.id === world;
+      var tab = el('button', {
+        type: 'button', class: 'world', role: 'tab', id: 'tab-' + w.id, 'data-world': w.id,
+        'aria-selected': String(on), 'aria-controls': 'panel-' + w.id, tabindex: on ? '0' : '-1'
+      }, el('span', { class: 'w-icon', 'aria-hidden': 'true' }, w.icon), el('b', {}, w.name),
+        el('small', {}, games.length + ' games · ★ ' + got));
+      tab.addEventListener('click', function () { pickWorld(w.id, false); });
+      return tab;
+    });
+    $('#worlds').replaceChildren.apply($('#worlds'), tabs);
+    document.querySelectorAll('.group').forEach(function (g) { g.hidden = g.getAttribute('data-group') !== world; });
+  }
+  function pickWorld(id, focus) {
+    world = id;
+    MG.store.set('world', id);
+    drawWorlds();
+    if (focus) $('#tab-' + id).focus();
+  }
+  // Arrow keys move between the tabs.
+  $('#worlds').addEventListener('keydown', function (e) {
+    var i = WORLDS.map(function (w) { return w.id; }).indexOf(world);
+    var to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? WORLDS.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    pickWorld(WORLDS[(to + WORLDS.length) % WORLDS.length].id, true);
+  });
+
   function drawGames() {
-    var shown = 0;
-    today = todayId();
     document.querySelectorAll('.group').forEach(function (group) {
-      var games = MG.GAMES.filter(function (g) {
-        return g.group === group.getAttribute('data-group') && (skill === 'all' || g.skills.indexOf(skill) >= 0);
-      });
-      // Today's game comes first, where it is seen straight away.
-      if (skill === 'all') games.sort(function (a, b) { return (b.id === today) - (a.id === today); });
-      group.hidden = !games.length;
-      shown += games.length;
+      var games = MG.GAMES.filter(function (g) { return g.group === group.getAttribute('data-group'); });
+      // The game to play next comes first, where it is seen straight away.
+      if (next) games.sort(function (a, b) { return (b.id === next.game.id) - (a.id === next.game.id); });
       var list = group.querySelector('.cards');
       list.replaceChildren.apply(list, games.map(card));
     });
-    $('#shown').textContent = shown + ' game' + (shown === 1 ? '' : 's') + ' shown';
+    drawWorlds();
   }
 
-  function drawFilters() {
-    $('#filters').replaceChildren.apply($('#filters'), MG.SKILLS.map(function (s) {
-      var chip = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(s[0] === skill) }, s[1]);
-      chip.addEventListener('click', function () {
-        skill = s[0];
-        Array.prototype.forEach.call($('#filters').children, function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
-        drawGames();
-      });
-      return chip;
-    }));
+  /* The big card at the top. */
+  function drawNext() {
+    var a = $('#main-action');
+    if (!next) {
+      a.href = 'guitar.html';
+      $('#next-why').textContent = 'Play now';
+      $('#next-name').textContent = 'Play the guitar';
+      $('#next-level').textContent = '';
+      $('#next-art').innerHTML = '';
+      a.onclick = null;
+      return;
+    }
+    var game = next.game;
+    a.href = playHref(game);
+    a.className = 'next-up is-' + game.color;
+    a.onclick = function (e) { enter(game, e); };
+    $('#next-why').textContent = next.why;
+    $('#next-name').textContent = game.name;
+    $('#next-level').textContent = levelText(game);
+    $('#next-art').innerHTML = MG.levelArt(game.id, MG.difficulty.has(game.id) ? MG.difficulty.current(game.id) : game.levels[0]);
+    a.setAttribute('aria-label', next.why + ': ' + game.name + ', ' + levelText(game) + '. Play');
   }
 
   function drawProgress() {
@@ -104,11 +166,8 @@
         el('span', { class: 'num', 'aria-hidden': 'true' }, done ? '✓' : i + 1),
         el('span', {}, el('b', {}, step.title), el('small', {}, game.name + (done ? ' · done' : isNext ? ' · next' : '')))));
     }));
-    $('#path-title').textContent = sum.next ? (got ? 'Your next step' : 'New here? Follow these five steps.') : 'You finished all five first steps!';
+    $('#path-title').textContent = sum.next ? 'Guitar first steps' : 'You finished the guitar first steps!';
 
-    var last = byId(MG.store.get('last', ''));
-    $('#main-action').textContent = last ? '▶ Continue: ' + last.name : '🎸 Play the guitar';
-    $('#main-action').href = last ? last.href : 'guitar.html';
   }
 
   /* The sticker book: every level is a sticker, grey until it has a star. */
@@ -133,6 +192,8 @@
   }
 
   function drawAll() {
+    next = upNext();
+    drawNext();
     drawGames();
     drawProgress();
     drawStickers();
@@ -217,6 +278,20 @@
     return el('label', { class: 'switch-row', for: id }, box, el('span', {}, label));
   }
 
+  /* The reading voice: the device's English voices, the most natural first. */
+  function voicePicker() {
+    var list = MG.voice.list();
+    if (!list.length) return null;
+    var pick = el('select', { id: 'set-voice-name', 'aria-label': 'Reading voice' });
+    list.slice(0, 12).forEach(function (v, i) {
+      pick.appendChild(el('option', { value: v.name, selected: v.name === MG.voice.name() }, v.name.replace(/^Microsoft |^Google /, '') + (i === 0 ? ' (most natural)' : '')));
+    });
+    var hear = function () { MG.voice.speak('Hello! Let’s play some music together.'); };
+    pick.addEventListener('change', function () { MG.voice.choose(pick.value); hear(); });
+    return el('div', { class: 'row reset-one' }, el('span', {}, 'Voice:'), pick,
+      el('button', { type: 'button', class: 'btn small', id: 'try-voice', onclick: hear }, '▶ Try it'));
+  }
+
   function resetOne() {
     var pick = el('select', { id: 'reset-game', 'aria-label': 'Game to reset' },
       el('option', { value: '' }, 'Choose a game…'));
@@ -287,6 +362,7 @@
           el('tbody', { id: 'grown-games' }))),
       el('h3', {}, 'Settings'),
       MG.voice.can() ? toggle('set-voice', 'Read words aloud (tutorials and results)', MG.voice.on(), MG.voice.set) : null,
+      MG.voice.can() ? voicePicker() : null,
       toggle('set-vibrate', 'Buzz on phones for right and wrong answers', MG.store.get('vibrate', true) !== false, function (on) { MG.store.set('vibrate', on); }),
       el('p', { class: 'note' }, 'Start one game again from the beginning:'),
       resetOne(),
@@ -303,6 +379,5 @@
   // Show new stars when the browser's Back button restores this page.
   window.addEventListener('pageshow', function (e) { if (e.persisted) drawAll(); });
 
-  drawFilters();
   drawAll();
 })();

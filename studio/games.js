@@ -42,9 +42,11 @@ export class ChordBuilder {
     id: 'chords', name: 'Chord Builder', tag: 'Build chords, then play a song',
     levels: [
       { id: 'first', name: 'First chords', about: 'Build Em, Am and E, then play your first song', set: ['Em', 'Am', 'E'], guide: 'always', count: 6, songs: ['moon'] },
+      { id: 'more', name: 'Three more chords', about: 'Build C, G and D, then play Ode to Joy', set: ['C', 'G', 'D'], guide: 'always', count: 6, songs: ['odeInG'] },
       { id: 'open', name: 'Open chords', about: 'Build eight chords. Watch the circles before they fade', set: ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm'], guide: 'peek', count: 8, songs: ['twinkle'] },
+      { id: 'speed', name: 'Chord changes', about: 'How many can you build in 60 seconds?', set: ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm'], guide: 'always', seconds: 60, songs: ['odeInG'] },
       { id: 'barre', name: 'Barre chords', about: 'Hold many strings with one finger', set: ['F', 'Bm'], guide: 'always', count: 4, songs: ['mary', 'odeInD'] },
-      { id: 'speed', name: 'Chord changes', about: 'How many can you build in 60 seconds?', set: ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm'], guide: 'always', seconds: 60, songs: ['odeInG'] }
+      { id: 'master', name: 'Chord master', about: 'All ten chords, and the circles fade fast', set: ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm', 'F', 'Bm'], guide: 'peek', count: 10, songs: ['mary', 'odeInD'] }
     ]
   };
   constructor(app, level) { Object.assign(this, { app, level, done: 0, tries: 0, song: null, chord: null, busy: false, time: level.seconds || 0, bag: [] }); }
@@ -424,8 +426,10 @@ export class NoteComets {
     levels: [
       { id: 'open', name: 'Open strings', about: 'E, A, D, G and B', frets: 3, test: (m, s, f) => f === 0, openOnly: true },
       { id: 'first', name: 'First position', about: 'Natural notes up to fret 3', frets: 3, test: natural },
+      { id: 'far', name: 'Up to fret 5', about: 'Natural notes up to fret 5', frets: 5, test: natural },
       { id: 'sharp', name: 'Sharps too', about: 'All the notes up to fret 5', frets: 5, test: () => true },
-      { id: 'read', name: 'Read the music', about: 'Find the exact note written on the staff', frets: 3, test: natural, staff: true }
+      { id: 'read', name: 'Read the music', about: 'Find the exact note written on the staff', frets: 3, test: natural, staff: true },
+      { id: 'read-far', name: 'Read higher notes', about: 'Read the staff, with notes up to fret 5', frets: 5, test: natural, staff: true }
     ]
   };
   constructor(app, level) { Object.assign(this, { app, level, comets: [], caught: 0, lives: 5, combo: 0, score: 0, wait: 1, last: null, over: false }); }
@@ -583,8 +587,11 @@ export class EchoMe {
     id: 'echo', name: 'Echo Me', tag: 'Train your ear and memory',
     levels: [
       { id: 'gentle', name: 'High strings', about: 'Melodies on three strings', low: 6, high: 11, lights: true },
+      { id: 'middle', name: 'Four strings', about: 'Melodies on the four thinner strings', low: 4, high: 11, lights: true },
       { id: 'all', name: 'All six strings', about: 'A wider range of notes', low: 0, high: 11, lights: true },
-      { id: 'ear', name: 'By ear', about: 'You only see the first note', low: 6, high: 11, lights: false }
+      { id: 'peek', name: 'Peek at two', about: 'All six strings. You see the first two notes', low: 0, high: 11, lights: false, show: 2 },
+      { id: 'ear', name: 'By ear', about: 'Three strings. You only see the first note', low: 6, high: 11, lights: false },
+      { id: 'ear-all', name: 'Super ears', about: 'All six strings, and you only see the first note', low: 0, high: 11, lights: false }
     ]
   };
   constructor(app, level) { Object.assign(this, { app, level, round: 0, solved: 0, lives: 3, listening: false, marks: [], turn: 0 }); }
@@ -618,7 +625,7 @@ export class EchoMe {
     this.app.stage.setMarkers(this.guides());
     const gap = Math.max(420, 680 - this.round * 30);
     this.melody.forEach((spot, i) => this.app.later(() => {
-      if (turn === this.turn) this.sing(spot, this.level.lights || i === 0);
+      if (turn === this.turn) this.sing(spot, this.level.lights || i < (this.level.show || 1));
     }, 500 + i * gap));
     this.app.later(() => {
       if (turn !== this.turn) return;

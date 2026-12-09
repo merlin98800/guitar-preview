@@ -39,10 +39,22 @@
 .diff-bar .diff-face { display: grid; place-items: center; flex: none; width: 58px; height: 58px; border: 3px solid var(--ink); border-radius: 50%; background: #fff; font-size: 2rem; }
 .diff-what { flex: 1 1 220px; display: grid; line-height: 1.25; }
 .diff-what b { font: 700 1.5rem/1.1 var(--display); }
-.diff-what b::after { content: " 🔒"; font-size: 1.1rem; }
 .diff-bar.is-done .diff-what b::after { content: " ✓"; }
 .diff-what small { font-size: .95rem; font-weight: 800; }
 .reset-diff.is-sure { background: #ffb7a3; }
+
+/* The result says when the next difficulty opens, or the game is finished. */
+.result-up { margin: 4px 0; padding: 8px 14px; border: 3px solid var(--ink); border-radius: 18px; background: #fff3c4; font: 700 1.1rem var(--display); }
+.result-up.is-done { background: linear-gradient(#ffe27a, #ffc43d); }
+
+/* The path of levels: Easy, Medium and Hard side by side, two levels each. */
+.play-next { justify-self: start; max-width: 100%; font-size: 1.35rem; animation: nudge 1.8s ease-in-out infinite; }
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px; align-items: start; }
+.tier { display: grid; gap: 10px; padding: 12px; border: 3px solid var(--ink); border-radius: 26px; background: color-mix(in srgb, var(--tone) 35%, #fff); }
+.tier-name { display: flex; align-items: center; gap: 4px; font: 700 1.25rem var(--display); }
+.tier-done { color: #13895c; }
+.tier .levels, .tier .levels:not(:has(> :nth-child(4))) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tier .level-copy > span:not(.stars) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Level cards */
 .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }

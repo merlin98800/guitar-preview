@@ -14,8 +14,11 @@
      race: seconds the crab takes. meter: a needle shows the way. wobble: the string shakes when out of tune. */
   var LEVELS = {
     meter: { strings: [3, 4, 5], off: [150, 300], near: 22, race: 80, meter: true, wobble: true, drag: 1.4 },
+    meter4: { strings: [2, 3, 4, 5], off: [130, 280], near: 20, race: 100, meter: true, wobble: true, drag: 1.3 },
     wobble: { strings: [2, 3, 4, 5], off: [100, 240], near: 16, race: 90, meter: false, wobble: true, drag: 1.1 },
-    ears: { strings: [0, 1, 2, 3, 4, 5], off: [60, 180], near: 12, race: 120, meter: false, wobble: false, drag: 0.8 }
+    wobble6: { strings: [0, 1, 2, 3, 4, 5], off: [100, 220], near: 15, race: 130, meter: false, wobble: true, drag: 1 },
+    ears: { strings: [0, 1, 2, 3, 4, 5], off: [60, 180], near: 12, race: 120, meter: false, wobble: false, drag: 0.8 },
+    'super-ears': { strings: [0, 1, 2, 3, 4, 5], off: [40, 150], near: 10, race: 110, meter: false, wobble: false, drag: 0.7 }
   };
   var HOLD = 0.7; // seconds in tune before the string counts
 
@@ -259,8 +262,11 @@
     id: 'turtle',
     levels: [
       { id: 'meter', name: 'Tuner helper', about: 'Three thin strings. A needle shows which way to turn' },
+      { id: 'meter4', name: 'Four with a helper', about: 'Four strings. The needle still shows the way' },
       { id: 'wobble', name: 'Watch the wobble', about: 'Four strings. The string shakes until it is in tune' },
-      { id: 'ears', name: 'Ears only', about: 'All six strings, nothing to see. Listen for the wah-wah!' }
+      { id: 'wobble6', name: 'Six wobbly strings', about: 'All six strings. Watch them shake' },
+      { id: 'ears', name: 'Ears only', about: 'All six strings, nothing to see. Listen for the wah-wah!' },
+      { id: 'super-ears', name: 'Super ears', about: 'Six strings, nearly in tune, and a faster crab!' }
     ],
     start: function (which) { level = which; begin(); },
     stop: function () { over = true; holdDir = 0; cancelAnimationFrame(frame); stopVoices(); },

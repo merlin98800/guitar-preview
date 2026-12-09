@@ -13,8 +13,11 @@
   /* strings: which strings are used. goal: tune length to win. gap: seconds between the parrot's notes. */
   var LEVELS = {
     three: { strings: [3, 4, 5], goal: 5, gap: 0.7 },
+    'three-long': { strings: [3, 4, 5], goal: 6, gap: 0.65 },
     four: { strings: [2, 3, 4, 5], goal: 6, gap: 0.6 },
-    six: { strings: [0, 1, 2, 3, 4, 5], goal: 7, gap: 0.5 }
+    five: { strings: [1, 2, 3, 4, 5], goal: 7, gap: 0.55 },
+    six: { strings: [0, 1, 2, 3, 4, 5], goal: 7, gap: 0.5 },
+    champion: { strings: [0, 1, 2, 3, 4, 5], goal: 8, gap: 0.45 }
   };
   var LIVES = 3;
 
@@ -151,8 +154,11 @@
     id: 'parrot',
     levels: [
       { id: 'three', name: 'Three strings', about: 'G, B and E. Copy a tune of 5 notes' },
+      { id: 'three-long', name: 'Longer tunes', about: 'G, B and E again. Copy 6 notes' },
       { id: 'four', name: 'Four strings', about: 'D, G, B and E. Copy 6 notes' },
-      { id: 'six', name: 'All six strings', about: 'Every string. Copy 7 notes' }
+      { id: 'five', name: 'Five strings', about: 'A, D, G, B and E. Copy 7 notes' },
+      { id: 'six', name: 'All six strings', about: 'Every string. Copy 7 notes' },
+      { id: 'champion', name: 'Parrot champion', about: 'Every string, a bit faster. Copy 8 notes!' }
     ],
     start: function (which) {
       level = which;

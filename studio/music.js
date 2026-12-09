@@ -115,14 +115,29 @@ export const SONGS = [
     patterns: ['D---D---', 'D---D---', 'D---D---', 'D-D-D-D-']
   },
   {
+    id: 'sunny-steps', name: 'Sunny Steps', level: 'Easy', about: 'Down strums that get a little busier', bpm: 68,
+    bars: ['G', 'G', 'C', 'C', 'G', 'G', 'D', 'D', 'G', 'G', 'C', 'D', 'G', 'C', 'D', 'G'],
+    patterns: ['D---D---', 'D---D---', 'D-D-D---', 'D-D-D-D-']
+  },
+  {
     id: 'cedar-road', name: 'Cedar Road', level: 'Medium', about: 'Mostly down, with a few up strums', bpm: 60,
     bars: ['G', 'D', 'Em', 'C', 'G', 'D', 'C', 'C', 'Em', 'C', 'G', 'D', 'Em', 'C', 'D', 'G'],
     patterns: ['D---D---', 'D-D-D---', 'D-D-D-D-', 'D-D-D-DU']
   },
   {
+    id: 'harbour-lights', name: 'Harbour Lights', level: 'Medium', about: 'Down-up pairs, like little waves', bpm: 60,
+    bars: ['C', 'Am', 'Dm', 'G', 'C', 'Am', 'Dm', 'G', 'Am', 'Em', 'C', 'G', 'C', 'Am', 'G', 'C'],
+    patterns: ['D---D-DU', 'D-DUD---', 'D-DUD-DU', 'D-DU-UDU']
+  },
+  {
     id: 'night-train', name: 'Beirut Nights', level: 'Hard', about: 'Down, up and mute strums', bpm: 60,
     bars: ['Am', 'G', 'F', 'E', 'Am', 'G', 'F', 'E', 'Dm', 'Am', 'E', 'Am', 'F', 'G', 'E', 'Am'],
     patterns: ['D-D-X---', 'D-X-D-X-', 'D-X-D-DU', 'D-X-D-XU']
+  },
+  {
+    id: 'desert-wind', name: 'Desert Wind', level: 'Hard', about: 'Quick up strums and mutes, all the way', bpm: 60,
+    bars: ['Em', 'D', 'C', 'Bm', 'Em', 'D', 'C', 'Bm', 'Am', 'Em', 'Bm', 'Em', 'C', 'D', 'Bm', 'Em'],
+    patterns: ['D-X-DUX-', 'DUX-DUX-', 'D-XUDUXU', 'DUXUDUXU']
   }
 ];
 

@@ -10,8 +10,11 @@
      see: beats ahead that a rock can be seen (0 = always). count: the 1 2 3 4 counter stays on. */
   var LEVELS = {
     march: { bars: repeat(4, 9), bpm: 80, window: 0.22, see: 0, count: true },
+    'march-long': { bars: repeat(4, 12), bpm: 86, window: 0.21, see: 0, count: true },
     waltz: { bars: repeat(3, 11), bpm: 96, window: 0.19, see: 2.2, count: true },
-    switch: { bars: repeat(4, 5).concat(repeat(3, 6)), bpm: 92, window: 0.17, see: 1.4, count: false }
+    woods: { bars: repeat(3, 14), bpm: 100, window: 0.18, see: 1.8, count: false },
+    switch: { bars: repeat(4, 5).concat(repeat(3, 6)), bpm: 92, window: 0.17, see: 1.4, count: false },
+    party: { bars: repeat(4, 4).concat(repeat(3, 4), repeat(4, 4)), bpm: 96, window: 0.16, see: 1.2, count: false }
   };
   var LIVES = 3;
 
@@ -335,8 +338,11 @@
     id: 'dino',
     levels: [
       { id: 'march', name: 'Dino march', about: 'Count 1 2 3 4 and jump on every 1' },
+      { id: 'march-long', name: 'Long march', about: 'Count 1 2 3 4 for longer, a little faster' },
       { id: 'waltz', name: 'Dino waltz', about: 'Count 1 2 3. The rocks hide in bushes!' },
-      { id: 'switch', name: 'Surprise dance', about: 'The music changes from 4 beats to 3. Listen!' }
+      { id: 'woods', name: 'Woods waltz', about: 'Count 1 2 3 on your own. No numbers!' },
+      { id: 'switch', name: 'Surprise dance', about: 'The music changes from 4 beats to 3. Listen!' },
+      { id: 'party', name: 'Dino dance party', about: '4 beats, then 3, then 4 again. Listen!' }
     ],
     start: function (which) { level = which; begin(); },
     stop: function () {

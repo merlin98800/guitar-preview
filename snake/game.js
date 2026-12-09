@@ -16,8 +16,11 @@
   /* kinds: notes on the grass. tick: milliseconds for each step. numbers: beats written on the notes. */
   var LEVELS = {
     ta: { kinds: ['q', 'h'], bars: 4, tick: 430, numbers: true, bite: false },
+    'ta-long': { kinds: ['q', 'h'], bars: 5, tick: 400, numbers: true, bite: false },
     whole: { kinds: ['q', 'h', 'w'], bars: 5, tick: 350, numbers: false, bite: true },
-    rests: { kinds: ['q', 'h', 'w', 'e', 'r'], bars: 6, tick: 290, numbers: false, bite: true }
+    hungry: { kinds: ['q', 'h', 'w'], bars: 6, tick: 330, numbers: false, bite: true },
+    rests: { kinds: ['q', 'h', 'w', 'e', 'r'], bars: 6, tick: 290, numbers: false, bite: true },
+    speedy: { kinds: ['q', 'h', 'w', 'e', 'r'], bars: 7, tick: 270, numbers: false, bite: true }
   };
 
   function fits(used, kind) { return used + NOTES[kind].beats <= BAR; }
@@ -421,8 +424,11 @@
     id: 'snake',
     levels: [
       { id: 'ta', name: 'Ta and Ta-a', about: 'Quarter notes (1 beat) and half notes (2 beats)' },
+      { id: 'ta-long', name: 'Longer snake', about: 'Ta and ta-a again, for five bars' },
       { id: 'whole', name: 'Whole notes', about: 'Add the whole note: 4 beats, a whole bar!' },
-      { id: 'rests', name: 'Shh and ti-ti', about: 'Rests and eighth notes, and a faster snake' }
+      { id: 'hungry', name: 'Hungry snake', about: 'Six bars with whole notes, and a quicker snake' },
+      { id: 'rests', name: 'Shh and ti-ti', about: 'Rests and eighth notes, and a faster snake' },
+      { id: 'speedy', name: 'Speedy snake', about: 'Everything you know, and the fastest snake!' }
     ],
     start: function (which) { level = which; begin(); },
     stop: function () { over = true; cancelAnimationFrame(frame); },

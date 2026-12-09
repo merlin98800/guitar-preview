@@ -7,8 +7,11 @@
   /* How far apart the two notes are, in semitones. same is the chance of the same note twice. */
   var LEVELS = {
     leaps: { low: 7, high: 12, same: 0 },
+    bounce: { low: 5, high: 9, same: 0 },
     steps: { low: 2, high: 5, same: 0 },
-    same: { low: 1, high: 3, same: 0.25 }
+    stay: { low: 3, high: 7, same: 0.25 },
+    same: { low: 1, high: 3, same: 0.25 },
+    tiny: { low: 1, high: 2, same: 0.3 }
   };
   var PADS = {
     higher: { x: 72, y: 24, text: 'Higher ⬆' },
@@ -46,7 +49,7 @@
   function drawPads() {
     var home = el('div', { class: 'pad home', 'aria-hidden': 'true' });
     place(home, HOME);
-    var kinds = level.id === 'same' ? ['higher', 'same', 'lower'] : ['higher', 'lower'];
+    var kinds = LEVELS[level.id].same > 0 ? ['higher', 'same', 'lower'] : ['higher', 'lower'];
     $('#pads').replaceChildren.apply($('#pads'), [home].concat(kinds.map(function (k) {
       var pad = el('button', { type: 'button', class: 'pad', 'data-answer': k, disabled: true, onclick: function () { answer(k); } },
         el('span', {}, PADS[k].text));
@@ -150,8 +153,11 @@
     id: 'frog',
     levels: [
       { id: 'leaps', name: 'Big jumps', about: 'The two notes are far apart' },
+      { id: 'bounce', name: 'Bouncy jumps', about: 'A little closer. Listen carefully!' },
       { id: 'steps', name: 'Small hops', about: 'The notes are closer together' },
-      { id: 'same', name: 'Tiny steps', about: 'Very close notes, and sometimes the same note' }
+      { id: 'stay', name: 'Stay or jump?', about: 'Sometimes the frog stays: the same note twice' },
+      { id: 'same', name: 'Tiny steps', about: 'Very close notes, and sometimes the same note' },
+      { id: 'tiny', name: 'Tiniest steps', about: 'The closest notes of all. Super ears!' }
     ],
     start: function (which) {
       level = which;

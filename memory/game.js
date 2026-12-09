@@ -5,6 +5,7 @@
 
   /* boards: how many pairs each board has. Each level plays all its boards in order. */
   var LEVELS = {
+    tiny: { boards: [2, 3, 4], max: 1, faces: ['both', 'both'] },
     easy: { boards: [3, 4, 6], max: 1, faces: ['both', 'both'] },
     intermediate: { boards: [4, 6, 8], max: 2, faces: ['picture', 'picture'], families: true },
     difficult: { boards: [4, 6, 8], max: 3, faces: ['picture', 'name'], families: true },
@@ -258,11 +259,12 @@
   MG.arcade.init({
     id: 'memory',
     levels: [
-      { id: 'easy', name: 'Easy', about: 'Pictures and names together' },
-      { id: 'intermediate', name: 'Intermediate', about: 'Picture pairs from more families' },
-      { id: 'difficult', name: 'Difficult', about: 'Match each picture to its name' },
-      { id: 'advanced', name: 'Advanced', about: 'Pictures and names, with look-alikes' },
-      { id: 'mastery', name: 'Mastery', about: 'Match each sound to its instrument' }
+      { id: 'tiny', name: 'First pairs', about: 'Small boards, with pictures and names together' },
+      { id: 'easy', name: 'Picture pairs', about: 'Pictures and names together, on bigger boards' },
+      { id: 'intermediate', name: 'Instrument families', about: 'Picture pairs from more families' },
+      { id: 'difficult', name: 'Picture and name', about: 'Match each picture to its name' },
+      { id: 'advanced', name: 'Look-alikes', about: 'Pictures and names, with look-alikes' },
+      { id: 'mastery', name: 'Sound match', about: 'Match each sound to its instrument' }
     ],
     start: start, stop: stop
   });

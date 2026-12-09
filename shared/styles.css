@@ -114,6 +114,11 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--be
 .bar nav a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 14px; text-decoration: none; font: 700 1rem var(--display); border-radius: 999px; }
 .bar nav a:hover { background: var(--plum-2); }
 .total { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 4px 16px 4px 6px; border: var(--edge); border-radius: 999px; background: linear-gradient(var(--peach-hi), var(--peach-lo)); color: var(--ink); font: 700 1.05rem var(--display); white-space: nowrap; box-shadow: 0 3px 0 var(--ink); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.say-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 4px 14px 4px 8px; border: var(--edge); border-radius: 999px; background: #fff; color: var(--ink); font: 700 1rem var(--display); white-space: nowrap; box-shadow: 0 3px 0 var(--ink); cursor: pointer; transition: transform .15s, box-shadow .15s, background .2s; }
+.say-btn > span:first-child { font-size: 1.35rem; line-height: 1; }
+.say-btn:hover, .say-btn:focus-visible { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
+.say-btn[aria-pressed="true"] { background: linear-gradient(#b9f3c9, #6fdc93); box-shadow: 0 0 0 4px #ffc43d, 0 3px 0 var(--ink); }
+.say-btn[hidden] { display: none; }
 a.total:hover, a.total:focus-visible { transform: translateY(-2px) rotate(-2deg); box-shadow: 0 5px 0 var(--ink); }
 .total-badge { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--ink); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffd966 60%, #ffb830); font-size: 1.1rem; }
 #stats { display: flex; gap: clamp(12px, 3vw, 34px); margin-left: auto; text-align: right; }
@@ -751,6 +756,8 @@ a.total:hover, a.total:focus-visible { transform: translateY(-2px) rotate(-2deg)
 @media (max-width: 700px) {
   .total { padding-right: 12px; font-size: .95rem; }
   .total-word { display: none; }
+  .say-word { display: none; }
+  .say-btn { width: 46px; justify-content: center; padding: 0; }
   .book-head { font-size: 1.1rem; }
   .book-toggle { gap: 8px; }
   .fold-word { display: none; }

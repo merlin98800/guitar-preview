@@ -456,7 +456,24 @@
   /* Children who cannot read yet hear what a card is: point at it with a mouse, or hold a
      finger on it. Every tap also gives a little squish and a soft pop, as phones have no hover. */
   var SAY_HOLD = 550, sayTimer = 0, held = null;
-  function sayOn() { return MG.store.get('sayNames', true) !== false && MG.voice.can() && MG.voice.on(); }
+  function sayOn() { return MG.store.get('sayNames', false) === true && MG.voice.can() && MG.voice.on(); }
+
+  /* The "Read to me" button at the top turns this on and off. It is off at first. */
+  var READ_HELLO = 'I will read to you! Point at a game to hear its name.';
+  function drawSayButton() {
+    var btn = $('#say-names'), on = MG.store.get('sayNames', false) === true;
+    btn.hidden = !MG.voice.can();
+    btn.setAttribute('aria-pressed', String(on));
+    btn.title = on ? 'Reading to me: tap to stop' : 'Read to me';
+  }
+  $('#say-names').addEventListener('click', function () {
+    var on = MG.store.get('sayNames', false) !== true;
+    MG.store.set('sayNames', on);
+    clearTimeout(sayTimer);
+    if (on) { MG.voice.set(true); MG.voice.speak(READ_HELLO); } else MG.voice.stop();
+    drawSayButton();
+  });
+  drawSayButton();
   function sayLater(target, wait) {
     clearTimeout(sayTimer);
     sayTimer = setTimeout(function () { if (sayOn()) MG.voice.speak(target.getAttribute('data-say')); }, wait);
@@ -472,7 +489,7 @@
     if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) clearTimeout(sayTimer);
   });
 
-  var PRESS = '.tile-card a, .world, .book-tab, .next-up, .just-play a, .total, .book-toggle, .turn, .page-play, #to-book';
+  var PRESS = '.tile-card a, .world, .book-tab, .next-up, .just-play a, .total, .say-btn, .book-toggle, .turn, .page-play, #to-book';
   function pop() {
     if (!MG.audio || !MG.audio.context()) return;
     MG.audio.unlock().then(function (ctx) { MG.audio.tone(420, ctx.currentTime, 0.07, 0.05, 'sine', 760); }).catch(function () { /* no sound */ });
@@ -665,7 +682,6 @@
       el('h3', {}, 'Settings'),
       MG.voice.can() ? toggle('set-voice', 'Read words aloud (tutorials and results)', MG.voice.on(), MG.voice.set) : null,
       MG.voice.can() ? voicePicker() : null,
-      MG.voice.can() ? toggle('set-say-names', 'Say game names when pointing at them or holding a finger on them', MG.store.get('sayNames', true) !== false, function (on) { MG.store.set('sayNames', on); }) : null,
       toggle('set-vibrate', 'Buzz on phones for right and wrong answers', MG.store.get('vibrate', true) !== false, function (on) { MG.store.set('vibrate', on); }),
       el('p', { class: 'note' }, 'Start one game again from the beginning:'),
       resetOne(),

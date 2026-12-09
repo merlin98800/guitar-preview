@@ -154,6 +154,152 @@
     drawAll();
   });
   $('#reset').addEventListener('blur', unsure);
+
+  /* ---------- Grown-ups corner ---------- */
+  /* It opens after holding the button for two seconds, so children do not wander in. */
+  var HOLD = 2000, holdStart = 0, holdFrame = 0;
+  function holdStop() {
+    cancelAnimationFrame(holdFrame);
+    holdStart = 0;
+    $('#grown-ups').style.setProperty('--hold', 0);
+    $('#grown-ups').classList.remove('is-holding');
+  }
+  function holdTick(now) {
+    var p = Math.min(1, (now - holdStart) / HOLD);
+    $('#grown-ups').style.setProperty('--hold', p);
+    if (p >= 1) { holdStop(); openGrown(); return; }
+    holdFrame = requestAnimationFrame(holdTick);
+  }
+  function holdBegin(e) {
+    if (holdStart) return;
+    if (e && e.preventDefault) e.preventDefault();
+    holdStart = performance.now();
+    $('#grown-ups').classList.add('is-holding');
+    holdFrame = requestAnimationFrame(holdTick);
+  }
+  var grownBtn = $('#grown-ups');
+  grownBtn.addEventListener('pointerdown', holdBegin);
+  ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(function (t) { grownBtn.addEventListener(t, holdStop); });
+  grownBtn.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) holdBegin(e); });
+  grownBtn.addEventListener('keyup', function (e) { if (e.key === 'Enter' || e.key === ' ') holdStop(); });
+  grownBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); }); // a long press on phones
+  grownBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if ($('#grown').open) return;
+    grownBtn.setAttribute('data-tip', 'Hold for 2 seconds');
+    setTimeout(function () { grownBtn.removeAttribute('data-tip'); }, 1800);
+  });
+
+  function skillRows() {
+    return MG.SKILLS.slice(1).map(function (s) {
+      var games = MG.GAMES.filter(function (g) { return g.skills.indexOf(s[0]) >= 0; });
+      var got = 0, max = 0;
+      games.forEach(function (g) { got += MG.progress.total(g); max += g.levels.length * 3; });
+      var pct = max ? Math.round(got / max * 100) : 0;
+      return el('li', { class: 'skill-row' },
+        el('span', {}, el('b', {}, s[1]), el('small', {}, games.map(function (g) { return g.name; }).join(', '))),
+        el('span', { class: 'meter', role: 'img', 'aria-label': pct + '%' }, el('i', { style: 'width:' + pct + '%' })),
+        el('small', { class: 'skill-pct' }, got + ' of ' + max + ' ★'));
+    });
+  }
+
+  function gameRows() {
+    return MG.GAMES.map(function (g) {
+      var d = MG.difficulty.info(MG.difficulty.get(g.id)), got = MG.progress.total(g), max = g.levels.length * 3;
+      return el('tr', {}, el('th', { scope: 'row' }, g.name), el('td', {}, d ? d.face + ' ' + d.name : '–'), el('td', {}, got + ' / ' + max + ' ★'));
+    });
+  }
+
+  /* A setting with a switch. */
+  function toggle(id, label, on, set) {
+    var box = el('input', { type: 'checkbox', id: id, role: 'switch', checked: on });
+    box.addEventListener('change', function () { set(box.checked); });
+    return el('label', { class: 'switch-row', for: id }, box, el('span', {}, label));
+  }
+
+  function resetOne() {
+    var pick = el('select', { id: 'reset-game', 'aria-label': 'Game to reset' },
+      el('option', { value: '' }, 'Choose a game…'));
+    MG.GAMES.forEach(function (g) { pick.appendChild(el('option', { value: g.id }, g.name)); });
+    var sure = false, btn = el('button', { type: 'button', class: 'btn small', id: 'reset-game-go' }, 'Reset this game');
+    btn.addEventListener('click', function () {
+      if (!pick.value) { pick.focus(); return; }
+      if (!sure) { sure = true; btn.textContent = 'Tap again to erase its stars'; btn.classList.add('is-sure'); return; }
+      MG.progress.resetGame(pick.value);
+      sure = false;
+      btn.textContent = 'Done!';
+      btn.classList.remove('is-sure');
+      drawAll();
+      fillGrown();
+    });
+    pick.addEventListener('change', function () { sure = false; btn.textContent = 'Reset this game'; btn.classList.remove('is-sure'); });
+    return el('div', { class: 'row reset-one' }, pick, btn);
+  }
+
+  function summaryBits() {
+    var sum = MG.progress.summary(), stickers = 0, levels = 0;
+    MG.GAMES.forEach(function (g) { g.levels.forEach(function (l) { levels++; if (MG.progress.stars(g.id, l)) stickers++; }); });
+    var played = MG.GAMES.filter(function (g) { return MG.progress.total(g) > 0; }).length;
+    var last = byId(MG.store.get('last', ''));
+    return [
+      el('div', {}, el('b', {}, sum.stars + ' / ' + sum.maxStars), el('small', {}, 'stars')),
+      el('div', {}, el('b', {}, stickers + ' / ' + levels), el('small', {}, 'stickers')),
+      el('div', {}, el('b', {}, played + ' / ' + MG.GAMES.length), el('small', {}, 'games with stars')),
+      el('div', {}, el('b', {}, last ? last.name : '–'), el('small', {}, 'last played'))
+    ];
+  }
+
+  function offlineBox() {
+    var status = el('p', { id: 'offline-status' }, 'Checking…');
+    var install = el('button', { type: 'button', class: 'btn small primary', id: 'install-app', hidden: !MG.app.canInstall() }, '📲 Install the app');
+    install.addEventListener('click', function () {
+      MG.app.install().then(function (ok) { install.hidden = true; if (ok) status.textContent = 'Installed. Open it from the home screen.'; });
+    });
+    document.addEventListener('mg-can-install', function () { install.hidden = false; });
+    MG.app.saved().then(function (n) {
+      status.textContent = MG.app.installed() ? 'Opened as an app. ' : '';
+      status.textContent += n
+        ? 'Saved for offline use: ' + n + ' files. Games work without the internet; sounds and pictures are saved the first time they are used.'
+        : 'Not saved for offline use yet. This needs the website (not a file on this computer), and a moment after the first visit.';
+    });
+    return el('div', {}, status,
+      el('p', { class: 'note' }, 'To add it to a phone or tablet home screen: open the browser menu and choose “Add to Home screen” (on iPhone and iPad, use Share, then “Add to Home Screen”).'),
+      install);
+  }
+
+  function fillGrown() {
+    $('#grown-stats').replaceChildren.apply($('#grown-stats'), summaryBits());
+    $('#grown-skills').replaceChildren.apply($('#grown-skills'), skillRows());
+    $('#grown-games').replaceChildren.apply($('#grown-games'), gameRows());
+  }
+
+  function openGrown() {
+    var box = $('#grown');
+    box.replaceChildren(
+      el('button', { type: 'button', class: 'btn small close', 'aria-label': 'Close', onclick: function () { box.close(); } }, '✕'),
+      el('h2', { id: 'grown-title' }, '👪 For grown-ups'),
+      el('p', { class: 'note' }, 'What your child is learning, and settings for this device. Progress is saved only in this browser.'),
+      el('div', { class: 'grown-stats', id: 'grown-stats' }),
+      el('h3', {}, 'Skills'),
+      el('ul', { class: 'skill-list', id: 'grown-skills' }),
+      el('details', { class: 'grown-games' }, el('summary', {}, 'Every game'),
+        el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Game'), el('th', { scope: 'col' }, 'Difficulty'), el('th', { scope: 'col' }, 'Stars'))),
+          el('tbody', { id: 'grown-games' }))),
+      el('h3', {}, 'Settings'),
+      MG.voice.can() ? toggle('set-voice', 'Read words aloud (tutorials and results)', MG.voice.on(), MG.voice.set) : null,
+      toggle('set-vibrate', 'Buzz on phones for right and wrong answers', MG.store.get('vibrate', true) !== false, function (on) { MG.store.set('vibrate', on); }),
+      el('p', { class: 'note' }, 'Start one game again from the beginning:'),
+      resetOne(),
+      el('h3', {}, 'Play without the internet'),
+      offlineBox(),
+      el('div', { class: 'lessons' },
+        el('h3', {}, '🎸 Real guitar lessons'),
+        el('p', {}, 'These games are a start. Guitarlessonslb teaches children and adults to play for real.'),
+        el('a', { class: 'btn primary', id: 'lessons-link', href: MG.LESSONS, target: '_blank', rel: 'noopener' }, 'Find out about lessons')));
+    fillGrown();
+    box.showModal();
+    box.scrollTop = 0;
+  }
   // Show new stars when the browser's Back button restores this page.
   window.addEventListener('pageshow', function (e) { if (e.persisted) drawAll(); });
 

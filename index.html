@@ -9,6 +9,8 @@
 <meta name="description" content="Free games from Guitarlessonslb: play a 3D guitar, build chords, learn rhythm, train your ear and write songs.">
 <meta name="theme-color" content="#4a1d4e">
 <link rel="icon" href="assets/logo-mark.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
@@ -127,12 +129,15 @@
 <footer class="foot"><div class="wrap">
   <p>Stars are saved only on this device.</p>
   <div class="row">
+    <button class="btn small grown-btn" id="grown-ups" type="button" aria-describedby="grown-how"><span aria-hidden="true">👪</span> Grown-ups <i class="hold-ring" aria-hidden="true"></i></button>
+    <span class="sr" id="grown-how">Press and hold for two seconds.</span>
     <a href="lyrics/index.html">Teachers: add song lyrics</a>
     <a href="credits.html">Credits</a>
     <button class="link" id="reset" type="button">Reset my stars</button>
   </div>
 </div></footer>
 <dialog id="pick" aria-labelledby="pick-title"></dialog>
+<dialog id="grown" aria-labelledby="grown-title"></dialog>
 <script>window.MG = { base: "" };</script>
 <script src="shared/ui.js"></script>
 <script src="shared/catalog.js"></script>

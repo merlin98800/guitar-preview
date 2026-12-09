@@ -77,6 +77,7 @@
   function buzz(pattern) {
     // Phones only buzz after the player has tapped the page.
     var tapped = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    if (MG.store.get('vibrate', true) === false) return;
     try { if (navigator.vibrate && tapped) navigator.vibrate(pattern); } catch (e) { /* not on this device */ }
   }
   function cheer(text, box) {
@@ -169,6 +170,48 @@
         list.forEach(run);
       }
     };
+  };
+
+  /* ---------- Works offline, and installs like an app ---------- */
+  var root = document.currentScript ? document.currentScript.src.replace(/shared\/ui\.js.*$/, '') : '';
+  var installer = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installer = e;
+    document.dispatchEvent(new Event('mg-can-install'));
+  });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && root) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register(root + 'sw.js').catch(function () { /* the games still work online */ });
+    });
+  }
+  MG.app = {
+    /* True when opened from the home screen icon. */
+    installed: function () {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    },
+    canInstall: function () { return !!installer; },
+    install: function () {
+      if (!installer) return Promise.resolve(false);
+      var e = installer;
+      installer = null;
+      e.prompt();
+      return e.userChoice.then(function (c) { return c.outcome === 'accepted'; }).catch(function () { return false; });
+    },
+    /* How many files are saved for offline use (0 when none, or not supported). */
+    saved: function () {
+      if (!('serviceWorker' in navigator)) return Promise.resolve(0);
+      return navigator.serviceWorker.getRegistration(root + 'sw.js').then(function (reg) {
+        var w = reg && (reg.active || reg.waiting || reg.installing);
+        if (!w) return 0;
+        return new Promise(function (resolve) {
+          var ch = new MessageChannel();
+          ch.port1.onmessage = function (e) { resolve(e.data.saved || 0); };
+          w.postMessage({ ask: 'saved' }, [ch.port2]);
+          setTimeout(function () { resolve(0); }, 3000);
+        });
+      }).catch(function () { return 0; });
+    }
   };
 
   /* Calls fn when the element's width (not height) changes. */

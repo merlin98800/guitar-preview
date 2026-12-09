@@ -157,7 +157,7 @@
       stats();
       MG.arcade.progress(0, targets, 'Popped 0 of ' + targets);
       frame = requestAnimationFrame(draw);
-    }).catch(function () { MG.say('This game needs sound. Please turn the sound on and press New Round.', 'bad'); });
+    }).catch(function () { MG.say('This game needs sound. Please turn the sound on and press Restart.', 'bad'); });
   }
 
   $('#pop').addEventListener('pointerdown', pop);

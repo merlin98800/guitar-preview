@@ -127,7 +127,7 @@
     window.scrollTo(0, 0);
   }
 
-  /* restart is true when New Round or Play again was pressed. */
+  /* restart is true when Restart or Play again was pressed. */
   function play(level, restart) {
     timers.clear();
     game.stop();
@@ -243,7 +243,10 @@
       row.appendChild(el('button', { type: 'button', class: 'btn primary big', id: 'new-difficulty', onclick: function () { MG.difficulty.ask(game.id); showLevels(); } }, 'Choose a new difficulty'));
     } else again.classList.add('primary');
     row.appendChild(again);
-    if (!finished) row.appendChild(el('button', { type: 'button', class: 'btn small', onclick: showLevels }, 'All levels'));
+    // The result covers the Back button at the top, so the way out is here too.
+    row.appendChild(el('div', { class: 'result-exits' },
+      finished ? null : el('button', { type: 'button', class: 'btn small', id: 'result-levels', onclick: showLevels }, el('span', { 'aria-hidden': 'true' }, '‹ '), 'All levels'),
+      el('a', { class: 'btn small', id: 'result-home', href: MG.base + 'index.html#games' }, el('span', { 'aria-hidden': 'true' }, '🏠 '), 'All games')));
     var text = result.text;
     if (finished) text += ' You finished every ' + MG.difficulty.info(MG.difficulty.get(game.id)).name + ' level!';
     box.replaceChildren(starRow(result.stars, 'big'), el('h2', { id: 'result-title' }, result.title), news(before, result.stars) || '',

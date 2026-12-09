@@ -316,7 +316,7 @@
       build();
       stats();
       frame = requestAnimationFrame(frameFn);
-    }).catch(function () { MG.say('This game needs sound. Please turn the sound on and press New Round.', 'bad'); });
+    }).catch(function () { MG.say('This game needs sound. Please turn the sound on and press Restart.', 'bad'); });
   }
 
   canvas = $('#run');

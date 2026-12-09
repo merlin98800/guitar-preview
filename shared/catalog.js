@@ -148,6 +148,9 @@
   ];
 
   /* A suggested order for beginners. Each step is done once it has a star. */
+  /* The grown-ups corner links here for real lessons. Change it to the booking or contact page. */
+  MG.LESSONS = 'https://guitarlessonslb.com/';
+
   MG.PATH = [
     { game: 'comets', level: 'open', title: 'Learn the open strings' },
     { game: 'rhythm', level: 's1', title: 'Feel the beat' },
@@ -188,6 +191,13 @@
       return !!d && MG.difficulty.levels(p.game, d).indexOf(p.level) < 0;
     },
     played: function (id) { MG.store.set('last', id); },
+    /* Clears one game's stars and difficulty. */
+    resetGame: function (id) {
+      MG.GAMES.filter(function (g) { return g.id === id; }).forEach(function (g) {
+        g.levels.forEach(function (l) { MG.store.set('stars.' + g.id + '.' + l, 0); });
+        MG.store.set('difficulty.' + g.id, '');
+      });
+    },
     reset: function () {
       MG.GAMES.forEach(function (g) {
         g.levels.forEach(function (l) { MG.store.set('stars.' + g.id + '.' + l, 0); });

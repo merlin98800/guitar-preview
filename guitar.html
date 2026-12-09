@@ -9,6 +9,8 @@
 <meta name="description" content="Play a 3D guitar in your browser. Build chords, strum with a band, learn the notes on the neck and train your ear.">
 <meta name="theme-color" content="#4a1d4e">
 <link rel="icon" href="assets/logo-mark.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
@@ -36,7 +38,7 @@
 
 <div class="layer" id="hud" hidden>
   <header class="top">
-    <nav><button class="btn go-back" type="button"><span aria-hidden="true">‹</span> Back</button><button class="btn" id="again" type="button" hidden>New Round</button></nav>
+    <nav><button class="btn go-back" type="button"><span aria-hidden="true">‹</span> Back</button><button class="btn" id="again" type="button" hidden><span aria-hidden="true">🔁</span> Restart</button></nav>
     <div class="track"></div>
     <div id="stats"></div>
     <button class="btn help" type="button" aria-label="How to play" title="How to play">?</button>

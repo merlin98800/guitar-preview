@@ -280,11 +280,12 @@
 
   /* The reading voice: the device's English voices, the most natural first. */
   function voicePicker() {
-    var list = MG.voice.list();
-    if (!list.length) return null;
+    var list = MG.voice.list(), rec = MG.voice.recorded();
+    if (!list.length && !rec) return null;
     var pick = el('select', { id: 'set-voice-name', 'aria-label': 'Reading voice' });
+    if (rec) pick.appendChild(el('option', { value: '', selected: MG.voice.name() === '' }, 'Storyteller (most natural)'));
     list.slice(0, 12).forEach(function (v, i) {
-      pick.appendChild(el('option', { value: v.name, selected: v.name === MG.voice.name() }, v.name.replace(/^Microsoft |^Google /, '') + (i === 0 ? ' (most natural)' : '')));
+      pick.appendChild(el('option', { value: v.name, selected: v.name === MG.voice.name() }, v.name.replace(/^Microsoft |^Google /, '') + (i === 0 && !rec ? ' (most natural)' : ' (this device)')));
     });
     var hear = function () { MG.voice.speak('Hello! Let’s play some music together.'); };
     pick.addEventListener('change', function () { MG.voice.choose(pick.value); hear(); });

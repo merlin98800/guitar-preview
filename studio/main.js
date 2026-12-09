@@ -161,7 +161,7 @@ function openPanel(result) {
         app.button('Play again', () => begin(level), next || nextGame ? '' : 'primary big'),
         app.button('All levels', () => openPanel()))
     );
-    window.MG.voice.speak(result.title + (up ? '. ' + up : ''));
+    window.MG.voice.result(result.title, result.stars, up);
   } else {
     // Choosing a difficulty starts its first level without a star at once.
     const startNext = () => {

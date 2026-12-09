@@ -263,7 +263,7 @@
       up || '', el('p', {}, result.text), row);
     box.showModal();
     if (result.stars) MG.fx.confetti();
-    MG.voice.speak(result.title + (up ? '. ' + up.textContent : ''));
+    MG.voice.result(result.title, result.stars, up ? up.textContent : '');
   }
 
   /* Easy is gentle: a mistake costs no life, the game slows down a little and a missed

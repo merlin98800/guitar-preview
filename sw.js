@@ -6,7 +6,7 @@
    Offline, or when the website takes too long to answer, the saved copy is used. */
 'use strict';
 
-var CACHE = 'mg-offline-2';
+var CACHE = 'mg-offline-3';
 var WAIT = 5000; // ms to wait for the website before using the saved copy (only when there is one)
 var here = new URL('./', self.location.href).href;
 

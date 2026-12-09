@@ -69,13 +69,89 @@
     return String(text)
       .replace(/(\d+)\s*\/\s*(\d+)/g, '$1 of $2')
       .replace(/→/g, ' to ').replace(/×\s*(\d)/g, 'times $1')
+      .replace(/♯/g, ' sharp').replace(/♭/g, ' flat')
       .replace(/[★☆⬆⬇➡▶🔊🔈♪♫✓✕‹›]/g, '')
       .replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '')
       .replace(/\s+/g, ' ').trim();
   }
+  /* ---------- The recorded voice ---------- */
+  /* The sentences the games say are also saved as sound files, read by a natural voice
+     (voice/clips/<key>.mp3, listed in voice/clips.json, made by tools/voice/make-voice.py).
+     A message is played from those files when every sentence in it has one; otherwise
+     (a song name the player typed, for example) the device's own voice reads it.
+     The files are saved for offline play the first time they are heard. */
+  var CLIPS = 'voice/clips/', PAUSE = 220;
+  var RESULT_CHEERS = ['Good try! Let’s play again.', 'You got one star! Well done.', 'Two stars! Great job!', 'Three stars! Amazing!'];
+  var clipBase = document.currentScript ? document.currentScript.src.replace(/shared\/ui\.js.*$/, '') : '';
+  var clipKeys = null, player = null, playing = 0, lastWay = '';
+  /* The file name for a sentence: its words in lower case, then a short hash.
+     tools/voice/make-voice.py makes exactly the same names. */
+  function clipKey(sentence) {
+    var words = sentence.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/'/g, '').replace(/\s+/g, ' ').trim();
+    var h = 0x811c9dc5;
+    for (var i = 0; i < words.length; i++) { h ^= words.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return words ? ('00000000' + h.toString(16)).slice(-8) : '';
+  }
+  function sentences(text) {
+    return (spoken(text).match(/[^.!?…]+[.!?…]*/g) || []).map(function (s) { return s.trim(); })
+      .filter(function (s) { return /[a-z0-9]/i.test(s); });
+  }
+  if (clipBase && window.fetch && window.Audio) {
+    fetch(clipBase + 'voice/clips.json').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (list) { if (list && list.length) { clipKeys = {}; list.forEach(function (k) { clipKeys[k] = true; }); } })
+      .catch(function () { /* no recorded voice: the device reads */ });
+    // Phones only play sound after a tap, so the player is made ready on the first one.
+    var ready = function () {
+      if (player) return;
+      player = new window.Audio();
+      player.preload = 'auto';
+      // A tiny silent sound, so this player may speak later without another tap (iPhone, iPad).
+      player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+      var p = player.play();
+      if (p && p.catch) p.catch(function () { /* allowed later */ });
+    };
+    ['pointerdown', 'keydown', 'touchend'].forEach(function (t) { window.addEventListener(t, ready, { capture: true, passive: true }); });
+  }
+  function recorded() { return !!clipKeys && !MG.store.get('voiceName', ''); }
+  function playClips(keys) {
+    var run = ++playing, at = 0;
+    if (!player) player = new window.Audio();
+    function next() {
+      if (run !== playing || at >= keys.length) return;
+      player.onended = function () { setTimeout(next, PAUSE); };
+      player.onerror = function () { if (run === playing) { playing++; deviceSpeak(rest); } };
+      var rest = keys.slice(at).map(function (k) { return k.text; }).join(' ');
+      player.src = clipBase + CLIPS + keys[at++].key + '.mp3';
+      var p = player.play();
+      if (p && p.catch) p.catch(function () { /* blocked until the next tap */ });
+    }
+    next();
+  }
+  function stopClips() {
+    playing++;
+    if (player) try { player.pause(); } catch (e) { /* nothing playing */ }
+  }
+  function deviceSpeak(text) {
+    if (!talk) return;
+    try {
+      talk.cancel();
+      // One sentence at a time, with the small pause a person makes between them.
+      // (Long sentences can also stop half way in some browsers.)
+      sentences(text).forEach(function (part) {
+        var u = new window.SpeechSynthesisUtterance(part);
+        if (theVoice) u.voice = theVoice;
+        u.lang = theVoice ? theVoice.lang : 'en-US';
+        // Natural voices sound best at their own pitch; a little slower is easier for children.
+        u.rate = theVoice && voiceScore(theVoice) >= 60 ? 0.95 : 0.9;
+        u.pitch = 1;
+        talk.speak(u);
+      });
+    } catch (e) { /* no voice on this device */ }
+  }
+
   MG.voice = {
-    can: function () { return !!talk; },
-    on: function () { return !!talk && voiceOn; },
+    can: function () { return !!talk || !!clipKeys; },
+    on: function () { return MG.voice.can() && voiceOn; },
     set: function (on) {
       voiceOn = !!on;
       MG.store.set('voice', voiceOn);
@@ -83,32 +159,42 @@
     },
     /* The English voices on this device, the most natural first. */
     list: function () { return voiceList.slice(); },
-    name: function () { return theVoice ? theVoice.name : ''; },
+    /* '' means the recorded voice (when there is one). */
+    name: function () { return recorded() ? '' : theVoice ? theVoice.name : ''; },
+    recorded: function () { return !!clipKeys; },
+    /* How the last message was read: 'recorded' or 'device' (for the tests). */
+    way: function () { return lastWay; },
+    cheers: RESULT_CHEERS,
     choose: function (name) {
       MG.store.set('voiceName', name);
       findVoice();
     },
+    /* The sound file name for one sentence (used by the tests and the voice maker). */
+    key: function (sentence) { return clipKey(spoken(sentence)); },
+    sentences: sentences,
     speak: function (text) {
       if (!MG.voice.on() || !text) return;
-      try {
-        talk.cancel();
-        // One sentence at a time, with the small pause a person makes between them.
-        // (Long sentences can also stop half way in some browsers.)
-        var parts = spoken(text).match(/[^.!?]+[.!?]*/g) || [];
-        parts.forEach(function (part) {
-          part = part.trim();
-          if (!part) return;
-          var u = new window.SpeechSynthesisUtterance(part);
-          if (theVoice) u.voice = theVoice;
-          u.lang = theVoice ? theVoice.lang : 'en-US';
-          // Natural voices sound best at their own pitch; a little slower is easier for children.
-          u.rate = theVoice && voiceScore(theVoice) >= 60 ? 0.95 : 0.9;
-          u.pitch = 1;
-          talk.speak(u);
-        });
-      } catch (e) { /* no voice on this device */ }
+      MG.voice.stop();
+      var keys = sentences(text).map(function (s) { return { text: s, key: clipKey(s) }; });
+      if (!keys.length) return;
+      if (MG.voice.has(text)) { lastWay = 'recorded'; playClips(keys); }
+      else { lastWay = 'device'; deviceSpeak(text); }
     },
-    stop: function () { if (talk) try { talk.cancel(); } catch (e) { /* nothing to stop */ } }
+    /* True when the recorded voice can say all of this. */
+    has: function (text) {
+      var s = sentences(text);
+      return recorded() && s.length > 0 && s.every(function (x) { return clipKeys[clipKey(x)]; });
+    },
+    /* Reads a result. A title full of numbers ("You popped 17 of 24") has no recording,
+       so the recorded voice cheers for the stars instead; the title is still on the screen. */
+    result: function (title, stars, up) {
+      var say = MG.voice.has(title) || !recorded() ? title : RESULT_CHEERS[Math.max(0, Math.min(3, stars || 0))];
+      MG.voice.speak(say + (up ? '. ' + up : ''));
+    },
+    stop: function () {
+      stopClips();
+      if (talk) try { talk.cancel(); } catch (e) { /* nothing to stop */ }
+    }
   };
 
   /* ---------- The message line ---------- */

@@ -13,6 +13,8 @@
   }
 
   var game = null, current = null, timers = MG.makeTimers();
+  /* What was played in this round, for the recap on the result: [{ text, good, replay }] */
+  var heard = [];
 
   /* The level to play now: the first open level without a star, from the chosen difficulty on. */
   function nextLevel() {
@@ -48,6 +50,7 @@
     current = level;
     MG.streak.reset();
     MG.voice.stop();
+    heard = [];
     MG.progress.played(game.id);
     MG.difficulty.follow(game.id, level.id);
     // This runs from a tap, so it is the moment to allow sound.
@@ -100,8 +103,11 @@
     });
     showLevels();
     // From the main page (#go), the game starts at once: one tap from the card to playing.
-    var go = location.hash === '#go' && MG.difficulty.get(game.id) && nextLevel();
-    if (location.hash === '#go') history.replaceState(null, '', location.pathname + location.search);
+    // A lesson of the course (#play=level) starts that level, even one not reached yet.
+    var asked = (location.hash.match(/^#play=([\w-]+)$/) || [])[1];
+    var go = asked ? game.levels.filter(function (l) { return l.id === asked; })[0] || null
+      : location.hash === '#go' && MG.difficulty.get(game.id) && nextLevel();
+    if (location.hash === '#go' || asked) history.replaceState(null, '', location.pathname + location.search);
     MG.guide.firstTime(go ? function () { autoStart(go); } : null);
   }
 
@@ -174,10 +180,25 @@
       el('button', { type: 'button', class: 'btn small', id: 'result-levels', onclick: showLevels }, el('span', { 'aria-hidden': 'true' }, '‹ '), 'All levels'),
       el('a', { class: 'btn small', id: 'result-home', href: MG.base + 'index.html#games' }, el('span', { 'aria-hidden': 'true' }, '🏠 '), 'All games')));
     box.replaceChildren(starRow(result.stars, 'big'), el('h2', { id: 'result-title' }, result.title), news(before, result.stars) || '',
-      up || '', el('p', {}, result.text), row);
+      up || '', el('p', {}, result.text), recap(), row);
     box.showModal();
     if (result.stars) MG.fx.confetti();
     MG.voice.result(result.title, result.stars, up ? up.textContent : '');
+  }
+
+  /* "What you heard": every sound of the round, named, with a button to hear it again. */
+  function recap() {
+    if (!heard.length) return '';
+    var list = heard.slice(), ol = el('ol');
+    list.forEach(function (h, i) {
+      ol.appendChild(el('li', { class: h.good ? 'is-right' : 'is-wrong' },
+          el('span', { class: 'recap-mark', 'aria-label': h.good ? 'right' : 'wrong' }, h.good ? '✓' : '✕'),
+          el('span', { class: 'recap-text' }, h.text),
+          h.replay ? el('button', { type: 'button', class: 'btn small recap-play', 'aria-label': 'Hear number ' + (i + 1) + ' again',
+            onclick: function () { MG.audio.unlock().then(h.replay).catch(function () {}); } }, '🔊') : null));
+    });
+    return el('details', { class: 'recap', id: 'recap' },
+      el('summary', {}, '🎧 What you heard (' + list.filter(function (h) { return h.good; }).length + ' of ' + list.length + ' right)'), ol);
   }
 
   /* Easy is gentle: a mistake costs no life, the game slows down a little and a missed
@@ -205,6 +226,9 @@
       return MG.progress.save(game.id, level, stars) > before;
     },
     gentle: gentle,
+    /* Remembers one sound of the round for the recap: what it was, if the answer was right,
+       and how to play it again. */
+    heard: function (text, good, replay) { heard.push({ text: text, good: !!good, replay: replay || null }); },
     gentleStars: gentleStars,
     /* Hearts for the stats, or nothing in a gentle round. */
     hearts: function (lives, max) {

@@ -158,6 +158,62 @@
     a.setAttribute('data-say', sayText(next.why, sayText(game.name)));
   }
 
+  /* ---------- Age groups ---------- */
+  /* Kids keep the cartoon page. Teens get a stage look and Expert levels. Adults get a calm
+     look, and the big button leads to their next lesson in the course. */
+  var AGE_TEXT = {
+    kids: { title: ['Learn guitar ', 'by playing!'], fun: 'Quick, fun music games for young players.' },
+    teens: { title: ['Level up your ', 'music skills.'], fun: 'Ear training, rhythm and chords. Try the Expert levels!' },
+    adults: { title: ['Learn guitar, ', 'step by step.'], fun: 'Ear training, rhythm and theory games. Expert levels go furthest.' }
+  };
+  function drawAge() {
+    var t = AGE_TEXT[MG.age] || AGE_TEXT.kids;
+    $('#hero-title').replaceChildren(t.title[0], el('em', {}, t.title[1]));
+    $('#panel-fun .group-note').textContent = t.fun;
+    $('#nav-course').hidden = MG.age !== 'adults' || !MG.course.lessons().length;
+    var age = MG.AGES.filter(function (a) { return a.id === MG.age; })[0];
+    var sw = $('#age-switch');
+    sw.hidden = !!MG.user;
+    if (!MG.user) sw.replaceChildren(el('span', { 'aria-hidden': 'true' }, age.face + ' '), 'Playing as: ' + age.name + ' (' + age.range + ') · Change');
+  }
+  /* Who is playing? Asked once on a copy of the site without accounts; on the game server
+     the admin sets each player's age group. */
+  function askAge(first) {
+    var box = $('#ages');
+    box.replaceChildren(
+      first ? '' : el('button', { type: 'button', class: 'btn small close', 'aria-label': 'Close', onclick: function () { box.close(); } }, '✕'),
+      el('h2', { id: 'ages-title' }, 'Who is playing?'),
+      el('p', { class: 'note' }, 'The games, the look and the levels change with the age group. You can change it later at the bottom of the page.'),
+      MG.AGES.reduce(function (row, a) {
+        row.appendChild(el('button', { type: 'button', class: 'age-card is-' + a.id + (a.id === MG.age && !first ? ' is-on' : ''), 'data-age': a.id,
+          onclick: function () { MG.setAge(a.id); location.reload(); } },
+          el('span', { class: 'age-face', 'aria-hidden': 'true' }, a.face), el('b', {}, a.name), el('small', {}, a.range), el('span', {}, a.about)));
+        return row;
+      }, el('div', { class: 'age-cards' })));
+    if (first) box.addEventListener('cancel', function (e) { e.preventDefault(); });
+    box.showModal();
+  }
+  $('#age-switch').addEventListener('click', function () { askAge(false); });
+
+  /* Adults: the big button is the next lesson of the course. */
+  function drawCourse() {
+    if (MG.age !== 'adults') return;
+    var all = MG.course.lessons(), now = MG.course.next();
+    if (!all.length) return;
+    var a = $('#main-action'), done = all.filter(MG.course.done).length;
+    a.href = 'course.html' + (now ? '#lesson-' + now.lesson.id : '');
+    a.onclick = null;
+    a.className = 'next-up is-course is-ocean';
+    $('#next-why').textContent = now ? 'Your course · Lesson ' + now.n + ' of ' + all.length : 'Your course is complete!';
+    $('#next-name').textContent = now ? now.lesson.title : 'Review any lesson';
+    $('#next-level').textContent = (now ? now.unit.title + ' · ' : '') + done + ' of ' + all.length + ' lessons done';
+    var p = (now || all[0]).practice[0];
+    $('#next-art').innerHTML = MG.levelArt(p[0], p[1]);
+    a.setAttribute('aria-label', $('#next-why').textContent + ': ' + $('#next-name').textContent + '. Open the course');
+    a.removeAttribute('data-say');
+    $('.next-go').firstChild.textContent = now ? '▶ Start lesson' : '▶ Open the course';
+  }
+
   /* A first-time player has a hand pointing at the Play button until they play something. */
   function drawHand() {
     var fresh = !MG.store.get('last', '') && !MG.progress.summary().stars;
@@ -443,9 +499,58 @@
     page = won[0].split('/')[0];
   }
 
+  /* ---------- The player (on the game server) ---------- */
+  function drawPlayer() {
+    var user = MG.user;
+    $('#hello').hidden = !user;
+    $('#who').hidden = !user;
+    if (!user) return;
+    $('#hello').textContent = 'Hi, ' + user.name + '!';
+    $('#saved-where').textContent = user.role === 'admin' ? 'Logged in as the admin.' : 'Your stars are saved in your account.';
+    $('#who').replaceChildren(
+      el('span', {}, 'Playing as ', el('b', {}, user.name)),
+      user.role === 'admin' ? el('a', { href: 'admin.html', id: 'manage-users' }, '👑 Manage users') : null,
+      el('button', { type: 'button', class: 'link', id: 'log-out', onclick: function () { if (MG.account) MG.account.logout(); } }, 'Log out'));
+    // Free play the admin has not opened for this player
+    [['play-strum', 'play-guitar'], ['play-piano', 'play-piano'], ['play-3d', 'play-3d']].forEach(function (x) {
+      $('#' + x[0]).hidden = !MG.allowed(x[1]);
+    });
+    $('.just-play').hidden = !$$('.just-play a').some(function (a) { return !a.hidden; });
+  }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+
+  /* A short message at the bottom of the screen. */
+  function toast(text) {
+    var t = $('#toast');
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.hidden = true; }, 4000);
+  }
+  if (location.hash === '#not-open') {
+    toast('🔒 That game is not open for you. Ask your teacher or parent.');
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  /* A player with no games at all sees a message instead of the games. */
+  function drawEmpty() {
+    var none = !MG.GAMES.length;
+    document.body.classList.toggle('no-games', none);
+    if (!none) return false;
+    $('#games').replaceChildren(el('h2', { class: 'section-title', 'data-icon': '🔒' }, 'No games yet'),
+      el('p', { class: 'group-note' }, 'No games are open for you yet. Ask your teacher or parent to open some.'));
+    $('#stickers').hidden = true;
+    $('.next-up').hidden = true;
+    return true;
+  }
+
   function drawAll() {
+    drawPlayer();
+    drawAge();
+    if (drawEmpty()) return;
     next = upNext();
     drawNext();
+    drawCourse();
     drawGames();
     drawProgress();
     drawStickers();
@@ -684,8 +789,8 @@
       MG.voice.can() ? voicePicker() : null,
       toggle('set-vibrate', 'Buzz on phones for right and wrong answers', MG.store.get('vibrate', true) !== false, function (on) { MG.store.set('vibrate', on); }),
       el('p', { class: 'note' }, 'Start one game again from the beginning:'),
-      resetOne(),
-      resetAll(),
+      MG.user && !MG.user.canReset ? el('p', { class: 'note' }, 'Resetting stars is turned off for this player.') : resetOne(),
+      MG.user && !MG.user.canReset ? null : resetAll(),
       el('details', { class: 'first-steps' }, el('summary', {}, el('h3', { id: 'path-title' }, MG.progress.summary().next ? 'Guitar first steps' : 'Guitar first steps: all done!')),
         el('p', { class: 'note' }, 'A suggested order for learning the guitar with these games.'), pathList()),
       el('h3', {}, 'Play without the internet'),
@@ -702,8 +807,12 @@
   // Show new stars when the browser's Back button restores this page.
   window.addEventListener('pageshow', function (e) { if (e.persisted) { celebrate(); drawAll(); } });
 
-  celebrate();
+  // Progress brought from the server (from another device) shows at once.
+  document.addEventListener('mg-synced', function () { drawAll(); });
+
+  if (MG.GAMES.length) celebrate();
   drawAll();
+  if (!MG.ageChosen) askAge(true);
   // A fresh visit opens the book only if it was left open (new stickers open it anyway).
-  foldBook(MG.store.get('bookOpen', false) === true || $('#new-stickers').open, true);
+  if (MG.GAMES.length) foldBook(MG.store.get('bookOpen', false) === true || $('#new-stickers').open, true);
 })();

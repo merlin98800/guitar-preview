@@ -1,0 +1,131 @@
+/* The looks for each age group. The <html> element has age-kids, age-teens or age-adults
+   (set in ui.js). Kids keep the cartoon look of styles.css; this file changes it for
+   teens (a dark stage, neon colours, sharper shapes) and adults (calm, light and plain). */
+
+/* ---------- Shared by both: no cartoon face, no reading button, no pointing hand ---------- */
+.age-teens .mascot .face, .age-adults .mascot .face { display: none; }
+.age-teens .say-btn, .age-adults .say-btn,
+.age-teens .point-hand, .age-adults .point-hand { display: none !important; }
+.age-teens .cloud, .age-adults .cloud { display: none; }
+
+/* ---------- Teens: a stage at night ---------- */
+.age-teens {
+  --display: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 16px;
+  --edge: 2px solid var(--ink);
+  --neon: #22d3ee;
+  --neon-2: #a855f7;
+}
+.age-teens body {
+  background:
+    radial-gradient(circle at 12% 0, rgb(168 85 247 / .35), transparent 42%),
+    radial-gradient(circle at 92% 18%, rgb(34 211 238 / .25), transparent 40%),
+    linear-gradient(rgb(255 255 255 / .035) 1px, transparent 1px) 0 0 / 100% 40px,
+    #140f2b;
+  background-attachment: fixed;
+}
+.age-teens h1, .age-teens h2, .age-teens h3 { font-weight: 900; letter-spacing: -.01em; }
+.age-teens .bar { background: #0d0920; border-bottom: 2px solid rgb(34 211 238 / .5); }
+.age-teens .hero { background: linear-gradient(120deg, #241450, #0d2d45); border-bottom: 2px solid rgb(34 211 238 / .5); }
+.age-teens .hero h1 { color: #fff; -webkit-text-stroke: 0; text-shadow: 0 0 24px rgb(168 85 247 / .6); }
+.age-teens .hero h1 em { background: linear-gradient(90deg, var(--neon), var(--neon-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.age-teens .hello { color: #b9f3ff; }
+.age-teens .mascot .sunburst { opacity: .25; filter: hue-rotate(160deg); }
+.age-teens .mascot .buddy { filter: drop-shadow(0 0 18px rgb(34 211 238 / .55)); }
+/* Text that sits on the dark background */
+.age-teens .section-title, .age-teens .group-note, .age-teens .chooser > h2, .age-teens .chooser > h3,
+.age-teens .chooser-note, .age-teens .foot { color: #efe7ff; }
+.age-teens .group-note, .age-teens .chooser-note { color: #b8a9d9; }
+.age-teens .section-title::before { border-color: var(--neon); background: #1d1540; box-shadow: 0 0 14px rgb(34 211 238 / .45); }
+/* Cards: dark glass with a neon edge */
+.age-teens .tile-card a, .age-teens .world, .age-teens .sticker-book, .age-teens .next-up {
+  border-color: rgb(34 211 238 / .55); background: #1c1538; color: #f3edff; box-shadow: 0 0 0 1px rgb(168 85 247 / .25), 0 10px 24px rgb(0 0 0 / .35);
+}
+.age-teens .tile-card .about, .age-teens .tile-card small, .age-teens .world small, .age-teens .next-up small,
+.age-teens .next-up #next-level, .age-teens .book-name small { color: #c7b9e8; }
+.age-teens .tile-card a:hover, .age-teens .tile-card a:focus-visible, .age-teens .tile-card:nth-child(even) a:hover {
+  transform: translateY(-4px); box-shadow: 0 0 0 2px var(--neon), 0 14px 30px rgb(34 211 238 / .2);
+}
+.age-teens .tile-card .art { border-color: rgb(34 211 238 / .4); }
+.age-teens .tile-card .meter, .age-teens .meter { background: #2c2350; border-color: #4b3d7a; }
+.age-teens .world[aria-selected=true] { background: linear-gradient(120deg, #6d28d9, #0e7490); color: #fff; }
+.age-teens .world .w-icon { border-color: var(--neon); background: #2a1f52; }
+.age-teens .next-up:hover, .age-teens .next-up:focus-visible { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--neon), 0 16px 30px rgb(34 211 238 / .25); }
+.age-teens .next-go { background: linear-gradient(90deg, var(--neon), var(--neon-2)); color: #0d0920; border-color: transparent; }
+.age-teens .btn.primary { background: linear-gradient(90deg, var(--neon), var(--neon-2)); border-color: #0d0920; color: #0d0920; }
+.age-teens .btn.primary:hover { background: linear-gradient(90deg, #67e8f9, #c084fc); }
+.age-teens .total { background: #1c1538; color: #fff; border-color: var(--neon); }
+.age-teens .sticker-book .book-toggle, .age-teens .sticker-book .book-name { color: #f3edff; }
+.age-teens .sticker-count, .age-teens .fold-btn, .age-teens .tile-card .today, .age-teens .tile-card .badge { color: var(--ink); }
+.age-teens .foot { background: #0d0920; border-top: 2px solid rgb(34 211 238 / .4); }
+/* Games: the level cards and scenes stay bright, on the dark stage */
+.age-teens .banner { border-color: rgb(34 211 238 / .6); box-shadow: 0 0 0 1px rgb(168 85 247 / .3), 0 12px 30px rgb(0 0 0 / .35); }
+.age-teens .tier { border-color: rgb(34 211 238 / .45); }
+.age-teens .feedback { border-color: rgb(34 211 238 / .6); }
+.age-teens .tier[data-tier=expert] { background: linear-gradient(135deg, #2a1f52, #123a52); color: #fff; }
+.age-teens .tier[data-tier=expert] .tier-name { color: #fff; }
+
+/* ---------- Adults: calm and plain ---------- */
+.age-adults {
+  --display: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 14px;
+  --edge: 1px solid #d8ccd8;
+  --lift: 0 1px 3px rgb(58 18 64 / .12);
+}
+.age-adults body { background: #f6f3f0; }
+.age-adults h1, .age-adults h2, .age-adults h3 { font-weight: 800; letter-spacing: -.01em; }
+.age-adults .hero { background: var(--plum); border-bottom: 0; }
+.age-adults .hero .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 28px 32px; }
+.age-adults .hero h1 { color: #fff; -webkit-text-stroke: 0; text-shadow: none; font-size: clamp(2rem, 1.4rem + 2.2vw, 3.2rem); }
+.age-adults .hero h1 em { color: var(--peach); }
+.age-adults .mascot { display: none; }
+.age-adults .btn, .age-adults .btn:hover { box-shadow: 0 1px 2px rgb(58 18 64 / .15); transform: none; }
+.age-adults .btn:active { transform: translateY(1px); }
+.age-adults .btn.primary { background: var(--plum-2); color: #fff; border-color: var(--plum-2); }
+.age-adults .btn.primary:hover { background: var(--plum); }
+.age-adults .tile-card a:hover, .age-adults .tile-card a:focus-visible, .age-adults .tile-card:nth-child(even) a:hover {
+  transform: translateY(-2px); box-shadow: 0 6px 18px rgb(58 18 64 / .14);
+}
+.age-adults .tile-card .art { background-image: none; }
+.age-adults .world { box-shadow: none; }
+.age-adults .world[aria-selected=true] { transform: none; box-shadow: none; }
+.age-adults .world .w-icon, .age-adults .section-title::before { border-color: #d8ccd8; background: #f3ebf4; }
+.age-adults .next-up { max-width: 620px; border: 0; box-shadow: 0 8px 24px rgb(0 0 0 / .22); }
+.age-adults .next-up:hover, .age-adults .next-up:focus-visible { transform: translateY(-2px); box-shadow: 0 12px 28px rgb(0 0 0 / .28); }
+.age-adults .next-go { background: var(--plum-2); color: #fff; border-color: var(--plum-2); }
+.age-adults .total { background: #fff; color: var(--ink); }
+.age-adults .sticker-book { box-shadow: var(--lift); }
+.age-adults .foot { border-top: 0; }
+.age-adults .feedback { border-color: #d8ccd8; }
+.age-adults .banner, .age-adults .level, .age-adults .diff, .age-adults .diff-bar, .age-adults .tier, .age-adults #result,
+.age-adults .scene, .age-adults .string-pad, .age-adults .food, .age-adults .pick {
+  border-width: 1px; border-color: #d8ccd8; box-shadow: 0 1px 3px rgb(58 18 64 / .12);
+}
+.age-adults .game-parrot .strings { border: 0; }
+.age-adults #result h2 { font-size: 2rem; }
+.age-adults .mascot .buddy, .age-adults .hero * { animation: none !important; }
+
+/* ---------- "Who is playing?" (copies of the site without accounts) ---------- */
+#ages { width: min(760px, calc(100vw - 32px)); padding: clamp(20px, 4vw, 34px); border: var(--edge); border-radius: 26px; background: var(--card); color: var(--ink); }
+#ages::backdrop { background: rgb(43 26 79 / .7); }
+#ages h2 { margin-bottom: 8px; }
+.age-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.age-card { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 18px 12px; border: 3px solid var(--ink); border-radius: 22px; background: #fff; color: var(--ink);
+  font: inherit; text-align: center; cursor: pointer; box-shadow: 0 5px 0 var(--ink); transition: transform .1s; }
+.age-card:hover { transform: translateY(-3px); }
+.age-card .age-face { font-size: 2.8rem; line-height: 1.2; }
+.age-card b { font: 800 1.4rem var(--display); }
+.age-card small { font-weight: 800; color: var(--ink-2); }
+.age-card span:last-child { font-size: .92rem; color: var(--ink-2); }
+.age-card.is-kids { background: #fff4d6; }
+.age-card.is-teens { background: linear-gradient(135deg, #2a1f52, #123a52); color: #fff; }
+.age-card.is-teens small, .age-card.is-teens span:last-child { color: #cfe9ff; }
+.age-card.is-adults { background: #f6f3f0; }
+.age-card.is-on { outline: 4px solid var(--ocean); outline-offset: 3px; }
+.age-switch { font-size: .95rem; }
+@media (max-width: 640px) {
+  .age-cards { grid-template-columns: minmax(0, 1fr); }
+  .age-card { grid-template-columns: auto 1fr; justify-items: start; text-align: left; column-gap: 12px; padding: 12px 14px; }
+  .age-card .age-face { grid-row: span 3; font-size: 2.4rem; }
+}
+.age-teens .game-snake #beats-left { color: #efe7ff; }

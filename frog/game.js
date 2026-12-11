@@ -1,30 +1,50 @@
-/* Frog Pond Pitch: hear two notes, then tap the lily pad that shows where the second note went. */
+/* Frog Pond Pitch: hear two notes, then tap the lily pad that shows where the second note went.
+   Every answer names the interval that played ("C up to G is a perfect fifth").
+   Expert levels (teens and adults): name the interval, then the kind of chord. */
 (function () {
   'use strict';
-  var MG = window.MG, $ = MG.$, el = MG.el;
+  var MG = window.MG, $ = MG.$, el = MG.el, T = MG.theory;
   var ROUNDS = 10;
 
-  /* How far apart the two notes are, in semitones. same is the chance of the same note twice. */
+  /* How far apart the two notes are, in semitones. same is the chance of the same note twice.
+     Expert levels have a kind instead, and lily pads with names. */
   var LEVELS = {
     leaps: { low: 7, high: 12, same: 0 },
     bounce: { low: 5, high: 9, same: 0 },
     steps: { low: 2, high: 5, same: 0 },
     stay: { low: 3, high: 7, same: 0.25 },
     same: { low: 1, high: 3, same: 0.25 },
-    tiny: { low: 1, high: 2, same: 0.3 }
+    tiny: { low: 1, high: 2, same: 0.3 },
+    intervals: { kind: 'interval', pool: [3, 4, 5, 7, 9, 12] },
+    triads: { kind: 'chord', pool: ['major', 'minor', 'dim', 'aug'] },
+    sevenths: { kind: 'chord', pool: ['maj7', 'dom7', 'min7', 'half'] }
   };
   var PADS = {
     higher: { x: 72, y: 24, text: 'Higher ⬆' },
     same: { x: 74, y: 54, text: 'Same ➡' },
     lower: { x: 72, y: 82, text: 'Lower ⬇' }
   };
+  // Four named lily pads, two by two, for the Expert levels
+  var SPOTS = [{ x: 56, y: 27 }, { x: 83, y: 27 }, { x: 56, y: 74 }, { x: 83, y: 74 }];
   var HOME = { x: 20, y: 56 };
+  var ROOTS = ['C', 'D', 'E♭', 'E', 'F', 'G', 'A', 'B♭'];
+  var SHORT = { 3: 'Minor 3rd', 4: 'Major 3rd', 5: 'Perfect 4th', 7: 'Perfect 5th', 9: 'Major 6th', 12: 'Octave',
+    major: 'Major', minor: 'Minor', dim: 'Diminished', aug: 'Augmented', maj7: 'Major 7', dom7: 'Dominant 7', min7: 'Minor 7', half: 'Half-dim. 7' };
 
   function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 
-  /* Returns { first, second, answer }: midi notes, and 'higher', 'lower' or 'same'. */
+  /* Returns { first, second, answer } with midi notes and 'higher', 'lower' or 'same';
+     on Expert levels { notes, answer, choices, root, kind }. */
   function makeRound(levelId) {
     var L = LEVELS[levelId];
+    if (L.kind) {
+      var answer = MG.pick(L.pool);
+      var others = MG.shuffle(L.pool.filter(function (x) { return x !== answer; })).slice(0, 3);
+      var choices = [answer].concat(others).sort(function (a, b) { return L.pool.indexOf(a) - L.pool.indexOf(b); });
+      var root = MG.pick(ROOTS), base = 57 + ((T.pc(root) - 9 + 12) % 12); // from A3 up to G♯4
+      var notes = L.kind === 'interval' ? [base, base + answer] : T.CHORDS[answer].steps.map(function (s) { return base + s[0]; });
+      return { kind: L.kind, root: root, notes: notes, answer: String(answer), choices: choices.map(String) };
+    }
     var first = rand(57, 69);
     var size = Math.random() < L.same ? 0 : rand(L.low, L.high);
     var dir = Math.random() < 0.5 ? 1 : -1;
@@ -32,8 +52,14 @@
     if (second < 52 || second > 86) { dir = -dir; second = first + dir * size; }
     return { first: first, second: second, answer: size === 0 ? 'same' : dir > 0 ? 'higher' : 'lower' };
   }
+  /* What played, in words: "C up to G is a perfect fifth." or "That was C minor: C, E♭, G." */
+  function describe(r) {
+    if (r.kind === 'interval') return T.describe(r.notes[0], r.notes[1]);
+    if (r.kind === 'chord') return 'That was ' + T.chordName(r.root, r.answer) + ': ' + T.chordNotes(r.root, r.answer).join(', ') + '.';
+    return T.describe(r.first, r.second);
+  }
   function starsFor(right) { return right >= 9 ? 3 : right >= 7 ? 2 : right >= 5 ? 1 : 0; }
-  MG.frog = { LEVELS: LEVELS, makeRound: makeRound, starsFor: starsFor, ROUNDS: ROUNDS, current: function () { return round; } };
+  MG.frog = { LEVELS: LEVELS, makeRound: makeRound, describe: describe, starsFor: starsFor, ROUNDS: ROUNDS, current: function () { return round; } };
 
   var level = null, round = null, played = 0, right = 0, piano = null;
 
@@ -46,39 +72,61 @@
     setTimeout(function () { n.remove(); }, 1100);
   }
 
+  /* Where each answer's lily pad is. */
+  function spot(kind) {
+    if (round && round.choices) return SPOTS[round.choices.indexOf(kind)];
+    return PADS[kind];
+  }
+
   function drawPads() {
     var home = el('div', { class: 'pad home', 'aria-hidden': 'true' });
     place(home, HOME);
-    var kinds = LEVELS[level.id].same > 0 ? ['higher', 'same', 'lower'] : ['higher', 'lower'];
+    var named = !!round.choices;
+    var kinds = named ? round.choices : LEVELS[level.id].same > 0 ? ['higher', 'same', 'lower'] : ['higher', 'lower'];
     $('#pads').replaceChildren.apply($('#pads'), [home].concat(kinds.map(function (k) {
-      var pad = el('button', { type: 'button', class: 'pad', 'data-answer': k, disabled: true, onclick: function () { answer(k); } },
-        el('span', {}, PADS[k].text));
-      place(pad, PADS[k]);
+      var pad = el('button', { type: 'button', class: 'pad' + (named ? ' is-word' : ''), 'data-answer': k, disabled: true, onclick: function () { answer(k); } },
+        el('span', {}, named ? SHORT[k] : PADS[k].text));
+      place(pad, spot(k));
       return pad;
     })));
   }
 
   function setPads(on) { document.querySelectorAll('#pads button').forEach(function (b) { b.disabled = !on; }); }
 
-  /* Plays both notes. The pads open once the second note starts. */
+  /* Plays a round's sound: two notes one after the other; a chord as a broken chord, then
+     all together. Returns the seconds it takes. */
+  function sound(r) {
+    var ctx = MG.audio.context();
+    if (!ctx) return 0;
+    var t = ctx.currentTime + 0.15;
+    if (!r.kind) {
+      MG.audio.playPitch('piano', r.first, t, 0.6);
+      MG.audio.playPitch('piano', r.second, t + 0.85, 0.7);
+      return 1;
+    }
+    var gap = 0.55;
+    r.notes.forEach(function (m, i) { MG.audio.playPitch('piano', m, t + i * gap, 0.9); });
+    var all = t + r.notes.length * gap + 0.15;
+    r.notes.forEach(function (m) { MG.audio.playPitch('piano', m, all, 1.6); });
+    return r.notes.length * gap + 0.3;
+  }
+
+  /* Plays the round. The pads open once the last note starts. */
   function listen() {
     if (!round) return;
     MG.audio.stopAll();
-    var ctx = MG.audio.context();
-    if (!ctx) return;
-    var t = ctx.currentTime + 0.15;
-    MG.audio.playPitch('piano', round.first, t, 0.6);
-    MG.audio.playPitch('piano', round.second, t + 0.85, 0.7);
+    if (!MG.audio.context()) return;
+    var secs = sound(round);
     floatNote(HOME);
     var r = round;
     MG.arcade.later(function () {
       if (round !== r) return;
-      floatNote({ x: 58, y: 54 });
+      floatNote({ x: 40, y: 54 });
       if (!r.done) {
         setPads(true);
-        MG.say('Did the note go up or down? Tap a lily pad!');
+        MG.say(!r.kind ? 'Did the note go up or down? Tap a lily pad!' : r.kind === 'interval' ? 'Which interval was it? Tap a lily pad!' : 'Which kind of chord was it? Tap a lily pad!');
       }
-    }, 1000);
+    }, Math.round(secs * 1000));
   }
 
   function stats() {
@@ -97,7 +145,7 @@
     drawPads();
     $('#next').hidden = true;
     stats();
-    MG.say('Listen to the two notes…');
+    MG.say(round.kind === 'chord' ? 'Listen to the chord…' : 'Listen to the two notes…');
     (piano || Promise.resolve()).then(function () { listen(); });
   }
 
@@ -108,12 +156,13 @@
     var good = kind === round.answer;
     var frog = $('#frog');
     var pad = $('#pads [data-answer="' + kind + '"]');
-    place(frog, PADS[kind]);
+    place(frog, spot(kind));
     frog.classList.add('is-jumping');
     played++;
     if (good) right++;
+    var r = round, what = describe(r);
+    MG.arcade.heard(what, good, function () { MG.audio.stopAll(); sound(r); });
     MG.audio.tone(good ? 520 : 300, 0, 0.18, 0.2, 'sine', good ? 900 : 160);
-    var r = round;
     MG.arcade.later(function () {
       if (round !== r) return;
       frog.classList.remove('is-jumping');
@@ -122,14 +171,14 @@
         pad.classList.add('is-right');
         MG.fx.burst(pad, '#fff6a0', 26);
         MG.audio.feedback(true);
-        MG.say(MG.pick(['Ribbit! You got it!', 'Great ears!', 'Perfect jump!']), 'good');
-        MG.arcade.later(function () { if (round === r) next(); }, 1500);
+        MG.say(MG.pick(['Ribbit! ', 'Great ears! ', 'Perfect jump! ']) + what, 'good');
+        MG.arcade.later(function () { if (round === r) next(); }, r.kind ? 2600 : 2000);
       } else {
         frog.classList.add('is-splash');
         pad.classList.add('is-wrong');
         $('#pads [data-answer="' + round.answer + '"]').classList.add('is-glow');
         MG.audio.noise(900, 0.7, 0, 0.5, 1.2);
-        MG.say('Splash! The note went ' + (round.answer === 'same' ? 'nowhere: it was the same.' : round.answer + '.') + ' Listen again.', 'bad');
+        MG.say('Splash! ' + what + ' Listen again.', 'bad');
         MG.arcade.later(function () { if (round === r) listen(); }, 900);
         $('#next').hidden = false;
       }
@@ -139,9 +188,12 @@
 
   function next() {
     if (played >= ROUNDS) {
+      var expert = !!LEVELS[level.id].kind;
       MG.arcade.finish({
         stars: starsFor(right), title: right + ' of ' + ROUNDS + ' jumps',
-        text: right >= 9 ? 'The frog is so happy. What great ears!' : 'Tip: sing the two notes quietly. Does your voice go up or down?'
+        text: right >= 9 ? 'The frog is so happy. What great ears!' : expert
+          ? 'Tip: sing a song you know that starts with each interval or chord, and compare.'
+          : 'Tip: sing the two notes quietly. Does your voice go up or down?'
       });
     } else newRound();
   }
@@ -157,8 +209,11 @@
       { id: 'steps', name: 'Small hops', about: 'The notes are closer together' },
       { id: 'stay', name: 'Stay or jump?', about: 'Sometimes the frog stays: the same note twice' },
       { id: 'same', name: 'Tiny steps', about: 'Very close notes, and sometimes the same note' },
-      { id: 'tiny', name: 'Tiniest steps', about: 'The closest notes of all. Super ears!' }
-    ],
+      { id: 'tiny', name: 'Tiniest steps', about: 'The closest notes of all. Super ears!' },
+      { id: 'intervals', name: 'Name the interval', about: 'Thirds, fourths, fifths, sixths and the octave' },
+      { id: 'triads', name: 'Chord types', about: 'Major, minor, diminished or augmented?' },
+      { id: 'sevenths', name: 'Seventh chords', about: 'Major 7, dominant 7, minor 7 or half-diminished?' }
+    ].filter(function (l) { return MG.difficulty.tierOf('frog', l.id); }),
     start: function (which) {
       level = which;
       played = right = 0;

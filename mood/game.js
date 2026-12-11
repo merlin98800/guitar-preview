@@ -2,7 +2,7 @@
    slow or fast, soft or loud, happy (major) or sad (minor). */
 (function () {
   'use strict';
-  var MG = window.MG, $ = MG.$, el = MG.el;
+  var MG = window.MG, $ = MG.$, el = MG.el, T = MG.theory;
   var ROUNDS = 8;
 
   var KINDS = {
@@ -17,9 +17,23 @@
     feeling: [
       { id: 'happy', face: '🌞', name: 'Happy sun', about: 'happy music' },
       { id: 'sad', face: '🌧️', name: 'Rainy cloud', about: 'sad music' }
+    ],
+    // Expert (teens and adults): which scale or mode was it?
+    scale: [
+      { id: 'major', face: '☀️', name: 'Major', about: 'the major scale' },
+      { id: 'minor', face: '🌙', name: 'Natural minor', about: 'the natural minor scale' },
+      { id: 'harmonic', face: '🐍', name: 'Harmonic minor', about: 'the harmonic minor scale' }
+    ],
+    mode: [
+      { id: 'major', face: '☀️', name: 'Major', about: 'the major scale' },
+      { id: 'minor', face: '🌙', name: 'Natural minor', about: 'the natural minor scale' },
+      { id: 'harmonic', face: '🐍', name: 'Harmonic minor', about: 'the harmonic minor scale' },
+      { id: 'dorian', face: '🎷', name: 'Dorian', about: 'the Dorian mode' }
     ]
   };
-  var LEVELS = { speed: ['speed'], loud: ['volume'], volume: ['speed', 'volume'], feeling: ['feeling'], mixed: ['speed', 'volume', 'feeling'], tricky: ['feeling'] };
+  var LEVELS = { speed: ['speed'], loud: ['volume'], volume: ['speed', 'volume'], feeling: ['feeling'], mixed: ['speed', 'volume', 'feeling'], tricky: ['feeling'],
+    scales: ['scale'], modes: ['mode'] };
+  var ROOTS = ['C', 'D', 'E', 'F', 'G', 'A'];
   /* On these levels the speed and loudness change too, to try to trick the ears. */
   var TRICKY = { tricky: true };
   var MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10];
@@ -28,8 +42,13 @@
 
   function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 
-  /* A question for one round: { kind, answer, bpm, gain, minor, key, tune }. */
+  /* A question for one round: { kind, answer, bpm, gain, minor, key, tune }.
+     Scales and modes also have root (its name) and scale (its id in theory.js). */
   function makeQuestion(kind, answer) {
+    if (kind === 'scale' || kind === 'mode') {
+      var root = MG.pick(ROOTS);
+      return { kind: kind, answer: answer, scale: answer, root: root, key: 57 + ((T.pc(root) - 9 + 12) % 12), bpm: 140, gain: 0.7 };
+    }
     return {
       kind: kind, answer: answer,
       bpm: kind !== 'speed' ? (kind === 'feeling' ? 84 : 100) : answer === 'slow' ? rand(56, 66) : rand(148, 168),
@@ -44,8 +63,9 @@
     var kinds = LEVELS[levelId], out = [];
     for (var i = 0; i < ROUNDS; i++) {
       var kind = kinds[i % kinds.length];
-      var one = makeQuestion(kind, KINDS[kind][Math.floor(i / kinds.length) % 2].id);
+      var one = makeQuestion(kind, KINDS[kind][Math.floor(i / kinds.length) % KINDS[kind].length].id);
       if (TRICKY[levelId]) { one.bpm = rand(60, 150); one.gain = MG.pick([0.35, 0.7, 1]); }
+      if (one.scale) one.bpm = rand(120, 150);
       out.push(one);
     }
     return MG.shuffle(out);
@@ -53,6 +73,14 @@
   /* The notes to play: [{ at (beats), midi, gain, dur (beats) }] */
   function notes(q) {
     var scale = q.minor ? MINOR : MAJOR, out = [];
+    // A scale: up and down, over its first note held low
+    if (q.scale) {
+      var steps = T.SCALES[q.scale].steps.concat(12);
+      var run = steps.concat(steps.slice(0, -1).reverse());
+      run.forEach(function (s, i) { out.push({ at: i, midi: q.key + s, gain: q.gain, dur: 0.9 }); });
+      out.push({ at: 0, midi: q.key - 12, gain: q.gain * 0.6, dur: run.length });
+      return out;
+    }
     var tune = q.bpm > 120 ? q.tune.concat(q.tune) : q.tune;
     tune.forEach(function (d, i) {
       out.push({ at: i, midi: q.key + scale[d % 7] + 12 * Math.floor(d / 7), gain: q.gain, dur: 0.9 });
@@ -61,7 +89,13 @@
     return out;
   }
   function starsFor(right) { return right >= 7 ? 3 : right >= 5 ? 2 : right >= 4 ? 1 : 0; }
-  MG.mood = { KINDS: KINDS, LEVELS: LEVELS, makeRounds: makeRounds, notes: notes, starsFor: starsFor, ROUNDS: ROUNDS, current: function () { return q; } };
+  /* What played, in words: "That was the Dorian mode: D, E, F, G, A, B, C." */
+  function describe(q) {
+    var ans = KINDS[q.kind].filter(function (o) { return o.id === q.answer; })[0];
+    if (q.scale) return 'That was ' + ans.about + ' on ' + q.root + ': ' + T.scaleNotes(q.root, q.scale).join(', ') + '.';
+    return 'That was ' + ans.about + '.';
+  }
+  MG.mood = { KINDS: KINDS, LEVELS: LEVELS, makeRounds: makeRounds, notes: notes, starsFor: starsFor, describe: describe, ROUNDS: ROUNDS, current: function () { return q; } };
 
   var level = null, rounds = [], at = 0, right = 0, q = null, playing = 0, session = 0;
 
@@ -83,8 +117,8 @@
     setTimeout(function () { n.remove(); }, 1300);
   }
 
-  function listen() {
-    if (!q) return;
+  function listen() { if (q) playSong(q); }
+  function playSong(q) {
     var ctx = MG.audio.context();
     if (!ctx) return;
     MG.audio.stopAll();
@@ -105,7 +139,9 @@
         el('span', { class: 'big-emoji', 'aria-hidden': 'true' }, o.face), el('b', {}, o.name), el('small', {}, o.about));
     }));
     stats();
-    MG.say(q.kind === 'speed' ? 'Is this music slow or fast?' : q.kind === 'volume' ? 'Is this music soft or loud?' : 'Does this music sound happy or sad?');
+    $('#picks').classList.toggle('has-many', opts.length > 2);
+    MG.say(q.kind === 'speed' ? 'Is this music slow or fast?' : q.kind === 'volume' ? 'Is this music soft or loud?'
+      : q.scale ? 'Which scale was it?' : 'Does this music sound happy or sad?');
     listen();
   }
 
@@ -119,14 +155,15 @@
       if (b.dataset.answer === q.answer) b.classList.add('is-right');
       else if (b.dataset.answer === id) b.classList.add('is-wrong');
     });
-    var ans = KINDS[q.kind].filter(function (o) { return o.id === q.answer; })[0];
+    var what = describe(q), song = q;
+    MG.arcade.heard(what, good, function () { playSong(song); });
     if (good) {
       MG.fx.burst($('.pick.is-right'), '#ffcf33', 28);
       MG.audio.feedback(true);
-      MG.say(MG.pick(['Yes! ', 'You got it! ', 'Super listening! ']) + 'That was ' + ans.about + '.', 'good');
+      MG.say(MG.pick(['Yes! ', 'You got it! ', 'Super listening! ']) + what, 'good');
     } else {
       MG.audio.feedback(false);
-      MG.say('Not quite. That was ' + ans.about + '. Listen again!', 'bad');
+      MG.say('Not quite. ' + what + ' Listen again!', 'bad');
       MG.arcade.later(listen, 700);
     }
     $('#next').hidden = false;
@@ -138,7 +175,9 @@
     if (at >= ROUNDS) {
       MG.arcade.finish({
         stars: starsFor(right), title: right + ' of ' + ROUNDS + ' right',
-        text: right >= 7 ? 'You really listen to how music feels!' : 'Tip: close your eyes. Would you dance, or fall asleep?'
+        text: right >= 7 ? 'You really listen to how music feels!' : LEVELS[level.id][0] === 'scale' || LEVELS[level.id][0] === 'mode'
+          ? 'Tip: listen to the third note (major or minor) and the seventh (a raised seventh means harmonic minor).'
+          : 'Tip: close your eyes. Would you dance, or fall asleep?'
       });
     } else newSong();
   }
@@ -154,8 +193,10 @@
       { id: 'volume', name: 'Soft or loud', about: 'Slow or fast, and quiet mouse or loud elephant' },
       { id: 'feeling', name: 'Happy or sad', about: 'Major music sounds happy. Minor sounds sad' },
       { id: 'mixed', name: 'Mix it up', about: 'Slow or fast? Soft or loud? Happy or sad? Listen for each one' },
-      { id: 'tricky', name: 'Tricky feelings', about: 'Happy or sad, even when the music is fast, slow, soft or loud' }
-    ],
+      { id: 'tricky', name: 'Tricky feelings', about: 'Happy or sad, even when the music is fast, slow, soft or loud' },
+      { id: 'scales', name: 'Name the scale', about: 'Major, natural minor or harmonic minor?' },
+      { id: 'modes', name: 'Scales and modes', about: 'Add the Dorian mode: minor with a bright sixth' }
+    ].filter(function (l) { return MG.difficulty.tierOf('mood', l.id); }),
     start: function (which) {
       level = which;
       at = right = 0;

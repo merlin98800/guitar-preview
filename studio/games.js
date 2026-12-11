@@ -251,6 +251,15 @@ export class StrumAlong {
     app.prompt(this.song.bars[0], 'Get ready…');
     app.progress(0, this.song.bars.length, 'Get ready…');
     this.stats();
+    // A metronome: four dots for the beats of the bar, the beat now lit. Under it, how many
+    // beats until the next strum, and which way it goes.
+    this.metro = document.createElement('div');
+    this.metro.className = 'metro';
+    this.metro.id = 'metro';
+    this.metro.setAttribute('aria-hidden', 'true');
+    this.metro.innerHTML = '<span class="metro-dots"><i></i><i></i><i></i><i></i></span><b class="metro-next"></b>';
+    document.querySelector('.prompt').appendChild(this.metro);
+    this.dots = Array.from(this.metro.querySelectorAll('i'));
     sound.load().then(() => {
       if (!app.isCurrent(this)) return;
       const root = name => { const m = midiAt(0, 0) + ((NOTES.indexOf(name.replace('m', '')) - 4 + 12) % 12); return m; };
@@ -330,6 +339,12 @@ export class StrumAlong {
     const whole = Math.floor(beats);
     if (whole !== this.lastBeat) {
       this.lastBeat = whole;
+      const on = ((whole % 4) + 4) % 4;
+      this.dots.forEach((d, i) => {
+        d.classList.toggle('is-on', i === on);
+        d.classList.toggle('is-one', i === 0 && on === 0);
+      });
+      if (this.dots[on]) { this.dots[on].classList.remove('pulse'); void this.dots[on].offsetWidth; this.dots[on].classList.add('pulse'); }
       st.target.material.uniforms.uPulse.value = Math.max(st.target.material.uniforms.uPulse.value, 0.7);
       st.energy = Math.max(st.energy, 0.16);
     }
@@ -346,6 +361,7 @@ export class StrumAlong {
       this.app.progress(bar, this.song.bars.length, `Bar ${bar + 1} of ${this.song.bars.length}`);
     }
     this.chordName = chord;
+    this.countdown(t);
 
     // Phones have less room, so picks fly faster and smaller to stay apart.
     const narrow = st.w < st.h;
@@ -369,6 +385,18 @@ export class StrumAlong {
     }
     if (t > this.endAt) this.end();
   }
+  /* "↓ in 2": the next strum, and the beats until it. */
+  countdown(t) {
+    const next = this.notes.find(n => !n.done && n.at > t - 0.12);
+    const box = this.metro && this.metro.querySelector('.metro-next');
+    if (!box) return;
+    if (!next) { box.textContent = ''; return; }
+    const way = { D: '↓ Down', U: '↑ Up', X: '✕ Mute' }[next.type];
+    const beats = (next.at - t) / this.beat;
+    const text = beats <= 0.35 ? `${way}: now!` : `${way} in ${Math.ceil(beats - 0.35)}`;
+    if (box.textContent !== text) box.textContent = text;
+    box.classList.toggle('is-now', beats <= 0.35);
+  }
   end() {
     const accuracy = Math.round((this.hits / this.notes.length) * 100);
     this.app.finish({
@@ -379,6 +407,7 @@ export class StrumAlong {
   }
   stop() {
     this.ready = false;
+    if (this.metro) { this.metro.remove(); this.metro = null; }
     this.app.stage.target.visible = false;
     (this.notes || []).forEach(n => { if (n.mesh) this.app.stage.dispose(n.mesh); n.mesh = null; });
   }

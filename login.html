@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Log in | Guitar and Music Games</title>
+<meta name="theme-color" content="#4a1d4e">
+<link rel="icon" href="assets/logo-mark.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="shared/styles.css">
+<link rel="stylesheet" href="shared/login.css">
+<link rel="stylesheet" href="shared/ages.css">
+</head>
+<body class="login-page">
+<main class="login-wrap">
+  <form class="login-card" id="login-form" novalidate>
+    <img class="login-logo" src="assets/logo-mark.png" alt="" width="34" height="74">
+    <h1>Let’s play music!</h1>
+    <p class="login-note" id="login-note">Log in with the name and password your teacher or parent gave you.</p>
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required>
+    <label for="password">Password</label>
+    <span class="pw-row">
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+      <button class="btn small" id="show-pw" type="button" aria-pressed="false" aria-controls="password">👀 Show</button>
+    </span>
+    <p class="login-error" id="login-error" role="alert" hidden></p>
+    <button class="btn primary big" id="log-in" type="submit">▶ Log in</button>
+    <p class="login-help">Forgot your password? Ask the admin to set a new one.</p>
+    <!-- A copy of the site without the game server: no accounts, so the games open straight away. -->
+    <p class="login-static" id="login-static" hidden>This copy of the games has no accounts. <a href="index.html">Play now</a></p>
+  </form>
+</main>
+<script>window.MG = { base: "" };</script>
+<script src="shared/audio.js"></script>
+<script src="shared/ui.js"></script>
+<script src="shared/login.js"></script>
+</body>
+</html>

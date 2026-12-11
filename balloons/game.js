@@ -1,34 +1,35 @@
-/* Balloon Beat Pop: balloons float up to the line on the beat. Pop the happy ones,
-   leave the sneaky ones. All timing uses the audio clock. */
+/* Balloon Beat Pop: balloons float up to the line on the beat. Pop the happy ones.
+   A black balloon is a rest: the music is quiet on that beat, so leave it.
+   All timing uses the audio clock. */
 (function () {
   'use strict';
   var MG = window.MG, $ = MG.$, el = MG.el;
   var A = MG.audio;
 
-  /* sneaky: chance of a sneaky balloon between beats. eighths: chance of a happy one there.
-     window: seconds early or late that still count. */
+  /* rests: chance that a beat is a rest (a black balloon). eighths: chance of a happy balloon
+     between beats too. window: seconds early or late that still count. */
   var LEVELS = {
-    steady: { bpm: 72, bars: 6, sneaky: 0, eighths: 0, window: 0.2 },
-    longer: { bpm: 76, bars: 8, sneaky: 0, eighths: 0, window: 0.19 },
-    sneaky: { bpm: 80, bars: 6, sneaky: 0.4, eighths: 0, window: 0.17 },
-    party: { bpm: 86, bars: 8, sneaky: 0.5, eighths: 0, window: 0.16 },
-    quick: { bpm: 96, bars: 7, sneaky: 0.25, eighths: 0.3, window: 0.14 },
-    speedy: { bpm: 104, bars: 8, sneaky: 0.3, eighths: 0.45, window: 0.13 }
+    steady: { bpm: 72, bars: 6, rests: 0, eighths: 0, window: 0.2 },
+    longer: { bpm: 76, bars: 8, rests: 0, eighths: 0, window: 0.19 },
+    sneaky: { bpm: 80, bars: 6, rests: 0.25, eighths: 0, window: 0.17 },
+    party: { bpm: 86, bars: 8, rests: 0.3, eighths: 0, window: 0.16 },
+    quick: { bpm: 96, bars: 7, rests: 0.2, eighths: 0.3, window: 0.14 },
+    speedy: { bpm: 104, bars: 8, rests: 0.25, eighths: 0.45, window: 0.13 }
   };
   var COLORS = ['#ff5c8a', '#ffb199', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff'];
   var LEAD = 2.4; // seconds a balloon takes to rise to the line
 
-  /* Returns [{ beat, sneaky }] in order. Beats count from the first beat after the count-in. */
+  /* Returns [{ beat, rest }] in order: a balloon on every beat, black on a rest.
+     Beats count from the first beat after the count-in. Beat 1 of a bar is never a rest,
+     and a rest is never followed by an in-between balloon. */
   function makeEvents(levelId) {
     var L = LEVELS[levelId], out = [];
     for (var bar = 0; bar < L.bars; bar++) {
       for (var b = 0; b < 4; b++) {
         var beat = bar * 4 + b;
-        // A rest now and then, but never on the first beat of a bar.
-        if (b === 0 || Math.random() > 0.15) out.push({ beat: beat, sneaky: false });
-        var r = Math.random();
-        if (r < L.eighths) out.push({ beat: beat + 0.5, sneaky: false });
-        else if (r < L.eighths + L.sneaky) out.push({ beat: beat + 0.5, sneaky: true });
+        var rest = b > 0 && Math.random() < L.rests;
+        out.push({ beat: beat, rest: rest });
+        if (!rest && Math.random() < L.eighths) out.push({ beat: beat + 0.5, rest: false });
       }
     }
     return out;
@@ -46,7 +47,7 @@
   function starsFor(score) { return score >= 0.9 ? 3 : score >= 0.75 ? 2 : score >= 0.5 ? 1 : 0; }
   MG.balloons = { LEVELS: LEVELS, makeEvents: makeEvents, judge: judge, starsFor: starsFor };
 
-  var level = null, events = [], start = 0, frame = 0, hits = 0, oops = 0, extra = 0, targets = 0, over = true;
+  var level = null, events = [], start = 0, frame = 0, hits = 0, oops = 0, extra = 0, targets = 0, over = true, quiet = {};
 
   function stats() {
     MG.arcade.stats({ Popped: hits + '/' + targets, Oops: oops + extra });
@@ -56,20 +57,22 @@
     var L = LEVELS[level.id], beat = 60 / L.bpm;
     var ctx = A.context();
     start = ctx.currentTime + 0.3 + 4 * beat;
+    quiet = {};
     events = makeEvents(level.id).map(function (ev, i) {
-      var node = el('div', { class: 'balloon' + (ev.sneaky ? ' is-sneaky' : '') },
-        el('b', {}, ev.sneaky ? '😏' : '😊'), el('i'));
+      if (ev.rest) quiet[ev.beat] = true;
+      var node = el('div', { class: 'balloon' + (ev.rest ? ' is-rest' : '') },
+        el('b', {}, ev.rest ? '🤫' : '😊'), el('i'));
       node.style.setProperty('--c', COLORS[i % COLORS.length]);
       node.style.left = (14 + ((i * 37) % 72)) + '%';
-      return { t: start + ev.beat * beat, sneaky: ev.sneaky, node: node };
+      return { t: start + ev.beat * beat, rest: ev.rest, node: node };
     });
-    targets = events.filter(function (e) { return !e.sneaky; }).length;
+    targets = events.filter(function (e) { return !e.rest; }).length;
     $('#balloon-layer').replaceChildren.apply($('#balloon-layer'), events.map(function (e) { return e.node; }));
-    // Count-in, then a soft click on every beat.
+    // Count-in, then a soft click on every beat, and the drum on every beat that is not a rest.
     for (var c = 0; c < 4; c++) A.click(start - (4 - c) * beat, c === 0);
     for (var k = 0; k < L.bars * 4; k++) {
       A.click(start + k * beat, k % 4 === 0);
-      A.tone(110, start + k * beat, 0.16, k % 4 === 0 ? 0.55 : 0.35, 'sine', 50);
+      if (!quiet[k]) A.tone(110, start + k * beat, 0.16, k % 4 === 0 ? 0.55 : 0.35, 'sine', 50);
     }
   }
 
@@ -86,7 +89,8 @@
       // A happy balloon that floats past the line is missed.
       if (!ev.done && now > ev.t + L.window) {
         ev.done = true;
-        if (!ev.sneaky) ev.node.classList.add('is-missed');
+        if (!ev.rest) ev.node.classList.add('is-missed');
+        else ev.node.classList.add('is-kept');
       }
     });
     if (now > events[events.length - 1].t + 1.4) { end(); return; }
@@ -116,11 +120,11 @@
     } else {
       var ev = events[i];
       ev.done = true;
-      if (ev.sneaky) {
+      if (ev.rest) {
         oops++;
-        burst(ev, 'Hee hee!');
+        burst(ev, 'Shh!');
         A.tone(330, 0, 0.25, 0.2, 'triangle', 200);
-        MG.say('Oops! That was a sneaky balloon.', 'bad');
+        MG.say('Shh! A black balloon is a rest. Stay quiet on that beat.', 'bad');
       } else {
         hits++;
         ev.node.classList.add('is-popped');
@@ -141,7 +145,7 @@
     var score = Math.max(0, (hits - oops - extra * 0.5) / targets);
     MG.arcade.finish({
       stars: starsFor(score), title: 'You popped ' + hits + ' of ' + targets,
-      text: oops ? 'Watch out for the sneaky balloons. They come between the beats!' :
+      text: oops ? 'Black balloons are rests: the beat goes on, but you stay quiet. Count it in your head!' :
         score >= 0.9 ? 'Your timing is amazing!' : 'Tip: nod your head to the clicks and pop on each nod.'
     });
   }
@@ -152,7 +156,7 @@
     hits = oops = extra = 0;
     over = false;
     $('#pop').disabled = false;
-    MG.say('Get ready… pop each happy balloon when it touches the line!');
+    MG.say(LEVELS[level.id].rests ? 'Get ready… pop the happy balloons on the line. Black balloons are rests: leave them!' : 'Get ready… pop each happy balloon when it touches the line!');
     MG.arcade.progress(0, 1, 'Get ready…');
     A.unlock().then(function () {
       if (over) return;
@@ -177,10 +181,10 @@
     levels: [
       { id: 'steady', name: 'Steady beat', about: 'A slow, steady beat. Pop every balloon' },
       { id: 'longer', name: 'Longer song', about: 'More balloons, a little faster. Pop them all!' },
-      { id: 'sneaky', name: 'Sneaky balloons', about: 'Sneaky balloons sneak in between beats. Leave them!' },
-      { id: 'party', name: 'Balloon party', about: 'Lots of sneaky balloons. Only pop on the beat!' },
-      { id: 'quick', name: 'Quick feet', about: 'Faster, with happy balloons between beats too' },
-      { id: 'speedy', name: 'Speedy balloons', about: 'The fastest song, with many in-between balloons' }
+      { id: 'sneaky', name: 'Black balloons', about: 'A black balloon is a rest: the music stops for a beat. Leave it!' },
+      { id: 'party', name: 'Balloon party', about: 'More rests. Only pop the happy balloons!' },
+      { id: 'quick', name: 'Quick feet', about: 'Faster, with rests and happy balloons between beats' },
+      { id: 'speedy', name: 'Speedy balloons', about: 'The fastest song, with rests and many in-between balloons' }
     ],
     start: function (which) { level = which; begin(); },
     stop: function () {

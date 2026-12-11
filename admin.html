@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>User management | Guitar and Music Games</title>
+<meta name="theme-color" content="#4a1d4e">
+<link rel="icon" href="assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="shared/styles.css">
+<link rel="stylesheet" href="shared/admin.css">
+<link rel="stylesheet" href="shared/ages.css">
+</head>
+<body class="admin-page">
+<header class="bar">
+  <a class="brand" href="index.html"><img src="assets/logo-mark.png" alt="" width="21" height="46"><span>Guitarlessonslb</span></a>
+  <nav aria-label="Admin"><a href="index.html">🎮 The games</a></nav>
+  <button class="btn small" id="admin-out" type="button">Log out</button>
+</header>
+<main class="wrap admin-main">
+  <div class="admin-head">
+    <div>
+      <h1>👑 User management</h1>
+      <p class="admin-note">Create the players, choose their age group and the games they may open, and whether they may reset their stars.</p>
+    </div>
+    <button class="btn primary" id="new-user" type="button">＋ New user</button>
+  </div>
+  <p class="admin-counts" id="counts"></p>
+  <div class="admin-tools">
+    <label class="sr" for="search">Search</label>
+    <input id="search" type="search" placeholder="Search by name or username" autocomplete="off">
+    <label class="sr" for="age-filter">Age group</label>
+    <select id="age-filter">
+      <option value="">All age groups</option>
+      <option value="kids">Kids (5–9)</option>
+      <option value="teens">Teens (10–15)</option>
+      <option value="adults">Adults (16+)</option>
+    </select>
+  </div>
+  <p class="admin-status" id="status" role="status" aria-live="polite"></p>
+  <div class="user-table-wrap">
+    <table class="user-table" id="users">
+      <thead><tr><th scope="col">Player</th><th scope="col">Age group</th><th scope="col">Games</th><th scope="col">Reset</th><th scope="col">Stars</th><th scope="col">Last played</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+      <tbody id="user-rows"></tbody>
+    </table>
+    <p class="admin-empty" id="empty" hidden>No players yet. Press <b>＋ New user</b> to add the first one.</p>
+  </div>
+
+  <section class="admin-card" aria-labelledby="pw-title">
+    <h2 id="pw-title">Admin password</h2>
+    <p class="admin-note">The admin password is built into the server. Changing it here saves the new one on the server; everyone logged in as the admin is logged out.</p>
+    <form class="pw-form" id="pw-form" novalidate>
+      <label>Current password <input type="password" id="pw-now" autocomplete="current-password" required></label>
+      <label>New password (at least 10) <input type="password" id="pw-new" autocomplete="new-password" minlength="10" required></label>
+      <label>New password again <input type="password" id="pw-again" autocomplete="new-password" minlength="10" required></label>
+      <button class="btn" type="submit">Change the admin password</button>
+      <p class="form-error" id="pw-error" role="alert" hidden></p>
+    </form>
+  </section>
+</main>
+<dialog id="user-box" class="admin-dialog" aria-labelledby="user-title"></dialog>
+<dialog id="reset-box" class="admin-dialog" aria-labelledby="reset-title"></dialog>
+<script>window.MG = { base: "" };</script>
+<script src="shared/audio.js"></script>
+<script src="shared/ui.js"></script>
+<script src="shared/catalog.js"></script>
+<script src="shared/admin.js"></script>
+</body>
+</html>

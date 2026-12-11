@@ -200,3 +200,16 @@ h1 em { display: block; font-style: normal; color: var(--peach); }
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; }
   #flash span { animation: none; }
 }
+
+/* Strum Along: the metronome and the countdown to the next strum */
+.metro { display: grid; justify-items: center; gap: 6px; margin-top: 8px; }
+.metro-dots { display: flex; gap: 12px; }
+.metro-dots i { width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 50%; background: #fff; }
+.metro-dots i.is-on { background: var(--gold); }
+.metro-dots i.is-one { background: var(--coral); }
+.metro-dots i.pulse { animation: metro-pulse .3s ease-out; }
+@keyframes metro-pulse { from { transform: scale(1.45); } to { transform: scale(1); } }
+.metro-next { min-height: 1.6em; padding: 2px 14px; border: var(--edge); border-radius: 999px; background: #fff; color: var(--ink); font: 700 1.05rem var(--display); }
+.metro-next:empty { visibility: hidden; }
+.metro-next.is-now { background: var(--mint); }
+@media (prefers-reduced-motion: reduce) { .metro-dots i.pulse { animation: none; } }

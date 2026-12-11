@@ -177,6 +177,10 @@
     colors.forEach(function (c, i) { out += rect(x - (i + 1) * 30, y - 13, 28, 26, c, 9, EDGE); });
     return out + rect(x, y - 15, 32, 30, '#2fbf71', 11, EDGE) + circle(x + 20, y - 6, 4.5, '#fff') + circle(x + 21, y - 6, 2, INK);
   }
+  /* A time signature, like 6 over 8, on a white card */
+  function timeSig(x, y, top, bottom) {
+    return g(x, y, rect(-30, -34, 60, 100, '#fff', 12, EDGE) + words(0, 6, top, 36, INK, 'font-family="Fredoka, sans-serif"') + words(0, 52, bottom, 36, INK, 'font-family="Fredoka, sans-serif"'));
+  }
   function noteIcon(x, y, kind) {
     var head = function (hx, open) { return '<ellipse cx="' + hx + '" cy="' + (y + 8) + '" rx="8" ry="6" transform="rotate(-20 ' + hx + ' ' + (y + 8) + ')" fill="' + (open ? '#fff' : INK) + '" stroke="' + INK + '" stroke-width="3"/>'; };
     var stem = function (sx) { return rect(sx, y - 18, 3, 26, INK); };
@@ -273,8 +277,8 @@
       { text: 'Tap POP! when a happy balloon touches the line.', art: function () {
         return sky() + balloon(160, 52, '#ffcf33', '😊') + button(160, 150, 150, 'POP!', '#ff8fb3') + hand(186, 152);
       } },
-      { text: 'Leave the sneaky balloons alone. They sneak in between the beats!', art: function () {
-        return sky() + balloon(110, 60, '#7a6a8f', '😏') + words(110, 150, '✕ Leave it', 18, INK) + balloon(220, 60, '#ff5c8a', '😊') + words(220, 150, '✓ Pop it', 18, INK);
+      { text: 'A black balloon is a rest: the music is quiet on that beat. Leave it alone!', art: function () {
+        return sky() + balloon(110, 60, '#1d1420', '🤫') + words(110, 150, '✕ Leave it', 18, INK) + balloon(220, 60, '#ff5c8a', '😊') + words(220, 150, '✓ Pop it', 18, INK);
       } }
     ],
     chef: [
@@ -655,15 +659,18 @@
       steps: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(240, 70, 40, '⬆') + lily(240, 132, 40, '⬇') + line(100, 92, 200, 74, WHITE, 3); },
       stay: function () { return pond() + lily(100, 104, 46) + emoji(100, 96, '🐸', 42) + words(230, 92, 'Stay', 34, WHITE) + words(230, 130, 'or jump?', 24, WHITE); },
       same: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(240, 40, 36, '⬆') + lily(250, 100, 36, '➡') + lily(240, 160, 36, '⬇'); },
-      tiny: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(200, 72, 28, '⬆') + lily(214, 100, 28, '➡') + lily(200, 128, 28, '⬇') + emoji(282, 54, '✨', 30); }
+      tiny: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(200, 72, 28, '⬆') + lily(214, 100, 28, '➡') + lily(200, 128, 28, '⬇') + emoji(282, 54, '✨', 30); },
+      intervals: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(190, 60, 40, '3rd') + lily(272, 60, 40, '5th') + lily(190, 140, 40, '6th') + lily(272, 140, 40, '8ve'); },
+      triads: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(190, 60, 44, 'Major') + lily(276, 60, 40, 'Minor') + lily(190, 140, 40, 'Dim') + lily(276, 140, 40, 'Aug'); },
+      sevenths: function () { return pond() + lily(60, 100, 36) + emoji(60, 92, '🐸', 36) + lily(190, 60, 40, 'maj7') + lily(276, 60, 40, '7') + lily(190, 140, 40, 'm7') + lily(276, 140, 40, 'ø7'); }
     },
     balloons: {
       steady: function () { return sky() + [0, 1, 2, 3].map(function (i) { return balloon(55 + i * 70, 70 + i * 22, ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33'][i], '😊'); }).join(''); },
       longer: function () { return sky() + [0, 1, 2, 3, 4, 5].map(function (i) { return balloon(34 + i * 50, 60 + i * 14, ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199', '#ff5c8a'][i], '😊', 0.72); }).join(''); },
-      sneaky: function () { return sky() + balloon(70, 70, '#ff5c8a', '😊') + balloon(140, 110, '#7a6a8f', '😏') + balloon(210, 80, '#4cc3ff', '😊') + balloon(275, 120, '#7a6a8f', '😏'); },
-      party: function () { return sky() + [0, 1, 2, 3, 4].map(function (i) { return balloon(40 + i * 60, 70 + (i % 2) * 40, i % 2 ? '#7a6a8f' : ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199', '#ff5c8a'][i], i % 2 ? '😏' : '😊', 0.8); }).join('') + emoji(290, 36, '🎉', 28); },
+      sneaky: function () { return sky() + balloon(70, 70, '#ff5c8a', '😊') + balloon(140, 110, '#1d1420', '🤫') + balloon(210, 80, '#4cc3ff', '😊') + balloon(275, 120, '#1d1420', '🤫'); },
+      party: function () { return sky() + [0, 1, 2, 3, 4].map(function (i) { return balloon(40 + i * 60, 70 + (i % 2) * 40, i % 2 ? '#1d1420' : ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199', '#ff5c8a'][i], i % 2 ? '🤫' : '😊', 0.8); }).join('') + emoji(290, 36, '🎉', 28); },
       quick: function () { return sky() + [0, 1, 2, 3, 4, 5].map(function (i) { return balloon(36 + i * 50, 66 + (i % 3) * 30, ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199'][i], '😊', 0.75); }).join('') + words(290, 30, '⚡', 26, GOLD); },
-      speedy: function () { return sky() + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return balloon(26 + i * 44, 60 + (i % 3) * 30, ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199', '#ff5c8a'][i], i === 3 ? '😏' : '😊', 0.62); }).join('') + words(296, 30, '⚡⚡', 22, GOLD); }
+      speedy: function () { return sky() + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return balloon(26 + i * 44, 60 + (i % 3) * 30, i === 3 ? '#1d1420' : ['#ff5c8a', '#4cc3ff', '#3ddc97', '#ffcf33', '#c79bff', '#ffb199', '#ff5c8a'][i], i === 3 ? '🤫' : '😊', 0.62); }).join('') + words(296, 30, '⚡⚡', 22, GOLD); }
     },
     chef: {
       helper: function () { return rect(0, 0, 320, 190, '#ffe6cf') + ladderArt(40, 'CDEFG', [0]) + pot(160, 96, ['🍅']); },
@@ -671,7 +678,9 @@
       major: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🍅', '🥦', '🍄']) + words(160, 176, 'Happy soup', 22, '#b0367a'); },
       sad: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🍆', '🫐'], '#a9b8ff') + words(160, 176, 'Sad soup', 22, '#4b5a78'); },
       minor: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🍆', '🍅', '🥦'], '#a9b8ff') + words(160, 176, 'Happy and sad soups', 20, '#4b5a78'); },
-      surprise: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🌶️', '🍆', '🍅'], '#ffd36e') + words(160, 176, 'Surprise soup!', 22, '#b0367a') + emoji(276, 44, '⭐', 30); }
+      surprise: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🌶️', '🍆', '🍅'], '#ffd36e') + words(160, 176, 'Surprise soup!', 22, '#b0367a') + emoji(276, 44, '⭐', 30); },
+      sevenths: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🍅', '🥦', '🍄', '🌶️'], '#ffd27a') + words(160, 176, 'Cmaj7 · G7 · Am7', 20, '#b0367a'); },
+      extended: function () { return rect(0, 0, 320, 190, '#ffe6cf') + pot(160, 70, ['🍅', '🥦', '🍄', '🌶️'], '#ff7a8a') + words(160, 176, 'sus4 · add9 · 7♭9', 20, '#b0367a') + emoji(280, 44, '🧠', 28); }
     },
     parrot: {
       three: function () { return parrotArt(0); },
@@ -687,7 +696,9 @@
       volume: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🐭', '🐘'); },
       feeling: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🌞', '🌧️'); },
       mixed: function () { return rect(0, 0, 320, 190, '#5c2560') + [['🐻', 20], ['🐘', 120], ['🌞', 220]].map(function (p) { return g(p[1], 50, rect(0, 0, 80, 80, '#fff', 16, 'stroke="' + INK + '" stroke-width="3"') + emoji(40, 58, p[0], 44)); }).join(''); },
-      tricky: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🌞', '🌧️') + words(160, 176, '?', 30, GOLD); }
+      tricky: function () { return rect(0, 0, 320, 190, '#5c2560') + choicePair('🌞', '🌧️') + words(160, 176, '?', 30, GOLD); },
+      scales: function () { return rect(0, 0, 320, 190, '#5c2560') + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return rect(30 + i * 34, 140 - i * 14, 28, 20 + i * 14, i === 6 ? GOLD : '#fff', 6, 'stroke="' + INK + '" stroke-width="2"'); }).join('') + words(90, 46, 'Major? Minor?', 20, '#fff'); },
+      modes: function () { return rect(0, 0, 320, 190, '#5c2560') + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return rect(30 + i * 34, 140 - i * 14, 28, 20 + i * 14, i === 5 ? GOLD : '#fff', 6, 'stroke="' + INK + '" stroke-width="2"'); }).join('') + emoji(80, 56, '🎷', 40); }
     },
     turtle: {
       meter: function () { return beach() + racers(120, 80) + tunerArt(160, 186, -30).replace(/fill="#fff"/, 'fill="#fff8e8"'); },
@@ -719,7 +730,10 @@
       whole: function () { return grass() + snakeArt(200, 100, ['#4cc3ff', '#4cc3ff', '#4cc3ff', '#4cc3ff']) + noteIcon(260, 40, 'w'); },
       hungry: function () { return grass() + snakeArt(210, 110, ['#4cc3ff', '#ffcf33', '#2fbf71', '#4cc3ff', '#ffcf33']) + noteIcon(270, 40, 'w') + noteIcon(120, 40, 'h'); },
       rests: function () { return grass() + barBoxes(30, ['#ffcf33', '#c9b8ff', '#ff9f5a', '#ffcf33']) + snakeArt(220, 130, ['#ffcf33', '#c9b8ff', '#ff9f5a']); },
-      speedy: function () { return grass() + barBoxes(30, ['#ffcf33', '#c9b8ff', '#ff9f5a', '#4cc3ff']) + snakeArt(240, 130, ['#ffcf33', '#c9b8ff', '#ff9f5a', '#4cc3ff', '#2fbf71']) + words(290, 176, '⚡', 22, GOLD); }
+      speedy: function () { return grass() + barBoxes(30, ['#ffcf33', '#c9b8ff', '#ff9f5a', '#4cc3ff']) + snakeArt(240, 130, ['#ffcf33', '#c9b8ff', '#ff9f5a', '#4cc3ff', '#2fbf71']) + words(290, 176, '⚡', 22, GOLD); },
+      waltz: function () { return grass() + timeSig(46, 50, '3', '4') + snakeArt(240, 130, ['#3ddc97', '#ffcf33']) + noteIcon(150, 60, 'q'); },
+      'six-eight': function () { return grass() + timeSig(46, 50, '6', '8') + snakeArt(240, 130, ['#ff8ad8', '#a77bff', '#ff9f5a']); },
+      'twelve-eight': function () { return grass() + timeSig(46, 50, '12', '8') + snakeArt(260, 130, ['#3ddc97', '#ff8ad8', '#a77bff', '#ffcf33', '#ff9f5a']) + emoji(280, 46, '🎷', 28); }
     },
     dino: {
       march: function () { return runField() + rock(200) + emoji(80, 126, '🦖', 56) + beatDots(4, 164); },

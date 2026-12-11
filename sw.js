@@ -6,7 +6,7 @@
    Offline, or when the website takes too long to answer, the saved copy is used. */
 'use strict';
 
-var CACHE = 'mg-offline-6';
+var CACHE = 'mg-offline-8';
 var WAIT = 5000; // ms to wait for the website before using the saved copy (only when there is one)
 var here = new URL('./', self.location.href).href;
 
@@ -40,7 +40,7 @@ function saveAll() {
       if (!batch.length) return queue.length ? next() : Promise.resolve();
       return Promise.all(batch.map(function (url) {
         return fetch(url, { cache: 'no-cache' }).then(function (res) {
-          if (!res.ok) return;
+          if (!res.ok || res.redirected) return; // a page sent to the login is not saved
           var copy = res.clone();
           var crawl = /\.(html|js|css)$/.test(url)
             ? res.text().then(function (t) { linksIn(t, url, /\.js$/.test(url)).forEach(function (u) { if (!seen[u]) queue.push(u); }); })
@@ -73,7 +73,7 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(caches.open(CACHE).then(function (cache) {
     return cache.match(key).then(function (saved) {
       var live = fetch(req).then(function (res) {
-        if (res.ok || res.type === 'opaque') cache.put(key, res.clone()).catch(function () {});
+        if ((res.ok && !res.redirected) || res.type === 'opaque') cache.put(key, res.clone()).catch(function () {});
         return res;
       });
       if (!saved) return live;

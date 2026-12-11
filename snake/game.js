@@ -5,25 +5,44 @@
   var MG = window.MG, $ = MG.$, el = MG.el;
   var A = MG.audio;
 
-  var COLS = 12, ROWS = 9, BASE = 3, BAR = 4, LIVES = 3, BPM = 100;
+  var COLS = 12, ROWS = 9, BASE = 3, LIVES = 3, BPM = 100;
+  /* beats: how many counts the note fills. In 6/8 and 12/8 the count is the eighth note. */
   var NOTES = {
     q: { beats: 1, name: 'quarter note', say: 'Ta', color: '#ffcf33' },
     h: { beats: 2, name: 'half note', say: 'Ta-a', color: '#ff8ad8' },
     w: { beats: 4, name: 'whole note', say: 'Ta-a-a-a', color: '#4cc3ff' },
     e: { beats: 1, name: 'pair of eighth notes', say: 'Ti-ti', color: '#ff9f5a' },
-    r: { beats: 1, name: 'quarter rest', say: 'Shh', color: '#c9b8ff' }
+    r: { beats: 1, name: 'quarter rest', say: 'Shh', color: '#c9b8ff' },
+    dh: { beats: 3, name: 'dotted half note', say: 'Ta-a-a', color: '#3ddc97' },
+    // Counted in eighth notes (6/8 and 12/8)
+    e1: { beats: 1, name: 'eighth note', say: 'Ti', color: '#ff9f5a' },
+    q8: { beats: 2, name: 'quarter note', say: 'Ta', color: '#ffcf33' },
+    dq: { beats: 3, name: 'dotted quarter note', say: 'Ta-a', color: '#ff8ad8' },
+    t8: { beats: 3, name: 'group of three eighth notes', say: 'Ti-ti-ti', color: '#a77bff' },
+    dh8: { beats: 6, name: 'dotted half note', say: 'Ta-a-a-a', color: '#3ddc97' }
   };
-  /* kinds: notes on the grass. tick: milliseconds for each step. numbers: beats written on the notes. */
+  /* kinds: notes on the grass. tick: milliseconds for each step. numbers: beats written on the notes.
+     bar: counts in a bar (4 when not given). eighths: the count is the eighth note. time: the time signature. */
   var LEVELS = {
     ta: { kinds: ['q', 'h'], bars: 4, tick: 430, numbers: true, bite: false },
     'ta-long': { kinds: ['q', 'h'], bars: 5, tick: 400, numbers: true, bite: false },
     whole: { kinds: ['q', 'h', 'w'], bars: 5, tick: 350, numbers: false, bite: true },
     hungry: { kinds: ['q', 'h', 'w'], bars: 6, tick: 330, numbers: false, bite: true },
     rests: { kinds: ['q', 'h', 'w', 'e', 'r'], bars: 6, tick: 290, numbers: false, bite: true },
-    speedy: { kinds: ['q', 'h', 'w', 'e', 'r'], bars: 7, tick: 270, numbers: false, bite: true }
+    speedy: { kinds: ['q', 'h', 'w', 'e', 'r'], bars: 7, tick: 270, numbers: false, bite: true },
+    // Expert: other time signatures
+    waltz: { kinds: ['q', 'h', 'dh', 'e', 'r'], bars: 6, tick: 320, numbers: true, bite: true, bar: 3, time: '3/4' },
+    'six-eight': { kinds: ['e1', 'q8', 'dq', 't8'], bars: 6, tick: 320, numbers: true, bite: true, bar: 6, eighths: true, time: '6/8' },
+    'twelve-eight': { kinds: ['e1', 'q8', 'dq', 't8', 'dh8'], bars: 5, tick: 300, numbers: false, bite: true, bar: 12, eighths: true, time: '12/8' }
   };
 
-  function fits(used, kind) { return used + NOTES[kind].beats <= BAR; }
+  /* Counts in a bar, and their name: "beat", or "eighth" in 6/8 and 12/8. */
+  function size() { return (level && LEVELS[level.id].bar) || 4; }
+  function counts(n) {
+    var eighths = level && LEVELS[level.id].eighths;
+    return n + (eighths ? (n === 1 ? ' eighth' : ' eighths') : (n === 1 ? ' beat' : ' beats'));
+  }
+  function fits(used, kind) { return used + NOTES[kind].beats <= size(); }
   /* n kinds for the grass: at least one fits the beats left, and on harder levels one may not. */
   function makeFood(levelId, used, n) {
     var kinds = LEVELS[levelId].kinds, ok = kinds.filter(function (k) { return fits(used, k); });
@@ -41,9 +60,21 @@
         '" stroke="' + INK + '" stroke-width="' + (open ? 3 : 1) + '"/>';
     };
     var stem = function (x) { return '<rect x="' + x + '" y="6" width="3" height="24" fill="' + INK + '"/>'; };
+    var dot = '<circle cx="31" cy="30" r="3.2" fill="' + INK + '"/>';
+    var flag = '<path d="M25.5 6c2 6 9 7 7 16c-1-5-4-7-7-8z" fill="' + INK + '"/>';
+    var beamed = function (xs) {
+      return xs.map(function (x) { return head(x - 5.5, 31) + '<rect x="' + x + '" y="7" width="2.6" height="24" fill="' + INK + '"/>'; }).join('') +
+        '<path d="M' + xs[0] + ' 6h' + (xs[xs.length - 1] - xs[0] + 2.6) + 'v5.5h-' + (xs[xs.length - 1] - xs[0] + 2.6) + 'z" fill="' + INK + '"/>';
+    };
     var body = {
       q: head(17, 30) + stem(22.5),
+      q8: head(17, 30) + stem(22.5),
       h: head(17, 30, true) + stem(22.5),
+      dh: head(14, 30, true) + '<rect x="19.5" y="6" width="3" height="24" fill="' + INK + '"/>' + dot,
+      dh8: head(14, 30, true) + '<rect x="19.5" y="6" width="3" height="24" fill="' + INK + '"/>' + dot,
+      dq: head(14, 30) + '<rect x="19.5" y="6" width="3" height="24" fill="' + INK + '"/>' + dot,
+      e1: head(17, 30) + stem(22.5) + flag,
+      t8: beamed([13, 25, 37]),
       w: '<ellipse cx="20" cy="22" rx="11" ry="7.5" fill="#fff" stroke="' + INK + '" stroke-width="4.5"/>',
       e: head(10, 31) + head(27, 31) + '<rect x="15.5" y="7" width="3" height="24" fill="' + INK + '"/><rect x="32.5" y="7" width="3" height="24" fill="' + INK + '"/><path d="M15.5 6h20v6h-20z" fill="' + INK + '"/>',
       r: '<path d="M15 4L25 14L18 21L26 29C19 26 14 29 20 37C9 31 11 23 19 24L12 17L18 11Z" fill="' + INK + '"/>'
@@ -84,10 +115,12 @@
     MG.arcade.progress(bars, L.bars, 'Bar ' + Math.min(bars + 1, L.bars) + ' of ' + L.bars);
   }
 
-  /* The bar at the top: four beat boxes, filled with the notes eaten so far. */
+  /* The bar at the top: one box for each count (four in 4/4), filled with the notes eaten so far. */
   function drawBar(playing) {
-    var box = $('#bar');
+    var box = $('#bar'), BAR = size(), time = LEVELS[level.id].time;
     box.replaceChildren();
+    box.style.gridTemplateColumns = 'repeat(' + BAR + ', minmax(0, 1fr))';
+    box.classList.toggle('is-long', BAR > 6);
     bar.forEach(function (k, i) {
       var chip = el('span', { class: 'bar-note' + (playing === i ? ' is-on' : ''), style: 'grid-column: span ' + NOTES[k].beats + '; --c:' + NOTES[k].color });
       chip.innerHTML = noteSvg(k, 34);
@@ -95,7 +128,7 @@
       box.appendChild(chip);
     });
     for (var b = used(); b < BAR; b++) box.appendChild(el('span', { class: 'bar-empty' }, String(b + 1)));
-    $('#beats-left').textContent = BAR - used() === 1 ? '1 beat left' : BAR - used() + ' beats left';
+    $('#beats-left').textContent = (time ? time + ' · ' : '') + counts(BAR - used()) + ' left';
   }
 
   function free(x, y) {
@@ -159,14 +192,14 @@
   }
 
   function eat(meal) {
-    var n = NOTES[meal.kind], left = BAR - used();
+    var n = NOTES[meal.kind], left = size() - used();
     food = food.filter(function (f) { return f !== meal; });
     if (n.beats > left) {
       slip();
       stats();
       shake();
       A.tone(160, 0, 0.3, 0.25, 'sawtooth', 90);
-      MG.say('Too long! A ' + n.name + ' needs ' + n.beats + ' beats, but only ' + left + (left === 1 ? ' beat is' : ' beats are') + ' left.', 'bad');
+      MG.say('Too long! A ' + n.name + ' needs ' + counts(n.beats) + ', but only ' + counts(left) + (left === 1 ? ' is' : ' are') + ' left.', 'bad');
       if (end()) return;
       addFood(makeFood(level.id, used(), 1)[0]);
       if (!food.some(function (f) { return fits(used(), f.kind); })) { food.pop(); addFood(makeFood(level.id, used(), 1)[0]); }
@@ -180,29 +213,33 @@
       else A.playPitch('guitar', 67, ctx.currentTime, 0.3, 0.6);
     }
     MG.fx.burst(canvas, n.color, 10);
-    MG.say(n.say + '! A ' + n.name + (n.beats === 1 ? ' is 1 beat.' : ' is ' + n.beats + ' beats.') + (meal.kind === 'e' ? ' Two notes share it.' : ''), 'good');
+    MG.say(n.say + '! A ' + n.name + ' is ' + counts(n.beats) + '.' + (meal.kind === 'e' ? ' Two notes share it.' : ''), 'good');
     drawBar();
-    if (used() === BAR) sing();
+    if (used() === size()) sing();
     else refill();
   }
 
-  /* The full bar: the snake plays it, one note at a time, with a click on every beat. */
+  /* The full bar: the snake plays it, one note at a time, with a click on every count.
+     In 6/8 and 12/8 the counts are eighth notes, felt in groups of three. */
   function sing() {
     singing = true;
     food = [];
-    var ctx = A.context(), beat = 60 / BPM, t0 = ctx ? ctx.currentTime + 0.25 : 0, at = 0;
+    var BAR = size(), eighths = LEVELS[level.id].eighths;
+    var ctx = A.context(), beat = eighths ? 0.27 : 60 / BPM, t0 = ctx ? ctx.currentTime + 0.25 : 0, at = 0;
     bar.forEach(function (k, i) {
       var b = NOTES[k].beats, when = t0 + at * beat;
       if (ctx) {
         if (k === 'e') {
           A.playPitch('guitar', 72, when, beat * 0.45, 0.8);
           A.playPitch('guitar', 72, when + beat / 2, beat * 0.45, 0.8);
+        } else if (k === 't8') {
+          for (var j = 0; j < 3; j++) A.playPitch('guitar', 72, when + j * beat, beat * 0.9, 0.8);
         } else if (k !== 'r') A.playPitch('guitar', 67, when, b * beat * 0.95, 0.8);
       }
       MG.arcade.later(function () { drawBar(i); }, (when - (ctx ? ctx.currentTime : 0)) * 1000);
       at += b;
     });
-    if (ctx) for (var c = 0; c < BAR; c++) A.click(t0 + c * beat, c === 0);
+    if (ctx) for (var c = 0; c < BAR; c++) A.click(t0 + c * beat, c === 0 || (eighths && c % 3 === 0));
     MG.say('A full bar! Listen to your snake sing it: ' + bar.map(function (k) { return NOTES[k].say; }).join(' · '), 'good');
     MG.arcade.later(function () {
       if (over) return;
@@ -217,7 +254,7 @@
       drawBar();
       if (bars >= LEVELS[level.id].bars) { win(); return; }
       refill();
-      MG.say('Now fill the next bar with 4 beats.');
+      MG.say('Now fill the next bar with ' + counts(size()) + '.');
       nextStep = clock + 0.4;
     }, (0.25 + BAR * beat + 0.3) * 1000);
   }
@@ -229,7 +266,7 @@
     MG.arcade.later(function () {
       MG.arcade.finish({
         stars: 0, title: 'The snake needs a rest',
-        text: 'You filled ' + bars + (bars === 1 ? ' bar' : ' bars') + '. Count the beats left before you eat a note!'
+        text: 'You filled ' + bars + (bars === 1 ? ' bar' : ' bars') + '. Count what is left before you eat a note!'
       });
     }, 600);
     return true;
@@ -239,7 +276,7 @@
     cancelAnimationFrame(frame);
     MG.arcade.finish({
       stars: MG.arcade.gentle() ? MG.arcade.gentleStars(slips) : starsFor(true, lives), title: 'You filled ' + bars + ' bars!',
-      text: !slips ? 'Every bar had exactly 4 beats. Perfect!' : 'Remember: a bar holds 4 beats. Count before you eat!'
+      text: !slips ? 'Every bar had exactly ' + counts(size()) + '. Perfect!' : 'Remember: a bar holds ' + counts(size()) + '. Count before you eat!'
     });
   }
 
@@ -383,7 +420,7 @@
     drawBar();
     stats();
     A.loadPlayable('guitar');
-    MG.say('Steer the snake to a note. Fill the bar with exactly 4 beats!');
+    MG.say('Steer the snake to a note. Fill the bar with exactly ' + counts(size()) + '!');
     frame = requestAnimationFrame(loop);
   }
 
@@ -428,8 +465,11 @@
       { id: 'whole', name: 'Whole notes', about: 'Add the whole note: 4 beats, a whole bar!' },
       { id: 'hungry', name: 'Hungry snake', about: 'Six bars with whole notes, and a quicker snake' },
       { id: 'rests', name: 'Shh and ti-ti', about: 'Rests and eighth notes, and a faster snake' },
-      { id: 'speedy', name: 'Speedy snake', about: 'Everything you know, and the fastest snake!' }
-    ],
+      { id: 'speedy', name: 'Speedy snake', about: 'Everything you know, and the fastest snake!' },
+      { id: 'waltz', name: 'Waltz time: 3/4', about: 'Three beats in a bar. Meet the dotted half note: 3 beats' },
+      { id: 'six-eight', name: 'Six-eight: 6/8', about: 'Count six eighth notes, felt as two groups of three' },
+      { id: 'twelve-eight', name: 'Twelve-eight: 12/8', about: 'Twelve eighths in four groups of three, like a slow blues' }
+    ].filter(function (l) { return MG.difficulty.tierOf('snake', l.id); }),
     start: function (which) { level = which; begin(); },
     stop: function () { over = true; cancelAnimationFrame(frame); },
     pause: function () { paused = true; },

@@ -734,6 +734,16 @@ a.total:hover, a.total:focus-visible { transform: translateY(-2px) rotate(-2deg)
 }
 #stickers { margin-top: 40px; }
 
+/* ---------- Accounts ---------- */
+.hello { margin: 0 0 6px; color: var(--cream); font: 700 1.3rem var(--display); }
+.hello[hidden], .who[hidden], .toast[hidden], .just-play[hidden], .just-play a[hidden] { display: none; }
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 0; }
+.who a, .who .link { color: var(--cream); }
+.toast { position: fixed; left: 50%; bottom: 20px; z-index: 50; max-width: min(520px, calc(100vw - 32px)); margin: 0; padding: 12px 20px; border: var(--edge); border-radius: 18px;
+  background: #fff; color: var(--ink); box-shadow: 0 6px 0 var(--ink); font: 700 1rem var(--display); transform: translateX(-50%); animation: badge-pop .4s ease-out; }
+/* A player who may not reset sees no reset buttons (the server refuses resets from them too). */
+.no-reset .reset-diff, .no-reset #reset, .no-reset #reset-game-go, .no-reset #reset-game { display: none !important; }
+
 /* ---------- Pointing and tapping on the main page ---------- */
 /* Holding a finger on a card says its name, so phones must not open their own long-press menu. */
 .hub [data-say] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

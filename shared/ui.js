@@ -245,22 +245,90 @@
     }
   };
 
+  /* ---------- The player who is logged in ---------- */
+  /* On the game server everyone logs in (see shared/account.js). The player is remembered on this
+     device, so the games also work offline. Each player's stars and settings are kept apart:
+     "mg.u7.stars.frog.leaps" for player 7. Without the server (a copy of the site), there are no
+     accounts and everything is saved as before: "mg.stars.frog.leaps". */
+  var account = null;
+  try { account = JSON.parse(localStorage.getItem('mg.account') || 'null'); } catch (e) { account = null; }
+  if (account && typeof account.id !== 'number') account = null;
+  MG.user = account;
+  // Kept for everyone on this device, not for one player.
+  var SHARED = { account: true, server: true };
+  // Kept for this player on this device only: they depend on the device, not the player.
+  var DEVICE = { voiceName: true, tapOffset: true, __pending: true };
+  function fullKey(key) { return 'mg.' + (account && !SHARED[key] ? 'u' + account.id + '.' : '') + key; }
+  MG.store_prefix = account ? 'mg.u' + account.id + '.' : 'mg.';
+  MG.store_device = DEVICE;
+
+  /* A change waits in a list until the server has it, so nothing is lost offline. */
+  function markChanged(key) {
+    if (!account || SHARED[key] || DEVICE[key]) return;
+    try {
+      var name = fullKey('__pending'), list = JSON.parse(localStorage.getItem(name) || '[]');
+      if (list.indexOf(key) < 0) { list.push(key); localStorage.setItem(name, JSON.stringify(list)); }
+    } catch (e) { /* the list will be rebuilt at the next login */ }
+    if (MG.account && MG.account.soon) MG.account.soon();
+  }
+
   /* localStorage can be blocked or full; callers check the result of set. */
   MG.store = {
     get: function (key, fallback) {
       try {
-        var v = localStorage.getItem('mg.' + key);
+        var v = localStorage.getItem(fullKey(key));
         return v === null ? fallback : JSON.parse(v);
       } catch (e) { return fallback; }
     },
     set: function (key, value) {
       try {
-        localStorage.setItem('mg.' + key, JSON.stringify(value));
+        localStorage.setItem(fullKey(key), JSON.stringify(value));
+        markChanged(key);
         return true;
       } catch (e) { return false; }
     }
   };
-  voiceOn = MG.store.get('voice', true) !== false;
+
+  /* The age group sets the look, the levels and the course: kids (5 to 9), teens (10 to 15)
+     or adults (16 and over). On the game server the admin chooses it for each player. Without
+     the server (a copy of the site), the main page asks once who is playing, and it can be
+     changed at the bottom of the main page. */
+  var AGE_IDS = /^(kids|teens|adults)$/;
+  var guestAge = account ? '' : MG.store.get('age', '');
+  MG.age = account && AGE_IDS.test(account.age) ? account.age : AGE_IDS.test(guestAge) ? guestAge : 'kids';
+  MG.ageChosen = !!account || AGE_IDS.test(guestAge);
+  MG.setAge = function (id) {
+    if (account || !AGE_IDS.test(id)) return false;
+    MG.store.set('age', id);
+    return true;
+  };
+  /* A player who may not reset sees no reset buttons. */
+  (function () {
+    var root = document.documentElement;
+    root.classList.add('age-' + MG.age);
+    if (account && !account.canReset) root.classList.add('no-reset');
+    if (account) root.classList.add('signed-in');
+  })();
+
+  /* Free play pages the admin has not opened for this player go back to the main page. */
+  (function () {
+    if (!account || !account.games) return;
+    var free = { 'strum/index.html': 'play-guitar', 'strum/': 'play-guitar', 'piano/index.html': 'play-piano', 'piano/': 'play-piano' };
+    var page = location.pathname.replace(/^.*\/music-games\//, '');
+    if (free[page] && account.games.indexOf(free[page]) < 0) location.replace('../index.html#not-open');
+  })();
+
+  // The login, saving to the server and logging out (only on the game server).
+  (function () {
+    var me = document.currentScript && document.currentScript.src;
+    if (!me || !/\/shared\/ui\.js/.test(me)) return;
+    var tag = document.createElement('script');
+    tag.src = me.replace(/ui\.js(\?.*)?$/, 'account.js');
+    tag.async = true;
+    document.head.appendChild(tag);
+  })();
+  // Children hear the words read aloud; teens and adults read them, unless they turn the voice on.
+  voiceOn = MG.store.get('voice', MG.age === 'kids') !== false;
   if (talk) findVoice(); // now the saved choice of voice can be read
 
   /* Timers that can be paused while the menu is open. */

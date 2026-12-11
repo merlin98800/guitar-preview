@@ -20,6 +20,8 @@
 .pad:hover:not(:disabled) { transform: scale(1.06); }
 .pad:disabled { cursor: default; }
 .pad.home { cursor: default; }
+/* Named lily pads (Expert levels): four, two by two */
+.pad.is-word { width: clamp(100px, 18vw, 150px); font-size: clamp(.9rem, .75rem + .5vw, 1.1rem); padding: 0 8px; text-align: center; }
 .pad.is-right { filter: drop-shadow(0 0 14px #fff6a0); }
 .pad.is-wrong { animation: shake .4s; }
 .pad.is-glow { animation: glow 1s ease-in-out infinite; }
@@ -43,7 +45,8 @@
 .balloon { position: absolute; z-index: 2; width: 64px; margin-left: -32px; translate: 0 -40px; text-align: center; pointer-events: none; will-change: transform; }
 .balloon b { display: grid; place-items: center; width: 64px; height: 78px; border: var(--edge); border-radius: 50% 50% 48% 48%; background: radial-gradient(circle at 35% 30%, #fff8 0 12%, transparent 13%), var(--c, #ff5c8a); font-size: 1.6rem; }
 .balloon i { display: block; width: 2px; height: 46px; margin: 0 auto; background: var(--ink); }
-.balloon.is-sneaky b { --c: #7a6a8f; border-style: dashed; }
+.balloon.is-rest b { --c: #1d1420; background: radial-gradient(circle at 35% 30%, #fff5 0 10%, transparent 11%), #1d1420; }
+.balloon.is-kept { opacity: .45; }
 .balloon.is-popped b { animation: pop-out .3s forwards; }
 @keyframes pop-out { to { transform: scale(1.8); opacity: 0; } }
 .balloon.is-popped i { opacity: 0; }
@@ -84,6 +87,10 @@
 .food { display: grid; justify-items: center; gap: 2px; padding: 8px 4px 6px; border: var(--edge); border-radius: 18px; background: #fff; box-shadow: 0 5px 0 var(--ink); cursor: pointer; touch-action: manipulation; transition: transform .1s, box-shadow .1s; }
 .food .big-emoji { font-size: 2.2rem; }
 .food b { font: 700 1.25rem var(--display); }
+.pantry.is-expert .food b { font-size: .95rem; white-space: nowrap; }
+.in-pot:has(span:nth-child(4)) span { font-size: 1.8rem; }
+.in-pot:has(span:nth-child(4)) small { padding: 0 5px; font-size: .75rem; }
+.answer-row.has-many .pick { flex-basis: 170px; min-height: 140px; }
 .food:hover:not(:disabled) { transform: translateY(-3px) rotate(-2deg); box-shadow: 0 8px 0 var(--ink); }
 .food:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 var(--ink); }
 .food:disabled { opacity: .4; cursor: default; }
@@ -146,6 +153,7 @@
   .pick b { font-size: 1.2rem; }
   .pop-btn { min-height: 80px; font-size: 2rem; }
   .pad { width: 30vw; }
+  .pad.is-word { width: 25vw; font-size: .85rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .frog { transition: none; }
@@ -197,6 +205,10 @@
 .game-snake .bar-empty { border: 3px dashed #c9b6cf; color: #b9a3c0; font: 700 1.3rem var(--display); }
 .game-snake .bar-note { background: var(--c); border: 3px solid var(--ink); animation: pop-in .25s ease-out; }
 .game-snake .bar-note small { font: 800 .8rem var(--body); line-height: 1; }
+.game-snake .bar-notes.is-long { gap: 3px; padding: 4px; }
+.game-snake .bar-notes.is-long > span { min-height: 50px; }
+.game-snake .bar-notes.is-long .bar-empty { font-size: .9rem; border-width: 2px; }
+.game-snake .bar-notes.is-long .bar-note small { font-size: .62rem; }
 .game-snake .bar-note.is-on { transform: scale(1.08); box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--ink); }
 @keyframes pop-in { from { transform: scale(.4); } }
 .game-snake #beats-left { min-width: 5.5em; font: 700 1.1rem var(--display); text-align: center; }
@@ -309,4 +321,26 @@
   .peg-wrap { width: 116px; height: 116px; }
   .peg { width: 96px; height: 96px; }
   .peg-wrap .lock { -webkit-mask: radial-gradient(circle, transparent 52px, #000 53px); mask: radial-gradient(circle, transparent 52px, #000 53px); }
+}
+
+/* Parrot Says: the strings sit on a guitar neck, with a nut, frets and dots, like a real guitar. */
+.game-parrot .strings { position: relative; gap: 0; padding: 10px 0; border: var(--edge); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 0 var(--ink);
+  background:
+    radial-gradient(circle, #f4e3c3 0 7px, transparent 8px) 30% 50% / 14% 100% no-repeat,
+    radial-gradient(circle, #f4e3c3 0 7px, transparent 8px) 58% 50% / 14% 100% no-repeat,
+    radial-gradient(circle, #f4e3c3 0 7px, transparent 8px) 79% 50% / 10% 100% no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 calc(14% - 4px), #d9d2c5 calc(14% - 4px) 14%) 76px 0 / calc(100% - 76px) 100% no-repeat,
+    linear-gradient(90deg, #fff6e6 0 68px, #3a1240 68px 76px, transparent 76px),
+    linear-gradient(#6b3a1f, #4e2814);
+}
+.game-parrot .string-pad { min-height: 54px; padding: 0 12px 0 10px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.game-parrot .string-pad b { width: 40px; height: 40px; }
+.game-parrot .string-pad i { height: max(2px, calc(var(--w, 5px) * .55)); background: linear-gradient(#fffaf0, #cfc4ae); box-shadow: 0 2px 2px #0007; margin-left: 24px; }
+.game-parrot .string-pad.is-lit { background: color-mix(in srgb, var(--c) 35%, transparent); transform: none; box-shadow: none; }
+.game-parrot .string-pad.is-lit i { background: var(--c); box-shadow: 0 0 12px var(--c); }
+.game-parrot .string-pad:hover:not(:disabled) { background: rgb(255 255 255 / .08); }
+.game-parrot .string-pad:focus-visible { outline-offset: -4px; }
+@media (max-width: 700px) {
+  .game-parrot .string-pad { min-height: 50px; }
+  .game-parrot .string-pad i { margin-left: 16px; }
 }

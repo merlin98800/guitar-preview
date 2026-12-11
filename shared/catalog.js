@@ -7,15 +7,15 @@
   MG.GAMES = [
     // Play and learn: short, playful games for young children.
     { id: 'frog', color: 'mint', group: 'fun', name: 'Frog Pond Pitch', href: 'frog/index.html', skills: ['ear'],
-      about: 'Higher or lower? Help the frog jump!', levels: ['leaps', 'bounce', 'steps', 'stay', 'same', 'tiny'] },
+      about: 'Higher or lower? Help the frog jump!', levels: ['leaps', 'bounce', 'steps', 'stay', 'same', 'tiny', 'intervals', 'triads', 'sevenths'] },
     { id: 'balloons', color: 'sky', group: 'fun', name: 'Balloon Beat Pop', href: 'balloons/index.html', skills: ['rhythm'],
-      about: 'Pop balloons on the beat. Skip the sneaky ones!', levels: ['steady', 'longer', 'sneaky', 'party', 'quick', 'speedy'] },
+      about: 'Pop balloons on the beat. Black ones are rests!', levels: ['steady', 'longer', 'sneaky', 'party', 'quick', 'speedy'] },
     { id: 'chef', color: 'sun', group: 'fun', name: 'Chord Chef', href: 'chef/index.html', skills: ['chords', 'notes'],
-      about: 'Cook chord soup with the right three notes!', levels: ['helper', 'helper2', 'major', 'sad', 'minor', 'surprise'] },
+      about: 'Cook chord soup with the right three notes!', levels: ['helper', 'helper2', 'major', 'sad', 'minor', 'surprise', 'sevenths', 'extended'] },
     { id: 'parrot', color: 'coral', group: 'fun', name: 'Parrot Says', href: 'parrot/index.html', skills: ['ear', 'notes'],
       about: 'The parrot plays some strings. Copy it!', levels: ['three', 'three-long', 'four', 'five', 'six', 'champion'] },
     { id: 'mood', color: 'grape', group: 'fun', name: 'Sleepy or Party?', href: 'mood/index.html', skills: ['ear'],
-      about: 'Is the music slow or fast? Happy or sad?', levels: ['speed', 'loud', 'volume', 'feeling', 'mixed', 'tricky'] },
+      about: 'Is the music slow or fast? Happy or sad?', levels: ['speed', 'loud', 'volume', 'feeling', 'mixed', 'tricky', 'scales', 'modes'] },
     { id: 'turtle', color: 'lime', group: 'fun', name: 'Turtle Tune-Up Race', href: 'turtle/index.html', skills: ['ear'],
       about: 'Tune the string before the crab wins the race!', levels: ['meter', 'meter4', 'wobble', 'wobble6', 'ears', 'super-ears'] },
     { id: 'spider', color: 'berry', group: 'fun', name: 'Spider Snack', href: 'spider/index.html', skills: ['notes'],
@@ -23,7 +23,7 @@
     { id: 'owl', color: 'ocean', group: 'fun', name: 'Owl’s Night Catch', href: 'owl/index.html', skills: ['notes'],
       about: 'Name each firefly note before it flies away!', levels: ['low', 'more', 'all', 'quick', 'ledger', 'storm'] },
     { id: 'snake', color: 'pink', group: 'fun', name: 'Rhythm Snake', href: 'snake/index.html', skills: ['rhythm'],
-      about: 'Eat notes to fill each bar with 4 beats!', levels: ['ta', 'ta-long', 'whole', 'hungry', 'rests', 'speedy'] },
+      about: 'Eat notes to fill each bar with 4 beats!', levels: ['ta', 'ta-long', 'whole', 'hungry', 'rests', 'speedy', 'waltz', 'six-eight', 'twelve-eight'] },
     { id: 'dino', color: 'sun', group: 'fun', name: 'Dino Jump', href: 'dino/index.html', skills: ['rhythm'],
       about: 'Run to the music and jump on beat 1!', levels: ['march', 'march-long', 'waltz', 'woods', 'switch', 'party'] },
 
@@ -56,7 +56,9 @@
   MG.DIFFICULTIES = [
     { id: 'easy', name: 'Easy', face: '🐣', about: 'Just starting out', color: 'mint' },
     { id: 'medium', name: 'Medium', face: '🦊', about: 'I know a little', color: 'sun' },
-    { id: 'hard', name: 'Hard', face: '🦁', about: 'Give me a challenge!', color: 'berry' }
+    { id: 'hard', name: 'Hard', face: '🦁', about: 'Give me a challenge!', color: 'berry' },
+    // Music theory for teens and adults: intervals, chord types, scales and time signatures
+    { id: 'expert', name: 'Expert', face: '🧠', about: 'Real music theory', color: 'grape' }
   ];
   var asking = {};
   var TIERS = {
@@ -68,19 +70,37 @@
     memory: { easy: ['tiny', 'easy'], medium: ['intermediate', 'difficult'], hard: ['advanced', 'mastery'] },
     missing: { easy: ['rock-easy', 'quartet-easy'], medium: ['orchestra-easy', 'rock-hard'], hard: ['quartet-hard', 'orchestra-hard'] },
     lyrics: { easy: ['choose', 'choose4'], medium: ['half', 'hint'], hard: ['type', 'type-all'] },
-    frog: { easy: ['leaps', 'bounce'], medium: ['steps', 'stay'], hard: ['same', 'tiny'] },
+    frog: { easy: ['leaps', 'bounce'], medium: ['steps', 'stay'], hard: ['same', 'tiny'], expert: ['intervals', 'triads', 'sevenths'] },
     balloons: { easy: ['steady', 'longer'], medium: ['sneaky', 'party'], hard: ['quick', 'speedy'] },
-    chef: { easy: ['helper', 'helper2'], medium: ['major', 'sad'], hard: ['minor', 'surprise'] },
+    chef: { easy: ['helper', 'helper2'], medium: ['major', 'sad'], hard: ['minor', 'surprise'], expert: ['sevenths', 'extended'] },
     parrot: { easy: ['three', 'three-long'], medium: ['four', 'five'], hard: ['six', 'champion'] },
-    mood: { easy: ['speed', 'loud'], medium: ['volume', 'feeling'], hard: ['mixed', 'tricky'] },
+    mood: { easy: ['speed', 'loud'], medium: ['volume', 'feeling'], hard: ['mixed', 'tricky'], expert: ['scales', 'modes'] },
     turtle: { easy: ['meter', 'meter4'], medium: ['wobble', 'wobble6'], hard: ['ears', 'super-ears'] },
     spider: { easy: ['two', 'three'], medium: ['four', 'web'], hard: ['across', 'giant'] },
     owl: { easy: ['low', 'more'], medium: ['all', 'quick'], hard: ['ledger', 'storm'] },
-    snake: { easy: ['ta', 'ta-long'], medium: ['whole', 'hungry'], hard: ['rests', 'speedy'] },
+    snake: { easy: ['ta', 'ta-long'], medium: ['whole', 'hungry'], hard: ['rests', 'speedy'], expert: ['waltz', 'six-eight', 'twelve-eight'] },
     dino: { easy: ['march', 'march-long'], medium: ['waltz', 'woods'], hard: ['switch', 'party'] }
   };
 
-  var RANK = { easy: 0, medium: 1, hard: 2 };
+  var RANK = { easy: 0, medium: 1, hard: 2, expert: 3 };
+
+  /* ---------- Age groups ---------- */
+  /* The look, the levels and the course follow the player's age group (MG.age, set in ui.js).
+     Children do not see the Expert levels; teens and adults do. Adults also have the course. */
+  MG.AGES = [
+    { id: 'kids', name: 'Kids', range: '5 to 9', face: '🧒', about: 'Cartoon games, big buttons and a reading voice' },
+    { id: 'teens', name: 'Teens', range: '10 to 15', face: '🎧', about: 'A stage look, harder levels and Expert music theory' },
+    { id: 'adults', name: 'Adults', range: '16 and over', face: '🎓', about: 'A calm look and a step-by-step guitar course' }
+  ];
+  if (MG.age === 'kids') {
+    MG.DIFFICULTIES = MG.DIFFICULTIES.filter(function (d) { return d.id !== 'expert'; });
+    Object.keys(TIERS).forEach(function (id) {
+      var expert = TIERS[id].expert;
+      if (!expert) return;
+      delete TIERS[id].expert;
+      MG.GAMES.forEach(function (g) { if (g.id === id) g.levels = g.levels.filter(function (l) { return expert.indexOf(l) < 0; }); });
+    });
+  }
   MG.difficulty = {
     has: function (game) { return !!TIERS[game]; },
     info: function (id) { return MG.DIFFICULTIES.filter(function (d) { return d.id === id; })[0] || null; },
@@ -106,7 +126,7 @@
     order: function (game) {
       var t = TIERS[game];
       if (!t) return (MG.GAMES.filter(function (g) { return g.id === game; })[0] || { levels: [] }).levels.slice();
-      return t.easy.concat(t.medium, t.hard);
+      return t.easy.concat(t.medium, t.hard, t.expert || []);
     },
     /* Every level of one difficulty has at least one star. */
     done: function (game, id) {
@@ -148,8 +168,9 @@
     /* Three big buttons. onPick(id) runs after the choice is saved. */
     picker: function (game, onPick) {
       var el = MG.el, all = MG.difficulty.order(game);
-      return el('div', { class: 'diff-picker', role: 'group', 'aria-label': 'Choose a difficulty' },
-        MG.DIFFICULTIES.map(function (d) {
+      var list = MG.DIFFICULTIES.filter(function (d) { return MG.difficulty.levels(game, d.id).length > 0; });
+      return el('div', { class: 'diff-picker' + (list.length > 3 ? ' has-four' : ''), role: 'group', 'aria-label': 'Choose a difficulty' },
+        list.map(function (d) {
           var ids = MG.difficulty.levels(game, d.id);
           var done = MG.difficulty.done(game, d.id);
           var from = all.indexOf(ids[0]) + 1, to = all.indexOf(ids[ids.length - 1]) + 1;
@@ -206,6 +227,92 @@
     { game: 'strum', level: 'first-light', title: 'Strum with a band' },
     { game: 'compose', level: 'guitar', title: 'Write your own song' }
   ];
+
+  /* ---------- The guitar course (adults) ---------- */
+  /* Units of short lessons. Each lesson explains one idea, then practises it with game levels.
+     A lesson is done when every practice level has at least one star. */
+  MG.COURSE = [
+    { id: 'guitar', title: 'Meet the guitar', lessons: [
+      { id: 'strings', title: 'The six open strings', practice: [['comets', 'open'], ['parrot', 'three']],
+        text: 'From the thickest string to the thinnest, the open strings are E, A, D, G, B and E. A sentence helps you remember them: Eddie Ate Dynamite, Good Bye Eddie.' },
+      { id: 'pitch', title: 'Higher and lower', practice: [['frog', 'leaps'], ['frog', 'steps']],
+        text: 'Pitch is how high or low a note sounds. Thinner strings and frets nearer the body give higher notes. Train your ear to hear which way a melody moves.' },
+      { id: 'neck', title: 'Notes on the neck', practice: [['comets', 'first'], ['comets', 'far']],
+        text: 'Each fret raises a note by one semitone, the smallest step in Western music. Twelve frets up, the open string’s note comes back, one octave higher.' }
+    ] },
+    { id: 'rhythm', title: 'Rhythm and time', lessons: [
+      { id: 'beat', title: 'The beat', practice: [['balloons', 'steady'], ['rhythm', 's1']],
+        text: 'The beat is the steady pulse you tap your foot to. Most songs count it in bars of four: ONE two three four.' },
+      { id: 'lengths', title: 'How long a note lasts', practice: [['snake', 'ta'], ['snake', 'whole']],
+        text: 'A quarter note lasts one beat, a half note two beats and a whole note four. Two eighth notes share one beat.' },
+      { id: 'rests', title: 'Rests: playing silence', practice: [['balloons', 'sneaky'], ['snake', 'rests']],
+        text: 'A rest is a beat of silence. The pulse goes on, but you do not play. Count rests in your head just like notes.' },
+      { id: 'meter', title: 'Time signatures', practice: [['dino', 'waltz'], ['snake', 'waltz'], ['snake', 'six-eight'], ['snake', 'twelve-eight']],
+        text: 'The top number of a time signature is how many counts a bar has; the bottom number is the note that gets one count. 3/4 is a waltz. In 6/8 and 12/8 the eighth notes are felt in groups of three.' }
+    ] },
+    { id: 'chords', title: 'Chords', lessons: [
+      { id: 'triads', title: 'How a chord is built', practice: [['chef', 'major']],
+        text: 'A triad stacks two thirds: the root, the third and the fifth. On letters: take a letter, skip a letter. C major is C, E, G.' },
+      { id: 'major-minor', title: 'Major and minor', practice: [['chef', 'minor'], ['mood', 'feeling']],
+        text: 'From the root, a major third (four semitones) sounds bright and a minor third (three semitones) sounds dark. That one note decides if a chord is major or minor.' },
+      { id: 'first-chords', title: 'Your first chords', practice: [['chords', 'first'], ['chords', 'more']],
+        text: 'Open chords use open strings, so they ring out and are easy to finger. Press just behind the fret with your fingertips, and check that every string sounds.' },
+      { id: 'strumming', title: 'Strumming with a band', practice: [['strum', 'first-light'], ['strum', 'sunny-steps']],
+        text: 'Strum down on the beat and up between the beats. Keep your hand moving like a pendulum, even when it does not touch the strings.' }
+    ] },
+    { id: 'ear', title: 'Ear training', lessons: [
+      { id: 'intervals', title: 'Intervals', practice: [['frog', 'intervals']],
+        text: 'An interval is the distance between two notes. Each has its own sound: a perfect fifth is open and strong, a major third is sweet, a minor third is gentle and sad.' },
+      { id: 'qualities', title: 'Chord qualities', practice: [['frog', 'triads']],
+        text: 'Two minor thirds make a diminished chord, tense and dark. Two major thirds make an augmented chord, dreamy and unsettled. Learn to hear all four triads.' },
+      { id: 'by-ear', title: 'Melodies by ear', practice: [['echo', 'gentle'], ['parrot', 'five']],
+        text: 'Copying short tunes trains your memory and your ear together. Sing the tune quietly first, then find it on the strings.' }
+    ] },
+    { id: 'harmony', title: 'Harmony', lessons: [
+      { id: 'sevenths', title: 'Seventh chords', practice: [['chef', 'sevenths'], ['frog', 'sevenths']],
+        text: 'Stack one more third on a triad and you get a seventh chord. The dominant seventh (1 3 5 ♭7) wants to move home; the major seventh (1 3 5 7) sounds soft and jazzy.' },
+      { id: 'extended', title: 'Extended and altered chords', practice: [['chef', 'extended']],
+        text: 'Sus chords swap the third for a second or a fourth. Ninth chords add the note a ninth above the root. Altered chords like 7♭9 bend a note by a semitone for extra tension.' }
+    ] },
+    { id: 'scales', title: 'Scales and modes', lessons: [
+      { id: 'scales', title: 'Major and minor scales', practice: [['mood', 'scales']],
+        text: 'The major scale goes whole, whole, half, whole, whole, whole, half. The natural minor lowers the third, sixth and seventh. The harmonic minor raises the seventh again, for a strong pull home.' },
+      { id: 'modes', title: 'Modes', practice: [['mood', 'modes']],
+        text: 'A mode uses the notes of a scale from a different starting note. Dorian is a minor scale with a bright, major sixth: the sound of many funk and folk songs.' }
+    ] },
+    { id: 'reading', title: 'Reading and writing music', lessons: [
+      { id: 'reading', title: 'Reading notes', practice: [['owl', 'low'], ['comets', 'read']],
+        text: 'Guitar music is written on the treble staff, one octave higher than it sounds. Learn the lines (E G B D F) and the spaces (F A C E).' },
+      { id: 'songwriting', title: 'Write your own song', practice: [['compose', 'guitar']],
+        text: 'A melody that moves mostly by step, with a few leaps, is easy to sing. Start and end on the home note, and repeat your best idea.' }
+    ] }
+  ];
+  MG.course = {
+    /* Every lesson in order, with its unit: [{ unit, lesson, n }]. Practice in games this
+       player may not open is left out; a lesson with no practice left is skipped. */
+    lessons: function () {
+      var out = [];
+      MG.COURSE.forEach(function (unit) {
+        unit.lessons.forEach(function (lesson) {
+          var practice = lesson.practice.filter(function (p) {
+            var g = MG.GAMES.filter(function (x) { return x.id === p[0]; })[0];
+            return g && g.levels.indexOf(p[1]) >= 0;
+          });
+          if (practice.length) out.push({ unit: unit, lesson: lesson, practice: practice, n: out.length + 1 });
+        });
+      });
+      return out;
+    },
+    done: function (item) { return item.practice.every(function (p) { return MG.progress.stars(p[0], p[1]) > 0; }); },
+    /* The lesson to do now: the first one not done. */
+    next: function () { return MG.course.lessons().filter(function (x) { return !MG.course.done(x); })[0] || null; },
+    /* Where a practice level opens: games with levels start it at once. */
+    href: function (p) {
+      var g = MG.GAMES.filter(function (x) { return x.id === p[0]; })[0];
+      if (!g) return 'index.html';
+      return g.href.indexOf('#') >= 0 || !MG.difficulty.has(g.id) ? g.href : g.href + '#play=' + p[1];
+    }
+  };
 
   MG.progress = {
     stars: function (game, level) {
@@ -270,4 +377,29 @@
       MG.store.set('last', '');
     }
   };
+  /* ---------- What this player may open ---------- */
+  /* On the game server, the admin chooses each player's games (MG.user.games; null means all).
+     The others are left out everywhere: the main page, the sticker book and the guitar page.
+     Opening one of their pages goes back to the main page. Free play pages have their own names. */
+  MG.ALL_GAMES = MG.GAMES;
+  MG.allowed = function (id) { return !MG.user || !MG.user.games || MG.user.games.indexOf(id) >= 0; };
+  if (MG.user && MG.user.games) {
+    MG.GAMES = MG.GAMES.filter(function (g) { return MG.allowed(g.id); });
+    MG.PATH = MG.PATH.filter(function (step) { return MG.allowed(step.game); });
+    var page = location.pathname.replace(/^.*\/music-games\//, '');
+    var home = (MG.base || '') + 'index.html#not-open';
+    var shut = MG.ALL_GAMES.filter(function (g) {
+      return !MG.allowed(g.id) && g.href.indexOf('#') < 0 && (page === g.href || page === g.href.replace(/index\.html$/, ''));
+    })[0];
+    if (shut) location.replace(home);
+    // The guitar games are parts of guitar.html, after the #.
+    var guitarShut = function () {
+      if (!/(^|\/)guitar\.html$/.test(page)) return;
+      var id = location.hash.slice(1).split(/[?&]/)[0];
+      var game = MG.ALL_GAMES.filter(function (g) { return g.href === 'guitar.html#' + id; })[0];
+      if (game && !MG.allowed(game.id)) location.replace(home);
+    };
+    guitarShut();
+    window.addEventListener('hashchange', guitarShut);
+  }
 })();

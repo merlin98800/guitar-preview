@@ -1,0 +1,83 @@
+/* The admin panel: calm and clear, for grown-ups */
+.admin-page { background: #f6f1f7; background-image: none; }
+.admin-page .bar nav { margin-left: auto; }
+.admin-page .bar #admin-out { margin-left: 8px; }
+.admin-main { padding-block: 28px 60px; }
+.admin-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.admin-head h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.3rem); color: var(--ink); }
+.admin-note { margin: 6px 0 0; max-width: 62ch; color: var(--ink-2); }
+.admin-counts { margin: 18px 0 8px; font-weight: 800; color: var(--ink-2); }
+.admin-tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.admin-tools input, .admin-tools select, .admin-dialog select, .admin-dialog input:not([type=checkbox]):not([type=radio]), .pw-form input {
+  min-height: 48px; padding: 6px 14px; border: var(--edge); border-radius: 14px; background: #fff; color: var(--ink); font: 700 1rem var(--body, inherit); }
+.admin-tools input { flex: 1 1 260px; width: auto; }
+.admin-tools select { flex: 0 1 240px; width: auto; }
+.admin-status { min-height: 1.4em; margin: 4px 0 10px; font-weight: 800; color: #2f7d4a; }
+.user-table-wrap { border: var(--edge); border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 4px 0 var(--ink); }
+.user-table { width: 100%; border-collapse: collapse; }
+.user-table[hidden] { display: none; }
+.user-table th, .user-table td { padding: 12px 14px; border-bottom: 2px solid var(--card-2); text-align: left; vertical-align: middle; }
+.user-table thead th { background: var(--card-2); font: 700 .95rem var(--display); }
+.user-table tbody tr:last-child > * { border-bottom: 0; }
+.user-table tbody th b { display: block; font: 700 1.1rem var(--display); }
+.user-table tbody th small { color: var(--ink-2); font-weight: 700; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.row-actions .btn.small { min-height: 40px; padding: 6px 12px; }
+.btn.danger { background: #ffe0d6; }
+.btn.danger:hover { background: #ffc7b6; }
+.age-chip { display: inline-block; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; font-weight: 800; white-space: nowrap; }
+.age-chip.is-kids { background: #fff1b8; }
+.age-chip.is-teens { background: #d6e4ff; }
+.age-chip.is-adults { background: #d9f2e1; }
+.admin-empty { margin: 0; padding: 28px; text-align: center; color: var(--ink-2); }
+.admin-empty[hidden] { display: none; }
+.admin-card { margin-top: 32px; padding: 20px 22px; border: var(--edge); border-radius: 20px; background: #fff; box-shadow: 0 4px 0 var(--ink); }
+.admin-card h2 { margin: 0; font-size: 1.3rem; }
+.pw-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; margin-top: 14px; }
+.pw-form label { display: grid; gap: 4px; font-weight: 800; }
+.pw-form .btn { grid-column: 1 / -1; justify-self: start; }
+.form-error { grid-column: 1 / -1; margin: 6px 0 0; padding: 10px 14px; border: var(--edge); border-radius: 14px; background: #ffe0d6; font-weight: 800; }
+.form-error[hidden] { display: none; }
+
+/* The create / edit window */
+.admin-dialog { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: clamp(18px, 4vw, 30px); border: var(--edge); border-radius: 26px; background: var(--card); color: var(--ink); box-shadow: 0 10px 0 var(--ink); }
+.admin-dialog::backdrop { background: rgb(43 26 79 / .6); }
+.admin-dialog .close { position: absolute; top: 12px; right: 12px; width: 46px; min-width: 46px; padding: 0; }
+.admin-dialog h2 { margin: 0 52px 12px 0; }
+.admin-dialog h3 { margin: 20px 0 8px; font-size: 1.1rem; }
+.two-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: grid; gap: 4px; font-weight: 800; }
+.field small { color: var(--ink-2); font-weight: 700; }
+.pw-field { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; }
+.pw-field .field { flex: 1; }
+.pw-field .btn { margin-top: 26px; }
+.age-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.age-card { position: relative; display: grid; gap: 2px; padding: 12px; border: var(--edge); border-radius: 18px; background: #fff; cursor: pointer; }
+.age-card input { position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; accent-color: var(--plum-2); }
+.age-card:has(input:checked) { box-shadow: 0 0 0 4px #ffc43d; }
+.age-card.is-kids { background: #fffbe6; }
+.age-card.is-teens { background: #eef3ff; }
+.age-card.is-adults { background: #eefaf2; }
+.age-face { font-size: 1.8rem; }
+.age-card small { color: var(--ink-2); font-weight: 700; }
+.perm-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.perm-lists[hidden] { display: none; }
+.perm-group { margin: 0; padding: 10px 14px 12px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; }
+.perm-group legend { padding: 0 6px; font: 700 1rem var(--display); }
+.perm-group .link { min-height: 0; margin-left: 6px; font-size: .85rem; }
+.perm { display: flex; align-items: center; gap: 10px; min-height: 36px; font-weight: 700; cursor: pointer; }
+.perm input { width: 20px; height: 20px; accent-color: var(--plum-2); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.admin-dialog select { width: 100%; margin-top: 8px; }
+
+@media (max-width: 760px) {
+  .two-fields, .age-pick, .perm-lists, .pw-form { grid-template-columns: minmax(0, 1fr); }
+  /* The table becomes one card for each player. */
+  .user-table thead { display: none; }
+  .user-table, .user-table tbody, .user-table tr, .user-table th, .user-table td { display: block; width: 100%; }
+  .user-table tr { padding: 10px 14px; border-bottom: 2px solid var(--card-2); }
+  .user-table th, .user-table td { padding: 4px 0; border: 0; }
+  .user-table td[data-label]::before { content: attr(data-label) ": "; font-weight: 800; color: var(--ink-2); }
+  .row-actions { justify-content: flex-start; padding-top: 8px; }
+  .admin-page .bar .brand span { display: none; }
+}

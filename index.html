@@ -16,12 +16,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
 <link rel="stylesheet" href="shared/styles.css">
 <link rel="stylesheet" href="shared/game.css">
+<link rel="stylesheet" href="shared/ages.css">
 </head>
 <body class="hub">
 <a class="skip" href="#games">Skip to the games</a>
 <header class="bar">
   <a class="brand" href="https://guitarlessonslb.com/" aria-label="Guitarlessonslb main site"><img src="assets/logo-mark.png" alt="" width="21" height="46"><span>Guitarlessonslb</span></a>
-  <nav aria-label="On this page"><a href="#games">Games</a><a href="#stickers">Stickers</a></nav>
+  <nav aria-label="On this page"><a href="course.html" id="nav-course" hidden>Course</a><a href="#games">Games</a><a href="#stickers">Stickers</a></nav>
   <!-- Reading the games aloud when pointed at, for children who cannot read yet. Off until pressed. -->
   <button class="say-btn" id="say-names" type="button" aria-pressed="false" title="Read to me"><span aria-hidden="true">🦻</span><span class="say-word">Read to me</span></button>
   <a class="total" id="total" href="#stickers"></a>
@@ -31,7 +32,8 @@
     <i class="cloud c1" aria-hidden="true"></i><i class="cloud c2" aria-hidden="true"></i><i class="cloud c3" aria-hidden="true"></i>
     <div class="wrap">
       <div>
-        <h1>Learn guitar <em>by playing!</em></h1>
+        <p class="hello" id="hello" hidden></p>
+        <h1 id="hero-title">Learn guitar <em>by playing!</em></h1>
         <!-- The one game to play now: the last one, if it has levels left, or today's game. -->
         <a class="next-up" id="main-action" href="guitar.html">
           <span class="next-art" id="next-art" aria-hidden="true"></span>
@@ -74,10 +76,12 @@
               <g stroke="#e9d3c2" stroke-width="3"><path d="M238 134h25M238 164h25M238 191h25M238 215h25M238 237h25M238 257h25M238 275h25"/></g>
               <g fill="#fff3e6"><circle cx="250.5" cy="178" r="4"/><circle cx="250.5" cy="226" r="4"/><circle cx="250.5" cy="266" r="4"/></g>
               <!-- Face -->
+              <g class="face">
               <g class="blink"><ellipse cx="214" cy="322" rx="15" ry="19" fill="#fff" stroke="#3a1240" stroke-width="5"/><circle cx="218" cy="326" r="7.5" fill="#3a1240"/><circle cx="221" cy="322" r="3" fill="#fff"/></g>
               <g class="blink"><ellipse cx="290" cy="322" rx="15" ry="19" fill="#fff" stroke="#3a1240" stroke-width="5"/><circle cx="294" cy="326" r="7.5" fill="#3a1240"/><circle cx="297" cy="322" r="3" fill="#fff"/></g>
               <ellipse cx="196" cy="356" rx="13" ry="7" fill="#e8507a" opacity=".55"/><ellipse cx="308" cy="356" rx="13" ry="7" fill="#e8507a" opacity=".55"/>
               <path d="M234 350 Q252 374 270 350 Z" fill="#4a1240" stroke="#3a1240" stroke-width="5"/>
+              </g>
               <!-- Pickups, bridge and knobs -->
               <g fill="#fff3e6" stroke="#3a1240" stroke-width="5">
                 <rect x="222" y="388" width="57" height="26" rx="7"/><rect x="222" y="430" width="57" height="26" rx="7"/>
@@ -152,15 +156,21 @@
   <dialog id="new-stickers" aria-labelledby="new-stickers-title"></dialog>
 </main>
 <footer class="foot"><div class="wrap">
-  <p>Stars are saved only on this device.</p>
+  <p id="saved-where">Stars are saved only on this device.</p>
+  <!-- Without accounts: who is playing (kids, teens or adults) -->
+  <p><button class="link age-switch" id="age-switch" type="button" hidden></button></p>
+  <!-- On the game server: who is playing, logging out and, for the admin, managing users -->
+  <p class="who" id="who" hidden></p>
   <!-- Settings, the guitar first steps, teachers' tools and credits are in the grown-ups corner. -->
   <div class="row">
     <button class="btn small grown-btn" id="grown-ups" type="button" aria-describedby="grown-how"><span aria-hidden="true">👪</span> Grown-ups <i class="hold-ring" aria-hidden="true"></i></button>
     <span class="sr" id="grown-how">Press and hold for two seconds.</span>
   </div>
 </div></footer>
+<p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
 <dialog id="pick" aria-labelledby="pick-title"></dialog>
 <dialog id="grown" aria-labelledby="grown-title"></dialog>
+<dialog id="ages" aria-labelledby="ages-title"></dialog>
 <script>window.MG = { base: "" };</script>
 <script src="shared/audio.js"></script>
 <script src="shared/ui.js"></script>

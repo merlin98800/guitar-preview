@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music Sign Safari | Guitarlessonslb</title>
+<meta name="description" content="Find music signs hidden in the jungle: loud, soft, getting louder, hold it, repeat it…">
+<meta name="theme-color" content="#2f5d1a">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/game.css">
+<link rel="stylesheet" href="../shared/kids.css">
+<link rel="stylesheet" href="../shared/discover.css">
+<link rel="stylesheet" href="../shared/ages.css">
+</head>
+<body class="game-safari">
+<header class="bar">
+  <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+  <button class="btn small" id="new" type="button" hidden title="Reset the game"><span aria-hidden="true">↺</span> Reset</button>
+  <div class="track"></div>
+  <div id="stats"></div>
+  <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
+</header>
+<main>
+<section class="wrap start" id="start-screen"></section>
+<section class="wrap" id="play" aria-label="Music Sign Safari" hidden>
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <div class="scene wild" id="jungle">
+    <div class="hider" id="hider" aria-hidden="true">🐒</div>
+    <div class="sign-show" id="sign-show" hidden></div>
+  </div>
+  <div class="answer-row signs" id="signs" role="group" aria-label="Your answer"></div>
+  <p class="fact" id="fact" aria-live="polite" hidden></p>
+  <div class="play-row">
+    <button class="btn" id="listen" type="button">🔊 Play it again</button>
+  </div>
+</section>
+</main>
+
+<script src="../shared/audio.js"></script>
+<script src="../shared/synth.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="../shared/tutorials.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="../shared/arcade.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

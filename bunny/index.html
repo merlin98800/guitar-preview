@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bouncy or Smooth | Guitarlessonslb</title>
+<meta name="description" content="Short bouncy notes or long smooth ones? Hop with the bunny and glide with the snail.">
+<meta name="theme-color" content="#7a2d55">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/game.css">
+<link rel="stylesheet" href="../shared/kids.css">
+<link rel="stylesheet" href="../shared/discover.css">
+<link rel="stylesheet" href="../shared/ages.css">
+</head>
+<body class="game-bunny">
+<header class="bar">
+  <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+  <button class="btn small" id="new" type="button" hidden title="Reset the game"><span aria-hidden="true">↺</span> Reset</button>
+  <div class="track"></div>
+  <div id="stats"></div>
+  <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
+</header>
+<main>
+<section class="wrap start" id="start-screen"></section>
+<section class="wrap" id="play" aria-label="Bouncy or Smooth" hidden>
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <div class="scene meadow" id="meadow">
+    <div class="walkers" id="walkers" aria-hidden="true"></div>
+    <div class="note-trail" id="trail" aria-label="Your notes"></div>
+  </div>
+  <div class="answer-row" id="picks" role="group" aria-label="Your answer"></div>
+  <div class="hold-pad" id="pad-row" hidden>
+    <button class="hold" id="pad" type="button" aria-label="Sing pad: tap for a short note, hold for a long one">🎵<span>Tap or hold</span></button>
+  </div>
+  <div class="play-row">
+    <button class="btn" id="listen" type="button">🔊 Play it again</button>
+    <button class="btn" id="clear" type="button" hidden>⌫ Start again</button>
+    <button class="btn primary big" id="check" type="button" hidden>✔ Check</button>
+  </div>
+</section>
+</main>
+
+<script src="../shared/audio.js"></script>
+<script src="../shared/synth.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="../shared/tutorials.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="../shared/arcade.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

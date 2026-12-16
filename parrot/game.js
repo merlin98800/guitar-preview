@@ -1,5 +1,8 @@
-/* Parrot Says: the parrot plays a tune on the open guitar strings; copy it.
-   Each time you copy it, the tune grows by one note. */
+/* Parrot Says: the parrot plays a tune on a guitar fretboard; copy it.
+   Each time you copy it, the tune grows by one note. While the parrot plays, the string and
+   the fret of each note light up.
+   Levels: three notes (open G, B and E), then the first three frets on strings 1 to 3,
+   then the first three frets on all six strings, then the first five frets. */
 (function () {
   'use strict';
   var MG = window.MG, $ = MG.$, el = MG.el;
@@ -10,37 +13,50 @@
     { name: 'D', midi: 50, color: '#ffc46b', w: 7 }, { name: 'G', midi: 55, color: '#8ff0b0', w: 6 },
     { name: 'B', midi: 59, color: '#74c7ff', w: 5 }, { name: 'e', midi: 64, color: '#c79bff', w: 4 }
   ];
-  /* strings: which strings are used. goal: tune length to win. gap: seconds between the parrot's notes. */
+  var NOTE = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  /* strings: which strings are used (0 is low E, 5 is high E, string 1).
+     frets: the highest fret used; 0 means open strings only.
+     goal: tune length to win. gap: seconds between the parrot's notes. */
   var LEVELS = {
-    three: { strings: [3, 4, 5], goal: 5, gap: 0.7 },
-    'three-long': { strings: [3, 4, 5], goal: 6, gap: 0.65 },
-    four: { strings: [2, 3, 4, 5], goal: 6, gap: 0.6 },
-    five: { strings: [1, 2, 3, 4, 5], goal: 7, gap: 0.55 },
-    six: { strings: [0, 1, 2, 3, 4, 5], goal: 7, gap: 0.5 },
-    champion: { strings: [0, 1, 2, 3, 4, 5], goal: 8, gap: 0.45 }
+    three: { strings: [3, 4, 5], frets: 0, goal: 5, gap: 0.7 },
+    'three-long': { strings: [3, 4, 5], frets: 0, goal: 6, gap: 0.65 },
+    four: { strings: [3, 4, 5], frets: 3, goal: 5, gap: 0.7 },
+    five: { strings: [3, 4, 5], frets: 3, goal: 6, gap: 0.65 },
+    six: { strings: [0, 1, 2, 3, 4, 5], frets: 3, goal: 6, gap: 0.6 },
+    champion: { strings: [0, 1, 2, 3, 4, 5], frets: 5, goal: 7, gap: 0.55 }
   };
   var LIVES = 3;
 
-  /* Adds one random string to the tune. Never three of the same in a row. */
+  /* Every place the level uses: [{ s, f }] */
+  function spots(levelId) {
+    var L = LEVELS[levelId], out = [];
+    L.strings.forEach(function (s) { for (var f = 0; f <= L.frets; f++) out.push({ s: s, f: f }); });
+    return out;
+  }
+  function key(p) { return p.s + ':' + p.f; }
+  function midiOf(p) { return STRINGS[p.s].midi + p.f; }
+  function noteOf(p) { return NOTE[midiOf(p) % 12]; }
+
+  /* Adds one random place to the tune. Never three of the same in a row. */
   function grow(tune, levelId) {
-    var choices = LEVELS[levelId].strings, n = tune.length, pick;
-    do { pick = MG.pick(choices); } while (n >= 2 && tune[n - 1] === pick && tune[n - 2] === pick);
+    var choices = spots(levelId), n = tune.length, pick;
+    do { pick = MG.pick(choices); } while (n >= 2 && key(tune[n - 1]) === key(pick) && key(tune[n - 2]) === key(pick));
     return tune.concat(pick);
   }
   function starsFor(won, lives) { return won ? lives : 0; }
-  MG.parrot = { STRINGS: STRINGS, LEVELS: LEVELS, grow: grow, starsFor: starsFor, tune: function () { return tune.slice(); } };
+  MG.parrot = { STRINGS: STRINGS, LEVELS: LEVELS, spots: spots, grow: grow, starsFor: starsFor, midiOf: midiOf, noteOf: noteOf, tune: function () { return tune.slice(); } };
 
   var slips = 0; // wrong strings; on Easy they cost no heart
   var level = null, tune = [], step = 0, lives = LIVES, listening = false, singing = 0, guitar = null, session = 0;
 
-  function pad(s) { return $('.string-pad[data-string="' + s + '"]'); }
-  function lightUp(s) {
-    var p = pad(s);
-    if (!p) return;
-    p.classList.add('is-lit');
-    setTimeout(function () { p.classList.remove('is-lit'); }, 320);
+  function spotButton(p) { return $('.fret-spot[data-string="' + p.s + '"][data-fret="' + p.f + '"]'); }
+  /* Lights the place, its string and its fret number. */
+  function lightUp(p) {
+    var b = spotButton(p), row = $('.board-row[data-string="' + p.s + '"]'), num = $('.fret-num[data-fret="' + p.f + '"]');
+    [b, row, num].forEach(function (n) { if (n) { n.classList.remove('is-lit'); void n.offsetWidth; n.classList.add('is-lit'); } });
+    setTimeout(function () { [b, row, num].forEach(function (n) { if (n) n.classList.remove('is-lit'); }); }, 380);
   }
-  function sound(s, when) { MG.audio.playPitch('guitar', STRINGS[s].midi, when || 0, 1.4); }
+  function sound(p, when) { MG.audio.playPitch('guitar', midiOf(p), when || 0, 1.4); }
 
   function hearts() {
     $('#hearts').hidden = MG.arcade.gentle();
@@ -54,7 +70,7 @@
     MG.arcade.stats({ Tune: tune.length + '/' + goal });
     MG.arcade.progress(tune.length - 1, goal, 'Tune ' + tune.length + ' of ' + goal + ' notes');
   }
-  function setPads(on) { document.querySelectorAll('.string-pad').forEach(function (b) { b.disabled = !on; }); }
+  function setPads(on) { document.querySelectorAll('button.fret-spot').forEach(function (b) { b.disabled = !on; }); }
   function talk(text) { $('#bubble').textContent = text; }
 
   /* The parrot plays the whole tune, then it is the player's turn. */
@@ -67,9 +83,9 @@
     $('#parrot').className = 'parrot big-emoji is-singing';
     talk('Squawk! Listen to me…');
     MG.say('Watch and listen to the parrot.');
-    tune.forEach(function (s, i) {
-      sound(s, t + i * gap);
-      MG.arcade.later(function () { if (singing === me) lightUp(s); }, (0.4 + i * gap) * 1000);
+    tune.forEach(function (p, i) {
+      sound(p, t + i * gap);
+      MG.arcade.later(function () { if (singing === me) lightUp(p); }, (0.4 + i * gap) * 1000);
     });
     MG.arcade.later(function () {
       if (singing !== me) return;
@@ -78,15 +94,15 @@
       step = 0;
       setPads(true);
       talk('Your turn! Copy me.');
-      MG.say('Your turn! Tap the strings in the same order.');
+      MG.say(LEVELS[level.id].frets ? 'Your turn! Tap the same frets in the same order.' : 'Your turn! Tap the strings in the same order.');
     }, (0.4 + tune.length * gap + 0.2) * 1000);
   }
 
-  function tap(s) {
-    sound(s);
-    lightUp(s);
+  function tap(p) {
+    sound(p);
+    lightUp(p);
     if (!listening) return;
-    if (s === tune[step]) {
+    if (key(p) === key(tune[step])) {
       step++;
       if (step === tune.length) {
         listening = false;
@@ -129,23 +145,50 @@
         }, 1200);
       } else {
         talk('Oops! Listen again…');
-        MG.say('Not that string. The parrot will play it again.', 'bad');
+        var want = tune[step];
+        MG.say('Not that one. It was ' + noteOf(want) + ' on the ' + STRINGS[want.s].name.toUpperCase() + ' string' +
+          (want.f ? ', fret ' + want.f : ', open') + '. The parrot will play it again.', 'bad');
         MG.arcade.later(sing, 1400);
       }
     }
   }
 
-  function drawStrings() {
-    $('#strings').replaceChildren.apply($('#strings'), LEVELS[level.id].strings.slice().reverse().map(function (s) {
+  /* The fretboard: one row for each string of the level, high E at the top as in tab,
+     and a column for each fret from open (0) up. Frets the level does not use are drawn but
+     cannot be tapped, so it still looks like a real guitar neck. */
+  function drawBoard() {
+    var L = LEVELS[level.id], cols = Math.max(3, L.frets);
+    var board = $('#strings');
+    board.style.setProperty('--cols', cols);
+    var nums = [el('span', { class: 'fret-num is-label', 'aria-hidden': 'true' })];
+    for (var f = 0; f <= cols; f++) nums.push(el('span', { class: 'fret-num' + (f > L.frets ? ' is-off' : ''), 'data-fret': f, 'aria-hidden': 'true' }, f ? String(f) : 'Open'));
+    var rows = L.strings.slice().reverse().map(function (s) {
       var st = STRINGS[s];
-      var b = el('button', { type: 'button', class: 'string-pad', 'data-string': s, disabled: true, 'aria-label': st.name.toUpperCase() + ' string' },
-        el('b', {}, st.name), el('i'));
-      b.style.setProperty('--c', st.color);
-      b.style.setProperty('--w', st.w + 'px');
-      b.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!b.disabled) tap(s); });
-      b.addEventListener('click', function (e) { if (e.detail === 0 && !b.disabled) tap(s); }); // keyboard
-      return b;
-    }));
+      var row = el('div', { class: 'board-row', 'data-string': s, role: 'group', 'aria-label': st.name.toUpperCase() + ' string' });
+      row.style.setProperty('--c', st.color);
+      row.style.setProperty('--w', st.w + 'px');
+      row.appendChild(el('b', { class: 'string-name', 'aria-hidden': 'true' }, st.name));
+      row.appendChild(el('i', { class: 'string-line', 'aria-hidden': 'true' }));
+      for (var f = 0; f <= cols; f++) {
+        if (f > L.frets) { row.appendChild(el('span', { class: 'fret-spot is-off', 'aria-hidden': 'true' })); continue; }
+        var p = { s: s, f: f };
+        var b = el('button', { type: 'button', class: 'fret-spot' + (f ? '' : ' is-open'), 'data-string': s, 'data-fret': f, disabled: true,
+          'aria-label': st.name.toUpperCase() + ' string, ' + (f ? 'fret ' + f : 'open') + ': ' + noteOf(p) }, el('span', {}, noteOf(p)));
+        (function (p, b) {
+          b.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!b.disabled) tap(p); });
+          b.addEventListener('click', function (e) { if (e.detail === 0 && !b.disabled) tap(p); }); // keyboard
+        })(p, b);
+        row.appendChild(b);
+      }
+      return row;
+    });
+    // The dots on a real neck: frets 3 and 5
+    var inlays = [3, 5].filter(function (f) { return f <= cols; }).map(function (f) {
+      var dot = el('i', { class: 'inlay', 'aria-hidden': 'true' });
+      dot.style.setProperty('--f', f);
+      return dot;
+    });
+    board.replaceChildren.apply(board, [el('div', { class: 'fret-nums' }, nums)].concat(rows, inlays));
   }
 
   $('#listen').addEventListener('click', function () { if (listening) sing(); });
@@ -153,12 +196,12 @@
   MG.arcade.init({
     id: 'parrot',
     levels: [
-      { id: 'three', name: 'Three strings', about: 'G, B and E. Copy a tune of 5 notes' },
+      { id: 'three', name: 'Three notes', about: 'The open G, B and E strings. Copy a tune of 5 notes' },
       { id: 'three-long', name: 'Longer tunes', about: 'G, B and E again. Copy 6 notes' },
-      { id: 'four', name: 'Four strings', about: 'D, G, B and E. Copy 6 notes' },
-      { id: 'five', name: 'Five strings', about: 'A, D, G, B and E. Copy 7 notes' },
-      { id: 'six', name: 'All six strings', about: 'Every string. Copy 7 notes' },
-      { id: 'champion', name: 'Parrot champion', about: 'Every string, a bit faster. Copy 8 notes!' }
+      { id: 'four', name: 'First frets', about: 'Frets 1 to 3 on the top three strings. Copy 5 notes' },
+      { id: 'five', name: 'More first frets', about: 'The top three strings, frets 1 to 3. Copy 6 notes' },
+      { id: 'six', name: 'All six strings', about: 'Frets 1 to 3 on every string. Copy 6 notes' },
+      { id: 'champion', name: 'Parrot champion', about: 'The first five frets on every string. Copy 7 notes!' }
     ],
     start: function (which) {
       level = which;
@@ -167,7 +210,7 @@
       slips = 0;
       tune = grow(grow([], level.id), level.id);
       guitar = MG.audio.loadPlayable('guitar');
-      drawStrings();
+      drawBoard();
       hearts();
       stats();
       talk('Hello! I love guitar!');

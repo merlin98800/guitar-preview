@@ -116,6 +116,8 @@
   }
 
   /* The bar at the top: one box for each count (four in 4/4), filled with the notes eaten so far. */
+  // How each time signature is counted
+  var BEATS = { '3/4': '3 quarter-note beats', '6/8': '2 dotted-quarter beats (3 + 3)', '12/8': '4 dotted-quarter beats (3 + 3 + 3 + 3)' };
   function drawBar(playing) {
     var box = $('#bar'), BAR = size(), time = LEVELS[level.id].time;
     box.replaceChildren();
@@ -127,8 +129,13 @@
       chip.appendChild(el('small', {}, NOTES[k].say));
       box.appendChild(chip);
     });
-    for (var b = used(); b < BAR; b++) box.appendChild(el('span', { class: 'bar-empty' }, String(b + 1)));
-    $('#beats-left').textContent = (time ? time + ' · ' : '') + counts(BAR - used()) + ' left';
+    // In 6/8 and 12/8 the eighths are felt in groups of three: each group is one beat.
+    var eighths = LEVELS[level.id].eighths;
+    for (var b = used(); b < BAR; b++) {
+      box.appendChild(el('span', { class: 'bar-empty' + (eighths && b % 3 === 0 ? ' is-beat' : '') },
+        eighths ? (b % 3 === 0 ? String(b / 3 + 1) : '·') : String(b + 1)));
+    }
+    $('#beats-left').textContent = (time ? time + ' · ' + BEATS[time] + ' · ' : '') + counts(BAR - used()) + ' left';
   }
 
   function free(x, y) {

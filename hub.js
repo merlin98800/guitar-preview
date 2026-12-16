@@ -83,9 +83,9 @@
 
   /* ---------- The three kinds of games ---------- */
   var WORLDS = [
-    { id: 'fun', icon: '🎈', name: 'Play and learn' },
-    { id: 'guitar', icon: '🎸', name: 'Guitar' },
-    { id: 'music', icon: '🎵', name: 'Music skills' }
+    { id: 'fun', icon: '🎧', name: 'Ear training & theory' },
+    { id: 'music', icon: '🎻', name: 'Music & instruments' },
+    { id: 'guitar', icon: '🎸', name: 'Guitar games' }
   ];
   var world = MG.store.get('world', '');
 
@@ -162,8 +162,8 @@
   /* Kids keep the cartoon page. Teens get a stage look and Expert levels. Adults get a calm
      look, and the big button leads to their next lesson in the course. */
   var AGE_TEXT = {
-    kids: { title: ['Learn guitar ', 'by playing!'], fun: 'Quick, fun music games for young players.' },
-    teens: { title: ['Level up your ', 'music skills.'], fun: 'Ear training, rhythm and chords. Try the Expert levels!' },
+    kids: { title: ['Learn guitar ', 'by playing!'], fun: 'Listen, count and play: games for your ears and music theory.' },
+    teens: { title: ['Level up your ', 'music skills.'], fun: 'Ear training, rhythm and music theory. Try the Expert levels!' },
     adults: { title: ['Learn guitar, ', 'step by step.'], fun: 'Ear training, rhythm and theory games. Expert levels go furthest.' }
   };
   function drawAge() {

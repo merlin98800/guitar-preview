@@ -10,6 +10,7 @@ const timers = window.MG.makeTimers();
 let stage, game = null, Game = null, level = null, playing = false;
 let paused = false;  // a tutorial is open, or the tab is hidden
 let showingResult = false;
+let askReset = () => {};  // the Reset menu, set up with pause and resume below
 let waiting = null;  // a game that will start once sound is ready
 
 const live = () => playing && !paused;
@@ -159,7 +160,8 @@ function openPanel(result) {
         next ? app.button(`▶ Level ${D.number(info.id, next.id)}: ${next.name}`, () => begin(next), 'primary big') : null,
         nextGame,
         app.button('Play again', () => begin(level), next || nextGame ? '' : 'primary big'),
-        app.button('All levels', () => openPanel()))
+        app.button('All levels', () => openPanel()),
+        Object.assign(app.button('↺ Reset game', () => askReset(true)), { id: 'result-reset' }))
     );
     window.MG.voice.result(result.title, result.stars, up);
   } else {
@@ -360,7 +362,7 @@ function init() {
     stage.resize();
     if (game && game.resize) game.resize();
   });
-  $('#again').addEventListener('click', () => { if (level) begin(level); });
+  $('#again').addEventListener('click', () => askReset(false));
   $('#reload').addEventListener('click', () => location.reload());
   const pause = () => {
     // Not started yet: go back to the levels, so it cannot start behind the tutorial.
@@ -377,6 +379,21 @@ function init() {
     if (playing) canvas.focus({ preventScroll: true }); // so the space bar plays, not presses a button
   };
   guide.init({ id: () => (Game ? Game.info.id : 'guitar'), playing: () => !!Game && playing, pause, resume, back });
+  /* Reset: restart this level or start from Level 1, during play or from the result.
+     The stars stay, so finished levels stay open. */
+  askReset = fromResult => {
+    if (!Game || !level) return;
+    const during = !fromResult && !paused;
+    if (during) pause();
+    const first = Game.info.levels[0];
+    const go = which => () => { if (during) resume(); begin(which); };
+    window.MG.resetMenu({
+      level: go(level),
+      first: first ? go(first) : null,
+      cancel: () => { if (during) resume(); },
+      cancelText: fromResult ? 'Back to my result' : 'Keep playing'
+    });
+  };
   // A hidden tab stops drawing, so pause rather than let a round run unseen.
   document.addEventListener('visibilitychange', () => {
     if (guide.isOpen()) return;

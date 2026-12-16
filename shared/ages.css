@@ -36,6 +36,8 @@
 .age-teens .section-title, .age-teens .group-note, .age-teens .chooser > h2, .age-teens .chooser > h3,
 .age-teens .chooser-note, .age-teens .foot { color: #efe7ff; }
 .age-teens .group-note, .age-teens .chooser-note { color: #b8a9d9; }
+.age-teens .feel .ask { color: #efe7ff; }
+.age-teens .feel .ask small { color: #b8a9d9; }
 .age-teens .section-title::before { border-color: var(--neon); background: #1d1540; box-shadow: 0 0 14px rgb(34 211 238 / .45); }
 /* Cards: dark glass with a neon edge */
 .age-teens .tile-card a, .age-teens .world, .age-teens .sticker-book, .age-teens .next-up {

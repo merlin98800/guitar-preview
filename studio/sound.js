@@ -25,7 +25,7 @@ function setup() {
   if (!ctx) return false;
   out = ctx.createDynamicsCompressor();
   out.threshold.value = -16;
-  out.connect(ctx.destination);
+  out.connect(A.output() || ctx.destination);
   // A small concert hall, made from fading noise.
   const len = Math.floor(ctx.sampleRate * 2);
   const ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -150,7 +150,7 @@ export function playBand(song, start, rootOf) {
       const at = t + b * beat;
       if (band.kick && b % 2 === 0) scheduled.push(play(band.kick, at, 1, 0.55, 0.5).src);
       if (band.snare && b % 2 === 1) scheduled.push(play(band.snare, at, 1, 0.16, 0.25).src);
-      if (!band.kick) A.click(at, b === 0);
+      A.click(at, b === 0); // the metronome: every beat, the first of the bar a little stronger
       if (band.bass && b % 2 === 0) {
         scheduled.push(play(band.bass, at, 2 ** ((rootOf(chord) - 45) / 12), 0.42, beat * 1.7).src);
       }

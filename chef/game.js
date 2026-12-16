@@ -1,18 +1,23 @@
 /* Chord Chef: each soup is a chord. Put its notes in the pot.
-   Expert levels (teens and adults): seventh chords with four notes, then extended and
-   altered chords, spelled correctly (E♭, G, B♭, D♭). */
+   Expert levels (teens and adults): one chord family per level (diminished, augmented and
+   suspended; sevenths; ninths; elevenths and thirteenths; altered dominants), each on many
+   roots and spelled correctly (E♭, G, B♭, D♭). After every try the exact chord name, symbol and
+   notes are shown, and an altered note is named: D♯ is the raised ninth in C7♯9. */
 (function () {
   'use strict';
   var MG = window.MG, $ = MG.$, el = MG.el, T = MG.theory;
   var ROUNDS = 6;
 
   var NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  var ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'B♭', 'E♭', 'A♭', 'B'];
   // On Expert levels each black key shows both of its names.
   var BOTH = ['C', 'C♯/D♭', 'D', 'D♯/E♭', 'E', 'F', 'F♯/G♭', 'G', 'G♯/A♭', 'A', 'A♯/B♭', 'B'];
   // One food for each note. Sharps share a lighter card.
   var FOOD = ['🍅', '🍋', '🥕', '🧄', '🥦', '🌽', '🥔', '🍄', '🍠', '🍆', '🌶️', '🧅'];
   var SOUP = { major: '#ffb199', minor: '#a9b8ff', maj7: '#ffd27a', dom7: '#ff9f5a', min7: '#9fb4ff', half: '#c7a6ff',
-    dim: '#b9a3c0', aug: '#ff8ad8', sus2: '#9be15d', sus4: '#7fd8f0', add9: '#ffe08a', dom9: '#ffb35a', flat9: '#ff7a8a' };
+    dim: '#b9a3c0', aug: '#ff8ad8', sus2: '#9be15d', sus4: '#7fd8f0', add9: '#ffe08a', dom9: '#ffb35a', flat9: '#ff7a8a',
+    dim7: '#a99bd0', maj9: '#ffe7a0', min9: '#b0c4ff', dom11: '#ffc28a', min11: '#9fd0ff', dom13: '#ffad7a',
+    dom7b5: '#ff8f7a', dom7s5: '#ff7ab8', sharp9: '#ff6a6a' };
   /* helper: the first note is already in the pot, and only plain notes are offered.
      Expert levels have types (from theory.js) and roots instead of chord names. */
   var LEVELS = {
@@ -22,12 +27,13 @@
     sad: { chords: ['Am', 'Dm', 'Em'], sharps: false, ladder: true },
     minor: { chords: ['Am', 'Dm', 'Em', 'C', 'G', 'D', 'Bm'], sharps: true },
     surprise: { chords: ['Am', 'Dm', 'Em', 'Bm', 'F♯m', 'C♯m', 'C', 'G', 'D', 'A', 'E', 'B'], sharps: true },
-    sevenths: { types: ['maj7', 'dom7', 'min7', 'half'], roots: ['C', 'D', 'E', 'F', 'G', 'A', 'B♭', 'E♭'], sharps: true },
-    extended: { types: ['dim', 'aug', 'sus2', 'sus4', 'add9', 'dom9', 'flat9'], roots: ['C', 'D', 'F', 'G', 'A', 'B♭'], sharps: true }
+    colours: { types: ['dim', 'aug', 'sus2', 'sus4'], roots: ROOTS, sharps: true },
+    sevenths: { types: ['dom7', 'maj7', 'min7', 'half', 'dim7'], roots: ROOTS, sharps: true },
+    ninths: { types: ['add9', 'dom9', 'maj9', 'min9'], roots: ROOTS, sharps: true },
+    extended: { types: ['dom11', 'min11', 'dom13'], roots: ROOTS, sharps: true },
+    altered: { types: ['dom7b5', 'dom7s5', 'flat9', 'sharp9'], roots: ROOTS, sharps: true }
   };
-  // What each Expert chord is made of, shown on the order
-  var FORMULA = { maj7: '1 3 5 7', dom7: '1 3 5 ♭7', min7: '1 ♭3 5 ♭7', half: '1 ♭3 ♭5 ♭7', dim: '1 ♭3 ♭5', aug: '1 3 ♯5',
-    sus2: '1 2 5', sus4: '1 4 5', add9: '1 3 5 9', dom9: '1 3 5 ♭7 9', flat9: '1 3 5 ♭7 ♭9' };
+  function formula(type) { return T.formula(type); }
 
   /* 'Dm' -> { name, root, minor, notes: [pitch classes], steps: [semitones], label, spelled } */
   function chord(name) {
@@ -55,10 +61,21 @@
     var L = LEVELS[levelId];
     if (L.types) {
       var types = MG.shuffle(L.types.concat(L.types)).slice(0, ROUNDS);
-      return types.map(function (t) { return chordOf(MG.pick(L.roots), t); });
+      // Each soup on a different root where it can be, and only roots whose notes all have a key
+      // in the pantry (no B♭♭ or F♭)
+      var used = [];
+      return types.map(function (t) {
+        var ok = L.roots.filter(function (r) { return T.chordNotes(r, t).every(onKey); });
+        var fresh = ok.filter(function (r) { return used.indexOf(r) < 0; });
+        var root = MG.pick(fresh.length ? fresh : ok.length ? ok : ['C']);
+        used.push(root);
+        return chordOf(root, t);
+      });
     }
     return MG.shuffle(L.chords).concat(MG.shuffle(L.chords)).slice(0, ROUNDS).map(chord);
   }
+  /* A spelled note that has its own name on a pantry card. */
+  function onKey(note) { return BOTH.some(function (b) { return b.split('/').indexOf(note) >= 0; }); }
   function starsFor(firstTry) { return firstTry >= 6 ? 3 : firstTry >= 4 ? 2 : firstTry >= 2 ? 1 : 0; }
   MG.chef = { chord: chord, chordOf: chordOf, makeOrder: makeOrder, starsFor: starsFor, LEVELS: LEVELS, NAMES: NAMES, ROUNDS: ROUNDS, current: function () { return soup; } };
 
@@ -97,7 +114,9 @@
 
   function drawPot() {
     $('#in-pot').replaceChildren.apply($('#in-pot'), pot.map(function (n) {
-      return el('span', {}, FOOD[n], el('small', {}, noteName(n)));
+      // A note of the chord is shown with its spelled name (B♭ in G minor, not A♯/B♭).
+      var i = expert() ? soup.notes.indexOf(n) : -1;
+      return el('span', {}, FOOD[n], el('small', {}, i >= 0 ? soup.spelled[i] : noteName(n)));
     }));
     document.querySelectorAll('.food').forEach(function (b) {
       b.disabled = soup.done || pot.length >= size() || pot.indexOf(+b.dataset.note) >= 0;
@@ -140,9 +159,10 @@
     $('#order').replaceChildren(el('small', {}, 'Order ' + (at + 1) + ': please cook'),
       el('b', {}, expert() ? soup.symbol + ' soup' : soup.label + ' soup'),
       el('p', { class: 'recipe' }, expert()
-        ? soup.label + ': ' + size() + ' notes, ' + FORMULA[soup.type] + '.'
+        ? soup.label + ': ' + size() + ' notes, ' + formula(soup.type) + '.'
         : soup.minor ? 'A sad, cosy soup.' : 'A happy, bright soup.'));
     $('#next').hidden = true;
+    $('#recipe').hidden = true;
     drawLadder();
     drawPot();
     stats();
@@ -161,7 +181,23 @@
     }
   }
 
-  function recipe() { return soup.label + ': ' + soup.spelled.join(', ') + '.'; }
+  /* "C7♯9, C seventh sharp nine: C, E, G, B♭, D♯. D♯ is the raised ninth." */
+  function recipe() {
+    if (!soup.symbol) return soup.label + ': ' + soup.spelled.join(', ') + '.';
+    var alt = T.altered(soup.rootName, soup.type);
+    return soup.symbol + ', ' + soup.label + ': ' + soup.spelled.join(', ') + '.' + (alt ? ' ' + alt : '');
+  }
+  /* The recipe card under the pot, after each try: the right notes, each with its job. */
+  function showRecipe(good) {
+    var box = $('#recipe');
+    if (!soup.symbol) return; // the young players' levels say the recipe out loud instead
+    box.hidden = false;
+    var tones = T.tones(soup.rootName, soup.type);
+    box.replaceChildren(el('b', {}, (good ? '✓ ' : 'The recipe: ') + soup.symbol + ' · ' + soup.label),
+      el('ul', {}, tones.map(function (t) {
+        return el('li', { class: t.altered ? 'is-altered' : null }, el('b', {}, t.note), el('small', {}, t.altered ? t.role + ' (altered)' : t.role));
+      })));
+  }
 
   function check() {
     var good = soup.notes.slice().sort().join() === pot.slice().sort().join();
@@ -177,6 +213,7 @@
       taste();
       MG.fx.burst($('#pot'), '#ffcf33', 30);
       MG.say(MG.pick(['Yum! Perfect ', 'Delicious ', 'Chef’s kiss! ']) + recipe(), 'good');
+      showRecipe(true);
       $('#next').hidden = false;
       drawPot();
     } else if (tries < 2) {
@@ -185,8 +222,9 @@
       $('#pot').classList.add('is-smoke');
       $('#steam').textContent = '💨';
       MG.audio.tone(200, 0, 0.3, 0.2, 'triangle', 120);
-      MG.say(expert() ? 'Yuck! Not quite. Try again. Build it from the root: ' + FORMULA[soup.type] + '.'
-        : 'Yuck! Not quite. Try again. Remember: take a letter, skip a letter.', 'bad');
+      // The right answer is shown after every try; cooking it again helps it stick.
+      MG.say('Yuck! Not quite. The recipe is ' + recipe() + ' Cook it again!', 'bad');
+      showRecipe(false);
       pot = LEVELS[level.id].given ? [soup.root] : [];
       MG.arcade.later(function () { $('#steam').textContent = ''; drawPot(); }, 700);
       drawPot();
@@ -197,6 +235,7 @@
       $('#soup').style.setProperty('--soup', SOUP[soup.type] || SOUP.major);
       taste();
       MG.say('Here is the recipe. ' + recipe() + ' Listen to it!', 'bad');
+      showRecipe(false);
       $('#next').hidden = false;
       drawPot();
     }
@@ -231,8 +270,11 @@
       { id: 'sad', name: 'First sad soups', about: 'Minor chords sound sad. The ladder helps you' },
       { id: 'minor', name: 'Happy and sad soups', about: 'Major and minor chords' },
       { id: 'surprise', name: 'Chef’s surprise', about: 'Twelve chords, happy and sad, with tricky sharps' },
-      { id: 'sevenths', name: 'Seventh chords', about: 'Four notes: major 7, dominant 7, minor 7 and half-diminished' },
-      { id: 'extended', name: 'Extended and altered', about: 'Sus, diminished, augmented, add9, 9 and 7♭9 chords' }
+      { id: 'colours', name: 'Diminished, augmented, sus', about: 'Triads with a lowered or raised fifth, or a suspended third' },
+      { id: 'sevenths', name: 'Seventh chords', about: 'Four notes: dominant 7, major 7, minor 7, half- and fully diminished' },
+      { id: 'ninths', name: 'Ninth chords', about: 'add9, 9, major 9 and minor 9' },
+      { id: 'extended', name: 'Elevenths and thirteenths', about: 'Six-note chords: 11, minor 11 and 13' },
+      { id: 'altered', name: 'Altered dominants', about: '7♭5, 7♯5, 7♭9 and 7♯9: find the altered note' }
     ].filter(function (l) { return MG.difficulty.tierOf('chef', l.id); }),
     start: function (which) {
       level = which;

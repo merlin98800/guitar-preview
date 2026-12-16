@@ -7,6 +7,7 @@
 
   var ctx = null;
   var master = null;
+  var volume = null; // the very last step to the speakers: muting sets it to 0, the clock runs on
   var noise = null;
   var cache = {};
   var active = [];
@@ -24,7 +25,9 @@
       if (!AC) return null;
       ctx = new AC({ latencyHint: 'interactive' });
       master = ctx.createDynamicsCompressor();
-      master.connect(ctx.destination);
+      volume = ctx.createGain();
+      master.connect(volume);
+      volume.connect(ctx.destination);
     }
     return ctx;
   }
@@ -252,7 +255,14 @@
   }
 
   MG.audio = {
-    context: getContext, unlock: unlock, pause: pause, resume: resume, load: load, stopAll: stopAll,
+    context: getContext, unlock: unlock,
+    /* Where other sound code connects, so muting covers it too. */
+    output: function () { return getContext() ? volume : null; },
+    /* The shared mixer input, and stopAll's list: for synthesised voices built elsewhere (synth.js). */
+    bus: function () { return getContext() ? master : null; },
+    track: track,
+    /* Silences everything without stopping the audio clock, so games keep their timing. */
+    mute: function (on) { if (getContext()) volume.gain.value = on ? 0 : 1; }, pause: pause, resume: resume, load: load, stopAll: stopAll,
     loadPlayable: loadPlayable, playPitch: playPitch, playInstrument: playInstrument,
     click: click, action: action, feedback: feedback,
     /* A simple synthesised sound: tone(frequency, when, seconds, volume, wave, endFrequency) */

@@ -90,7 +90,38 @@
 .pantry.is-expert .food b { font-size: .95rem; white-space: nowrap; }
 .in-pot:has(span:nth-child(4)) span { font-size: 1.8rem; }
 .in-pot:has(span:nth-child(4)) small { padding: 0 5px; font-size: .75rem; }
+.in-pot:has(span:nth-child(6)) { gap: 2px; }
+.in-pot:has(span:nth-child(6)) span { font-size: 1.45rem; }
+/* Chord Chef: the recipe after each try, each note with its job; an altered note stands out */
+.recipe-card { margin: 12px auto 0; max-width: 720px; padding: 10px 14px; border: var(--edge); border-radius: 18px; background: #fffdf5; box-shadow: 0 4px 0 var(--ink); text-align: center; }
+.recipe-card > b { display: block; font: 700 1.1rem var(--display); }
+.recipe-card ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.recipe-card li { display: grid; justify-items: center; min-width: 64px; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
+.recipe-card li b { font: 700 1.2rem var(--display); }
+.recipe-card li small { font-size: .75rem; color: #5b4b63; }
+.recipe-card li.is-altered { background: #ffe1e6; border-color: #c2183c; }
+.recipe-card li.is-altered small { color: #9d1030; font-weight: 800; }
 .answer-row.has-many .pick { flex-basis: 170px; min-height: 140px; }
+/* Sleepy or Party? Expert: how it feels (any answer), then the scale; then the answer explained */
+.feel { margin-top: 14px; text-align: center; }
+.feel .ask { margin: 10px 0 6px; font: 700 1.15rem var(--display); }
+.feel .ask small { font: 700 .9rem var(--body, inherit); color: var(--ink-2); }
+.feel-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.feel-chips .chip { min-height: 44px; padding: 6px 14px; border: 3px solid var(--ink); border-radius: 999px; background: #fff; font: 700 1rem var(--display); color: var(--ink); cursor: pointer; }
+.feel-chips .chip[aria-pressed="true"] { background: #fff27a; box-shadow: 0 0 0 4px #fff27a90; }
+.feel-chips .chip:disabled { cursor: default; }
+.feel-chips .chip:disabled:not([aria-pressed="true"]) { opacity: .55; }
+.reveal { max-width: 760px; margin: 16px auto 0; padding: 14px 16px; border: var(--edge); border-radius: 20px; background: #fffdf5; box-shadow: 0 5px 0 var(--ink); text-align: center; }
+.reveal h3 { margin: 0 0 8px; font: 700 1.3rem var(--display); }
+.reveal p { margin: 8px 0; }
+.reveal .feel-note { color: var(--ink-2); font-size: .95rem; }
+.scale-notes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.scale-notes li { display: grid; justify-items: center; min-width: 46px; padding: 4px 6px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
+.scale-notes li b { font: 700 1.15rem var(--display); }
+.scale-notes li small { font-size: .7rem; color: var(--ink-2); }
+.scale-notes li.is-key { background: #ffe08a; box-shadow: 0 0 0 4px #ffcf3380; }
+.reveal-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; }
+.reveal-row > span { font-weight: 800; }
 .food:hover:not(:disabled) { transform: translateY(-3px) rotate(-2deg); box-shadow: 0 8px 0 var(--ink); }
 .food:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 var(--ink); }
 .food:disabled { opacity: .4; cursor: default; }
@@ -208,6 +239,7 @@
 .game-snake .bar-notes.is-long { gap: 3px; padding: 4px; }
 .game-snake .bar-notes.is-long > span { min-height: 50px; }
 .game-snake .bar-notes.is-long .bar-empty { font-size: .9rem; border-width: 2px; }
+.game-snake .bar-empty.is-beat { border-style: solid; border-color: #8a5a9a; color: #5c2560; font-size: .85rem; }
 .game-snake .bar-notes.is-long .bar-note small { font-size: .62rem; }
 .game-snake .bar-note.is-on { transform: scale(1.08); box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--ink); }
 @keyframes pop-in { from { transform: scale(.4); } }
@@ -239,108 +271,34 @@
 .game-dino .count span.one.is-on { background: #ff9f1c; }
 .jump-btn { background: linear-gradient(#9ff07a, #3ddc97); }
 
-/* ---------- Spider Snack ---------- */
-.game-spider .web-scene { height: clamp(260px, 44vh, 380px); background:
-  repeating-conic-gradient(from 0deg at 0 0, #ffffff30 0 2deg, transparent 2deg 15deg), linear-gradient(#5b2a6e, #3a1a4f); }
-.game-spider .field { position: absolute; left: 3%; right: 2%; top: 9%; bottom: 17%; }
-.game-spider .neck { position: absolute; inset: 0; border: var(--edge); border-radius: 10px; background: linear-gradient(90deg, #f6ead2 0 6%, var(--ink) 6% 6.6%, #7a3f1d 6.6%); }
-.game-spider .neck .string { position: absolute; left: 6%; right: 0; height: var(--w); margin-top: calc(var(--w) / -2); background: linear-gradient(#fff6d8, #c9b48a); box-shadow: 0 1px 0 #0006; }
-.game-spider .neck .string.is-quiet { opacity: .4; }
-.game-spider .string-name { position: absolute; left: 1.4%; translate: 0 -50%; font: 700 .9rem var(--display); color: var(--ink); }
-.game-spider .neck .wire { position: absolute; top: 0; bottom: 0; width: 5px; margin-left: -2.5px; background: linear-gradient(90deg, #9c9c9c, #f0f0f0, #9c9c9c); }
-.game-spider .fret-num { position: absolute; bottom: -8px; translate: -50% 100%; padding: 0 10px; border: 3px solid var(--ink); border-radius: 12px; background: #ffcf33; font: 700 1.1rem var(--display); }
-.game-spider .inlay { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #f6ead2; opacity: .8; }
-.game-spider #bugs { position: absolute; inset: 0; }
-.game-spider .bug { position: absolute; width: 0; height: 0; z-index: 1; animation: bug-land .3s ease-out; }
-@keyframes bug-land { from { transform: translateY(-40px) scale(.4); opacity: 0; } }
-.game-spider .bug b { position: absolute; left: -22px; top: -24px; width: 44px; font-size: 2.1rem; line-height: 48px; text-align: center; cursor: pointer; animation: wiggle .5s ease-in-out infinite alternate; }
-@keyframes wiggle { to { transform: rotate(14deg); } }
-.game-spider .bug .ring { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; border-radius: 50%;
-  background: conic-gradient(#3ddc97 calc(var(--p, 1) * 360deg), #ffffff30 0); -webkit-mask: radial-gradient(circle, transparent 22px, #000 23px); mask: radial-gradient(circle, transparent 22px, #000 23px); }
-.game-spider .bug.is-late .ring { background: conic-gradient(#ff5c5c calc(var(--p, 1) * 360deg), #ffffff30 0); }
-.game-spider .bug.is-late b { animation-duration: .15s; }
-.game-spider .bug.is-caught { animation: caught .5s forwards; }
-@keyframes caught { 40% { transform: scale(1.4); } to { transform: scale(0); opacity: 0; } }
-.game-spider .bug.is-away { animation: fly-away .6s ease-in forwards; }
-@keyframes fly-away { to { transform: translate(60px, -160px) rotate(40deg); opacity: 0; } }
-.game-spider .itsy { position: absolute; left: 50%; top: 50%; z-index: 2; width: 0; height: 0; transition: left .25s ease-in, top .25s ease-in; pointer-events: none; }
-.game-spider .itsy.is-home { left: 96%; top: -2%; }
-.game-spider .itsy b { position: absolute; left: -24px; top: -26px; font-size: 2.4rem; line-height: 1; filter: drop-shadow(0 3px 0 #0008); }
-.game-spider .itsy .thread { position: absolute; left: -1px; bottom: 20px; width: 2px; height: 600px; background: #ffffffb0; }
-.fingers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 640px; margin: 18px auto 0; }
-.finger-btn { display: grid; justify-items: center; gap: 2px; padding: 10px 4px 8px; border: var(--edge); border-radius: 40px 40px 18px 18px; background: #ffdcb8; box-shadow: 0 6px 0 var(--ink); color: var(--ink); cursor: pointer; touch-action: manipulation; }
-.finger-btn b { font: 700 2.2rem/1 var(--display); }
-.finger-btn small { font: 800 .85rem var(--body); }
-.finger-btn:disabled { opacity: .35; cursor: default; }
-.finger-btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
-.finger-btn.is-pressed { animation: press .16s; }
-.finger-btn.is-glow { background: #ffcf33; box-shadow: 0 6px 0 var(--ink), 0 0 0 6px #fff27a; }
+/* Parrot Says: a guitar fretboard. One row for each string, a column for each fret from open
+   up; the nut is the thick line after the open column. The dots of frets 3 and 5 sit between
+   the strings. While the parrot plays, the place, its string and its fret number light up. */
+.game-parrot .strings { --name: 38px; --open: 62px; position: relative; display: grid; gap: 0; padding: 4px 6px 8px; border: var(--edge); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 0 var(--ink);
+  background: linear-gradient(#6b3a1f, #4e2814); }
+.game-parrot .fret-nums, .game-parrot .board-row { position: relative; display: grid; grid-template-columns: var(--name) var(--open) repeat(var(--cols), minmax(0, 1fr)); }
+.game-parrot .fret-num { padding: 2px 0 4px; text-align: center; font: 700 .85rem var(--display); color: #f4e3c3; border-radius: 8px; }
+.game-parrot .fret-num.is-off { opacity: .45; }
+.game-parrot .fret-num.is-lit { background: #ffcf33; color: var(--ink); }
+.game-parrot .board-row { min-height: 54px; border-radius: 10px; }
+.game-parrot .board-row.is-lit { background: color-mix(in srgb, var(--c) 28%, transparent); }
+.game-parrot .string-name { position: relative; z-index: 1; display: grid; place-items: center; align-self: center; width: 32px; height: 32px; border: 3px solid var(--ink); border-radius: 50%; background: var(--c); font: 700 1rem var(--display); }
+.game-parrot .string-line { position: absolute; left: calc(var(--name) + 4px); right: 0; top: 50%; height: max(2px, calc(var(--w, 5px) * .55)); translate: 0 -50%; background: linear-gradient(#fffaf0, #cfc4ae); box-shadow: 0 2px 2px #0007; pointer-events: none; }
+.game-parrot .board-row.is-lit .string-line { background: var(--c); box-shadow: 0 0 12px var(--c); }
+/* Each place: the fret wire is its right edge; the open column ends at the nut. */
+.game-parrot .fret-spot { position: relative; display: grid; place-items: center; min-height: 54px; padding: 0; border: 0; border-right: 4px solid #cfc8bb; background: transparent; cursor: pointer; touch-action: manipulation; }
+.game-parrot .fret-spot.is-open { border-right: 9px solid #fff6e6; }
+.game-parrot .fret-spot.is-off { cursor: default; }
+.game-parrot .fret-spot > span { position: relative; z-index: 1; display: grid; place-items: center; width: 38px; height: 38px; border: 3px solid #ffffff38; border-radius: 50%; background: #5a2f18; font: 700 .95rem var(--display); color: #fff3dc; }
+.game-parrot .fret-spot:not(:disabled):hover > span { border-color: #ffffff90; background: #ffffff22; }
+.game-parrot .fret-spot.is-lit > span { border-color: var(--ink); background: var(--c, #ffcf33); color: var(--ink); scale: 1.18; box-shadow: 0 0 0 5px #ffffff70, 0 0 18px var(--c, #ffcf33); }
+.game-parrot .fret-spot:focus-visible { outline: 4px solid #fff; outline-offset: -4px; border-radius: 10px; }
+.game-parrot .inlay { position: absolute; z-index: 0; bottom: 6px; top: 28px; left: calc(6px + var(--name) + var(--open) + (100% - 12px - var(--name) - var(--open)) / var(--cols) * (var(--f) - .5)); width: 16px; margin-left: -8px; pointer-events: none;
+  background: radial-gradient(circle, #f4e3c3 0 7px, transparent 8px) center / 16px 16px no-repeat; }
 @media (max-width: 700px) {
-  .fingers { gap: 8px; }
-  .finger-btn b { font-size: 1.8rem; }
-  .finger-btn small { font-size: .72rem; }
-  .game-spider .bug b { font-size: 1.7rem; }
-}
-
-/* ---------- Turtle Tune-Up Race ---------- */
-.game-turtle .beach { display: grid; gap: 8px; padding: 14px 64px 14px 10px; background:
-  repeating-linear-gradient(90deg, transparent 0 46px, #ffffff40 46px 50px), linear-gradient(#5fd0f0, #3fb3d9 60%, #f6dc9a 60%); }
-.game-turtle .lane { position: relative; height: 62px; border: 3px dashed #ffffffb0; border-radius: 999px; }
-.game-turtle .racer { position: absolute; left: 4px; top: 50%; translate: 0 -50%; font-size: 2.8rem; line-height: 1; transition: left .6s ease-out; }
-.game-turtle .racer.is-turtle { scale: -1 1; }
-.game-turtle .racer.is-go { animation: swim .6s ease-out; }
-@keyframes swim { 50% { translate: 0 -80%; } }
-.game-turtle .flag { position: absolute; right: 14px; top: 50%; translate: 0 -50%; font-size: 2.6rem; }
-.tune-panel { display: grid; justify-items: center; gap: 14px; margin-top: 16px; padding: 16px; border: var(--edge); border-radius: var(--r); background: #fff8e8; box-shadow: var(--lift); }
-.string-box { display: flex; align-items: center; gap: 14px; width: min(100%, 560px); }
-.string-box .which { display: grid; place-items: center; flex: none; width: 58px; height: 58px; border: var(--edge); border-radius: 50%; background: #9be15d; font: 700 2rem var(--display); }
-.string-box .wire { flex: 1; height: var(--w, 4px); border-radius: 99px; background: linear-gradient(#fff6d8, #b59a62); box-shadow: 0 0 0 2px var(--ink); }
-.string-box .wire.is-plucked { animation: twang .12s linear 4; }
-.tuner { position: relative; width: 200px; height: 104px; border: var(--edge); border-bottom: 0; border-radius: 100px 100px 0 0; background: #fff; overflow: hidden; }
-.tuner[hidden] { display: none; }
-.tuner .zone { position: absolute; left: 50%; bottom: 0; width: 34px; height: 100px; margin-left: -17px; background: #c9f5dc; clip-path: polygon(30% 0, 70% 0, 52% 100%, 48% 100%); }
-.tuner .needle { position: absolute; left: 50%; bottom: 0; width: 5px; height: 90px; margin-left: -2.5px; border-radius: 4px; background: var(--ink); transform-origin: 50% 100%; transition: rotate .1s; }
-.tuner.is-ok .needle { background: var(--good); }
-.peg-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
-.turn-btn { min-width: 132px; min-height: 72px; border: var(--edge); border-radius: 20px; background: #fff; box-shadow: 0 6px 0 var(--ink); font: 700 1.3rem var(--display); color: var(--ink); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
-.turn-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
-.turn-btn.is-hint { background: #fff27a; animation: hint-glow 1s ease-in-out infinite; }
-@keyframes hint-glow { 50% { box-shadow: 0 6px 0 var(--ink), 0 0 0 7px #fff27a90; } }
-.peg-wrap { position: relative; display: grid; place-items: center; width: 132px; height: 132px; }
-.peg { position: relative; width: 112px; height: 112px; border: 4px solid var(--ink); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff2c4, #ffcf33 55%, #e0a400); box-shadow: 0 6px 0 var(--ink); cursor: grab; touch-action: none; }
-.peg:active { cursor: grabbing; }
-.peg i { position: absolute; left: 50%; top: 8px; width: 14px; height: 40px; margin-left: -7px; border: 3px solid var(--ink); border-radius: 8px; background: #fff; }
-.peg-wrap .lock { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(var(--good) calc(var(--p, 0) * 360deg), transparent 0); -webkit-mask: radial-gradient(circle, transparent 60px, #000 61px); mask: radial-gradient(circle, transparent 60px, #000 61px); }
-@media (max-width: 700px) {
-  .game-turtle .beach { padding-right: 52px; }
-  .game-turtle .lane { height: 52px; }
-  .game-turtle .racer { font-size: 2.2rem; }
-  .peg-row { gap: 8px; }
-  .turn-btn { min-width: 92px; min-height: 64px; font-size: 1.05rem; }
-  .peg-wrap { width: 116px; height: 116px; }
-  .peg { width: 96px; height: 96px; }
-  .peg-wrap .lock { -webkit-mask: radial-gradient(circle, transparent 52px, #000 53px); mask: radial-gradient(circle, transparent 52px, #000 53px); }
-}
-
-/* Parrot Says: the strings sit on a guitar neck, with a nut, frets and dots, like a real guitar. */
-.game-parrot .strings { position: relative; gap: 0; padding: 10px 0; border: var(--edge); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 0 var(--ink);
-  background:
-    radial-gradient(circle, #f4e3c3 0 7px, transparent 8px) 30% 50% / 14% 100% no-repeat,
-    radial-gradient(circle, #f4e3c3 0 7px, transparent 8px) 58% 50% / 14% 100% no-repeat,
-    radial-gradient(circle, #f4e3c3 0 7px, transparent 8px) 79% 50% / 10% 100% no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 calc(14% - 4px), #d9d2c5 calc(14% - 4px) 14%) 76px 0 / calc(100% - 76px) 100% no-repeat,
-    linear-gradient(90deg, #fff6e6 0 68px, #3a1240 68px 76px, transparent 76px),
-    linear-gradient(#6b3a1f, #4e2814);
-}
-.game-parrot .string-pad { min-height: 54px; padding: 0 12px 0 10px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.game-parrot .string-pad b { width: 40px; height: 40px; }
-.game-parrot .string-pad i { height: max(2px, calc(var(--w, 5px) * .55)); background: linear-gradient(#fffaf0, #cfc4ae); box-shadow: 0 2px 2px #0007; margin-left: 24px; }
-.game-parrot .string-pad.is-lit { background: color-mix(in srgb, var(--c) 35%, transparent); transform: none; box-shadow: none; }
-.game-parrot .string-pad.is-lit i { background: var(--c); box-shadow: 0 0 12px var(--c); }
-.game-parrot .string-pad:hover:not(:disabled) { background: rgb(255 255 255 / .08); }
-.game-parrot .string-pad:focus-visible { outline-offset: -4px; }
-@media (max-width: 700px) {
-  .game-parrot .string-pad { min-height: 50px; }
-  .game-parrot .string-pad i { margin-left: 16px; }
+  .game-parrot .strings { --name: 30px; --open: 50px; padding: 2px 4px 6px; }
+  .game-parrot .board-row, .game-parrot .fret-spot { min-height: 46px; }
+  .game-parrot .string-name { width: 28px; height: 28px; font-size: .9rem; }
+  .game-parrot .fret-spot > span { width: 34px; height: 34px; font-size: .85rem; }
+  .game-parrot .fret-num { font-size: .75rem; }
 }

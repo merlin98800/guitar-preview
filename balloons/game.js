@@ -48,9 +48,16 @@
   MG.balloons = { LEVELS: LEVELS, makeEvents: makeEvents, judge: judge, starsFor: starsFor };
 
   var level = null, events = [], start = 0, frame = 0, hits = 0, oops = 0, extra = 0, targets = 0, over = true, quiet = {};
+  var kept = 0, rests = 0; // black balloons left alone, of all black balloons
+
+  /* Popping on time and keeping quiet on a rest both count; popping a rest or popping
+     with no balloon at the line take a little away. */
+  function scoreOf(h, k, o, x, t, r) { return Math.max(0, (h + k - o - x * 0.5) / (t + r)); }
+  function score() { return scoreOf(hits, kept, oops, extra, targets, rests); }
+  MG.balloons.scoreOf = scoreOf;
 
   function stats() {
-    MG.arcade.stats({ Popped: hits + '/' + targets, Oops: oops + extra });
+    MG.arcade.stats({ Popped: hits + '/' + targets, Rests: rests ? kept + '/' + rests : null, Oops: oops + extra });
   }
 
   function build() {
@@ -67,6 +74,7 @@
       return { t: start + ev.beat * beat, rest: ev.rest, node: node };
     });
     targets = events.filter(function (e) { return !e.rest; }).length;
+    rests = events.length - targets;
     $('#balloon-layer').replaceChildren.apply($('#balloon-layer'), events.map(function (e) { return e.node; }));
     // Count-in, then a soft click on every beat, and the drum on every beat that is not a rest.
     for (var c = 0; c < 4; c++) A.click(start - (4 - c) * beat, c === 0);
@@ -90,7 +98,13 @@
       if (!ev.done && now > ev.t + L.window) {
         ev.done = true;
         if (!ev.rest) ev.node.classList.add('is-missed');
-        else ev.node.classList.add('is-kept');
+        else {
+          // A rest kept quiet is a good rest.
+          kept++;
+          ev.node.classList.add('is-kept');
+          burst(ev, '🤫 Good rest!');
+          stats();
+        }
       }
     });
     if (now > events[events.length - 1].t + 1.4) { end(); return; }
@@ -142,18 +156,18 @@
     over = true;
     cancelAnimationFrame(frame);
     $('#pop').disabled = true;
-    var score = Math.max(0, (hits - oops - extra * 0.5) / targets);
+    var got = score();
     MG.arcade.finish({
-      stars: starsFor(score), title: 'You popped ' + hits + ' of ' + targets,
-      text: oops ? 'Black balloons are rests: the beat goes on, but you stay quiet. Count it in your head!' :
-        score >= 0.9 ? 'Your timing is amazing!' : 'Tip: nod your head to the clicks and pop on each nod.'
+      stars: starsFor(got), title: 'You popped ' + hits + ' of ' + targets,
+      text: (rests ? 'You kept ' + kept + ' of ' + rests + ' rests quiet. ' : '') + (oops ? 'Black balloons are rests: the beat goes on, but you stay quiet. Count it in your head!' :
+        got >= 0.9 ? 'Your timing is amazing!' : 'Tip: nod your head to the clicks and pop on each nod.')
     });
   }
 
   function begin() {
     MG.audio.stopAll();
     cancelAnimationFrame(frame);
-    hits = oops = extra = 0;
+    hits = oops = extra = kept = rests = 0;
     over = false;
     $('#pop').disabled = false;
     MG.say(LEVELS[level.id].rests ? 'Get ready… pop the happy balloons on the line. Black balloons are rests: leave them!' : 'Get ready… pop each happy balloon when it touches the line!');

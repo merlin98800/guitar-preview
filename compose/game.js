@@ -418,6 +418,7 @@
 
   MG.arcade.init({
     id: 'compose',
+    plainRestart: true, // New song: a writing tool with no levels to win
     heading: 'Choose your instrument',
     levels: [
       { id: 'guitar', name: 'Guitar', about: 'Six strings and 12 frets' },

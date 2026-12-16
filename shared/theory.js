@@ -38,9 +38,23 @@
     dom7: { name: 'dominant seventh', short: '7', steps: [[0, 1], [4, 3], [7, 5], [10, 7]] },
     min7: { name: 'minor seventh', short: 'm7', steps: [[0, 1], [3, 3], [7, 5], [10, 7]] },
     half: { name: 'half-diminished seventh', short: 'm7♭5', steps: [[0, 1], [3, 3], [6, 5], [10, 7]] },
+    dim7: { name: 'diminished seventh', short: 'dim7', steps: [[0, 1], [3, 3], [6, 5], [9, 7]] },
+    minmaj7: { name: 'minor-major seventh', short: 'm(maj7)', steps: [[0, 1], [3, 3], [7, 5], [11, 7]] },
+    augmaj7: { name: 'augmented-major seventh', short: 'maj7♯5', steps: [[0, 1], [4, 3], [8, 5], [11, 7]] },
+    // Altered dominants: a dominant seventh with its fifth or ninth raised or lowered
+    dom7b5: { name: 'seventh flat five', short: '7♭5', steps: [[0, 1], [4, 3], [6, 5], [10, 7]], alt: 5 },
+    dom7s5: { name: 'seventh sharp five', short: '7♯5', steps: [[0, 1], [4, 3], [8, 5], [10, 7]], alt: 5 },
+    flat9: { name: 'seventh flat nine', short: '7♭9', steps: [[0, 1], [4, 3], [7, 5], [10, 7], [13, 9]], alt: 9 },
+    sharp9: { name: 'seventh sharp nine', short: '7♯9', steps: [[0, 1], [4, 3], [7, 5], [10, 7], [15, 9]], alt: 9 },
+    // Ninths, elevenths and thirteenths
     add9: { name: 'added ninth', short: 'add9', steps: [[0, 1], [4, 3], [7, 5], [14, 9]] },
     dom9: { name: 'dominant ninth', short: '9', steps: [[0, 1], [4, 3], [7, 5], [10, 7], [14, 9]] },
-    flat9: { name: 'seventh flat nine', short: '7♭9', steps: [[0, 1], [4, 3], [7, 5], [10, 7], [13, 9]] }
+    maj9: { name: 'major ninth', short: 'maj9', steps: [[0, 1], [4, 3], [7, 5], [11, 7], [14, 9]] },
+    min9: { name: 'minor ninth', short: 'm9', steps: [[0, 1], [3, 3], [7, 5], [10, 7], [14, 9]] },
+    dom11: { name: 'dominant eleventh', short: '11', steps: [[0, 1], [4, 3], [7, 5], [10, 7], [14, 9], [17, 11]] },
+    min11: { name: 'minor eleventh', short: 'm11', steps: [[0, 1], [3, 3], [7, 5], [10, 7], [14, 9], [17, 11]] },
+    // The eleventh is usually left out of a thirteenth chord, because it clashes with the third.
+    dom13: { name: 'dominant thirteenth', short: '13', steps: [[0, 1], [4, 3], [7, 5], [10, 7], [14, 9], [21, 13]] }
   };
 
   /* Scales and modes: the steps of each degree above the first note. */
@@ -51,6 +65,22 @@
     dorian: { name: 'Dorian mode', steps: [0, 2, 3, 5, 7, 9, 10] },
     mixolydian: { name: 'Mixolydian mode', steps: [0, 2, 4, 5, 7, 9, 10] }
   };
+
+  // Semitones of each degree in the major scale, the yardstick for formulas like 1 3 5 ♭7
+  var MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
+  function natural(degree) { return MAJOR_STEPS[(degree - 1) % 7] + 12 * Math.floor((degree - 1) / 7); }
+  /* What a chord note is called: 'the minor third', 'the raised ninth'. */
+  var ROLE = { '1:0': 'root', '2:2': 'second', '3:3': 'minor third', '3:4': 'major third', '4:5': 'fourth',
+    '5:6': 'flat fifth', '5:7': 'fifth', '5:8': 'raised fifth', '7:9': 'diminished seventh', '7:10': 'minor seventh',
+    '7:11': 'major seventh', '9:13': 'flat ninth', '9:14': 'ninth', '9:15': 'raised ninth', '11:17': 'eleventh', '13:21': 'thirteenth' };
+  function role(semis, degree) { return ROLE[degree + ':' + semis] || 'note ' + degree; }
+  /* '1 3 5 ♭7' */
+  function formula(type) {
+    return CHORDS[type].steps.map(function (s) {
+      var d = s[0] - natural(s[1]);
+      return (d > 0 ? new Array(d + 1).join('♯') : new Array(-d + 1).join('♭')) + s[1];
+    }).join(' ');
+  }
 
   function pc(name) {
     var n = NATURAL[LETTERS.indexOf(name.charAt(0))];
@@ -88,6 +118,33 @@
       return CHORDS[type].steps.map(function (s) { return spell(root, s[0], s[1]); });
     },
     chordName: function (root, type) { return root + ' ' + CHORDS[type].name; },
+    formula: formula,
+    /* Each note of a chord with its job: [{ note: 'D♯', role: 'raised ninth', altered: true }] */
+    tones: function (root, type) {
+      var c = CHORDS[type];
+      return c.steps.map(function (s) {
+        return { note: spell(root, s[0], s[1]), role: role(s[0], s[1]), degree: s[1], altered: c.alt === s[1] };
+      });
+    },
+    /* The altered note of an altered dominant, in words: "D♯ is the raised ninth." or ''. */
+    altered: function (root, type) {
+      var t = MG.theory.tones(root, type).filter(function (x) { return x.altered; })[0];
+      return t ? t.note + ' is the ' + t.role + '.' : '';
+    },
+    /* How chord a (heard) differs from chord b (chosen) on the same root:
+       "C major has E, the major third, instead of E♭, the minor third." */
+    compare: function (root, a, b) {
+      var ta = MG.theory.tones(root, a), tb = MG.theory.tones(root, b), parts = [];
+      ta.forEach(function (x) {
+        var y = tb.filter(function (z) { return z.degree === x.degree; })[0];
+        if (!y) parts.push('adds ' + x.note + ', the ' + x.role);
+        else if (y.note !== x.note) parts.push('has ' + x.note + ', the ' + x.role + ', instead of ' + y.note + ', the ' + y.role);
+      });
+      tb.forEach(function (y) {
+        if (!ta.some(function (x) { return x.degree === y.degree; })) parts.push('has no ' + y.role + ' (' + y.note + ')');
+      });
+      return parts.length ? root + CHORDS[a].short + ' ' + parts.join(', and ') + '.' : '';
+    },
     chordSymbol: function (root, type) { return root + CHORDS[type].short; },
     /* The notes of a scale, spelled, from its first note. */
     scaleNotes: function (root, type) {

@@ -38,23 +38,31 @@ export class FreePlay {
 /* Build each chord, then play a whole song with them (see song.js). Songs only use
    chords from the same level or an earlier one. */
 export class ChordBuilder {
+  static PEEK = 1; // seconds the finger numbers show with each new chord
+  static AID = 3; // seconds they show after Show aid
   static info = {
     id: 'chords', name: 'Chord Builder', tag: 'Build chords, then play a song',
     levels: [
-      { id: 'first', name: 'First chords', about: 'Build Em, Am and E, then play your first song', set: ['Em', 'Am', 'E'], guide: 'always', count: 6, songs: ['moon'] },
-      { id: 'more', name: 'Three more chords', about: 'Build C, G and D, then play Ode to Joy', set: ['C', 'G', 'D'], guide: 'always', count: 6, songs: ['odeInG'] },
-      { id: 'open', name: 'Open chords', about: 'Build eight chords. Watch the circles before they fade', set: ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm'], guide: 'peek', count: 8, songs: ['twinkle'] },
-      { id: 'speed', name: 'Chord changes', about: 'How many can you build in 60 seconds?', set: ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm'], guide: 'always', seconds: 60, songs: ['odeInG'] },
-      { id: 'barre', name: 'Barre chords', about: 'Hold many strings with one finger', set: ['F', 'Bm'], guide: 'always', count: 4, songs: ['mary', 'odeInD'] },
-      { id: 'master', name: 'Chord master', about: 'All ten chords, and the circles fade fast', set: ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm', 'F', 'Bm'], guide: 'peek', count: 10, songs: ['mary', 'odeInD'] }
+      { id: 'first', name: 'First chords', about: 'Build Em, Am and E, then play your first song', set: ['Em', 'Am', 'E'], count: 6, songs: ['moon'] },
+      { id: 'more', name: 'Three more chords', about: 'Build C, G and D, then play Ode to Joy', set: ['C', 'G', 'D'], count: 6, songs: ['odeInG'] },
+      { id: 'open', name: 'Open chords', about: 'Build eight chords from memory', set: ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm'], count: 8, songs: ['twinkle'] },
+      { id: 'speed', name: 'Chord changes', about: 'How many can you build in 60 seconds?', set: ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm'], seconds: 60, songs: ['odeInG'] },
+      { id: 'barre', name: 'Barre chords', about: 'Hold many strings with one finger', set: ['F', 'Bm'], count: 4, songs: ['mary', 'odeInD'] },
+      { id: 'master', name: 'Chord master', about: 'All ten chords, from memory', set: ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm', 'F', 'Bm'], count: 10, songs: ['mary', 'odeInD'] }
     ]
   };
-  constructor(app, level) { Object.assign(this, { app, level, done: 0, tries: 0, song: null, chord: null, busy: false, time: level.seconds || 0, bag: [] }); }
+  constructor(app, level) { Object.assign(this, { app, level, done: 0, tries: 0, song: null, chord: null, busy: false, time: level.seconds || 0, bag: [], guideTime: 0 }); }
 
   start() {
     this.app.stage.poseFrets(4, -0.12);
+    // The finger numbers show for a moment with each new chord, then hide, so chords are built
+    // from memory. Show aid brings them back for three seconds; pressing it again meanwhile
+    // does nothing, and the next chord clears it.
+    this.aidButton = this.app.button('💡 Show aid', () => this.aid());
+    this.aidButton.id = 'show-aid';
     this.app.dock([
       this.app.button('Strum', () => this.check(), 'primary big'),
+      this.aidButton,
       this.app.button('Clear', () => { if (!this.busy) { this.reset(); this.show(); } })
     ]);
     loadSheet(); // ready for the song
@@ -73,7 +81,8 @@ export class ChordBuilder {
     this.reset();
     this.busy = false;
     this.app.prompt(this.chord.name, this.chord.full);
-    this.guideTime = this.level.guide === 'always' ? Infinity : 4;
+    this.guideTime = ChordBuilder.PEEK;
+    this.aidShown();
     this.show();
     this.stats();
   }
@@ -87,6 +96,19 @@ export class ChordBuilder {
       this.app.stats({ Tries: this.tries });
       this.app.progress(this.done, count, `Chord ${Math.min(this.done + 1, count)} of ${count}`);
     }
+  }
+  /* Shows the finger numbers for AID seconds. Not while they are showing already. */
+  aid() {
+    if (this.guideTime > 0 || this.busy || this.song || !this.chord) return;
+    this.guideTime = ChordBuilder.AID;
+    this.aidShown();
+    this.show();
+  }
+  aidShown() {
+    const on = this.guideTime > 0;
+    if (!this.aidButton) return;
+    this.aidButton.disabled = on;
+    this.aidButton.setAttribute('aria-pressed', String(on));
   }
   /* The fret actually pressed on each string. */
   pressed() {
@@ -185,9 +207,13 @@ export class ChordBuilder {
       if (this.time <= 0) return this.end();
       if (Math.ceil(this.time) !== before) this.stats();
     }
-    if (this.guideTime > 0 && this.guideTime !== Infinity && !this.busy) {
+    if (this.guideTime > 0) {
       this.guideTime -= dt;
-      if (this.guideTime <= 0) this.show();
+      if (this.guideTime <= 0) {
+        this.guideTime = 0;
+        this.aidShown();
+        if (!this.busy) this.show();
+      }
     }
   }
   end() {
@@ -251,13 +277,15 @@ export class StrumAlong {
     app.prompt(this.song.bars[0], 'Get ready…');
     app.progress(0, this.song.bars.length, 'Get ready…');
     this.stats();
-    // A metronome: four dots for the beats of the bar, the beat now lit. Under it, how many
-    // beats until the next strum, and which way it goes.
+    // A metronome above the guitar: four dots for the beats of the bar, the beat now lit, in
+    // time with the clicks. Under it, the next strum and a timer that runs down to zero at
+    // the exact moment to strum. All of it, the picks and the scoring use the same audio clock.
     this.metro = document.createElement('div');
     this.metro.className = 'metro';
     this.metro.id = 'metro';
     this.metro.setAttribute('aria-hidden', 'true');
-    this.metro.innerHTML = '<span class="metro-dots"><i></i><i></i><i></i><i></i></span><b class="metro-next"></b>';
+    this.metro.innerHTML = '<span class="metro-dots"><i></i><i></i><i></i><i></i></span>' +
+      '<b class="metro-next">Get ready…</b><span class="metro-timer"><i></i></span>';
     document.querySelector('.prompt').appendChild(this.metro);
     this.dots = Array.from(this.metro.querySelectorAll('i'));
     sound.load().then(() => {
@@ -385,17 +413,25 @@ export class StrumAlong {
     }
     if (t > this.endAt) this.end();
   }
-  /* "↓ in 2": the next strum, and the beats until it. */
+  /* "↓ Down in 0.8 s": the next strum and the seconds until it, and a bar that empties from
+     the strum before (or the start) to zero exactly at this one. During a rest it already
+     counts down to the next strum. this.cue is kept for the tests: { type, left }. */
   countdown(t) {
-    const next = this.notes.find(n => !n.done && n.at > t - 0.12);
     const box = this.metro && this.metro.querySelector('.metro-next');
+    const bar = this.metro && this.metro.querySelector('.metro-timer i');
     if (!box) return;
-    if (!next) { box.textContent = ''; return; }
+    const i = this.notes.findIndex(n => !n.done && n.at > t - PERFECT);
+    const next = this.notes[i];
+    if (!next) { box.textContent = 'Last strum done!'; box.classList.remove('is-now'); bar.style.transform = 'scaleX(0)'; this.cue = null; return; }
+    const from = i > 0 ? this.notes[i - 1].at : this.first - 4 * this.beat;
+    const left = Math.max(0, next.at - t);
     const way = { D: '↓ Down', U: '↑ Up', X: '✕ Mute' }[next.type];
-    const beats = (next.at - t) / this.beat;
-    const text = beats <= 0.35 ? `${way}: now!` : `${way} in ${Math.ceil(beats - 0.35)}`;
+    const now = left <= 0.05;
+    const text = now ? `${way}: now!` : `${way} in ${left.toFixed(1)} s`;
     if (box.textContent !== text) box.textContent = text;
-    box.classList.toggle('is-now', beats <= 0.35);
+    box.classList.toggle('is-now', now);
+    bar.style.transform = `scaleX(${Math.min(1, left / Math.max(0.05, next.at - from)).toFixed(3)})`;
+    this.cue = { type: next.type, left };
   }
   end() {
     const accuracy = Math.round((this.hits / this.notes.length) * 100);

@@ -5,28 +5,37 @@
   var MG = (window.MG = window.MG || {});
 
   MG.GAMES = [
-    // Play and learn: short, playful games for young children.
+    // Ear training and music theory
     { id: 'frog', color: 'mint', group: 'fun', name: 'Frog Pond Pitch', href: 'frog/index.html', skills: ['ear'],
-      about: 'Higher or lower? Help the frog jump!', levels: ['leaps', 'bounce', 'steps', 'stay', 'same', 'tiny', 'intervals', 'triads', 'sevenths'] },
+      about: 'Higher or lower? Help the frog jump!', levels: ['leaps', 'bounce', 'steps', 'stay', 'same', 'tiny', 'intervals', 'triads', 'sevenths', 'altered'] },
     { id: 'balloons', color: 'sky', group: 'fun', name: 'Balloon Beat Pop', href: 'balloons/index.html', skills: ['rhythm'],
       about: 'Pop balloons on the beat. Black ones are rests!', levels: ['steady', 'longer', 'sneaky', 'party', 'quick', 'speedy'] },
     { id: 'chef', color: 'sun', group: 'fun', name: 'Chord Chef', href: 'chef/index.html', skills: ['chords', 'notes'],
-      about: 'Cook chord soup with the right three notes!', levels: ['helper', 'helper2', 'major', 'sad', 'minor', 'surprise', 'sevenths', 'extended'] },
+      about: 'Cook chord soup with the right three notes!', levels: ['helper', 'helper2', 'major', 'sad', 'minor', 'surprise', 'colours', 'sevenths', 'ninths', 'extended', 'altered'] },
     { id: 'parrot', color: 'coral', group: 'fun', name: 'Parrot Says', href: 'parrot/index.html', skills: ['ear', 'notes'],
-      about: 'The parrot plays some strings. Copy it!', levels: ['three', 'three-long', 'four', 'five', 'six', 'champion'] },
+      about: 'The parrot plays on the frets. Copy it!', levels: ['three', 'three-long', 'four', 'five', 'six', 'champion'] },
     { id: 'mood', color: 'grape', group: 'fun', name: 'Sleepy or Party?', href: 'mood/index.html', skills: ['ear'],
-      about: 'Is the music slow or fast? Happy or sad?', levels: ['speed', 'loud', 'volume', 'feeling', 'mixed', 'tricky', 'scales', 'modes'] },
-    { id: 'turtle', color: 'lime', group: 'fun', name: 'Turtle Tune-Up Race', href: 'turtle/index.html', skills: ['ear'],
-      about: 'Tune the string before the crab wins the race!', levels: ['meter', 'meter4', 'wobble', 'wobble6', 'ears', 'super-ears'] },
-    { id: 'spider', color: 'berry', group: 'fun', name: 'Spider Snack', href: 'spider/index.html', skills: ['notes'],
-      about: 'Tap the right finger so Itsy catches the bugs!', levels: ['two', 'three', 'four', 'web', 'across', 'giant'] },
+      about: 'Is the music slow or fast? Happy or sad?', levels: ['speed', 'loud', 'volume', 'feeling', 'mixed', 'tricky', 'scales', 'harmonic', 'modes'] },
     { id: 'owl', color: 'ocean', group: 'fun', name: 'Owl’s Night Catch', href: 'owl/index.html', skills: ['notes'],
       about: 'Name each firefly note before it flies away!', levels: ['low', 'more', 'all', 'quick', 'ledger', 'storm'] },
     { id: 'snake', color: 'pink', group: 'fun', name: 'Rhythm Snake', href: 'snake/index.html', skills: ['rhythm'],
       about: 'Eat notes to fill each bar with 4 beats!', levels: ['ta', 'ta-long', 'whole', 'hungry', 'rests', 'speedy', 'waltz', 'six-eight', 'twelve-eight'] },
     { id: 'dino', color: 'sun', group: 'fun', name: 'Dino Jump', href: 'dino/index.html', skills: ['rhythm'],
       about: 'Run to the music and jump on beat 1!', levels: ['march', 'march-long', 'waltz', 'woods', 'switch', 'party'] },
+    { id: 'rhythm', color: 'berry', group: 'fun', name: 'Play the Rhythm', href: 'rhythm/index.html', skills: ['rhythm'],
+      about: 'Clap, tap and snap along with the coach!', levels: ['s1', 's2', 's3', 's4', 's5', 's6', 's7a', 's7b'] },
+    { id: 'glass', color: 'sky', group: 'fun', name: 'Glass Xylophone Lab', href: 'glass/index.html', skills: ['ear'],
+      about: 'Tap glasses of water. Why is one note higher?', levels: ['far', 'near', 'match', 'pour', 'scale', 'song'] },
+    { id: 'garden', color: 'lime', group: 'fun', name: 'Beat Garden', href: 'garden/index.html', skills: ['rhythm'],
+      about: 'Plant flowers to make a drum loop!', levels: ['one', 'two', 'fix', 'three', 'fix2', 'recipe'] },
+    { id: 'conductor', color: 'grape', group: 'fun', name: 'Little Conductor', href: 'conductor/index.html', skills: ['rhythm', 'instruments'],
+      about: 'Lead the orchestra: faster, louder, come in!', levels: ['speed', 'loud', 'cue', 'both', 'story', 'ear'] },
+    { id: 'bunny', color: 'pink', group: 'fun', name: 'Bouncy or Smooth', href: 'bunny/index.html', skills: ['ear', 'rhythm'],
+      about: 'Hop like the bunny or glide like the snail!', levels: ['sort', 'copy', 'stomp', 'copy4', 'mixed', 'copy6'] },
+    { id: 'painter', color: 'ocean', group: 'fun', name: 'Melody Painter', href: 'painter/index.html', skills: ['ear', 'notes'],
+      about: 'Draw a line and hear it sing!', levels: ['paint', 'updown', 'shapes', 'steps', 'draw', 'master'] },
 
+    // Guitar games, on the 3D guitar
     { id: 'chords', color: 'coral', group: 'guitar', name: 'Chord Builder', href: 'guitar.html#chords', skills: ['chords'],
       about: 'Build chords, then play a whole song with them.', levels: ['first', 'more', 'open', 'speed', 'barre', 'master'] },
     { id: 'strum', color: 'sun', group: 'guitar', name: 'Strum Along', href: 'guitar.html#strum', skills: ['rhythm', 'chords'],
@@ -36,8 +45,7 @@
     { id: 'echo', color: 'grape', group: 'guitar', name: 'Echo Me', href: 'guitar.html#echo', skills: ['ear', 'notes'],
       about: 'Listen to a melody, then play it back.', levels: ['gentle', 'middle', 'all', 'peek', 'ear', 'ear-all'] },
 
-    { id: 'rhythm', color: 'berry', group: 'music', name: 'Play the Rhythm', href: 'rhythm/index.html', skills: ['rhythm'],
-      about: 'Clap, tap and snap along with the coach!', levels: ['s1', 's2', 's3', 's4', 's5', 's6', 's7a', 's7b'] },
+    // Music knowledge and instruments
     { id: 'memory', color: 'mint', group: 'music', name: 'Instrument Memory', href: 'memory/index.html', skills: ['instruments', 'ear'],
       about: 'Match pairs and hear each instrument!', levels: ['tiny', 'easy', 'intermediate', 'difficult', 'advanced', 'mastery'] },
     { id: 'missing', color: 'ocean', group: 'music', name: 'Find the Missing Instrument', href: 'missing/index.html', skills: ['instruments'],
@@ -46,7 +54,13 @@
     { id: 'lyrics', color: 'pink', group: 'music', name: 'Fill in the Lyrics', href: 'lyrics/index.html', skills: ['songs'],
       about: 'Put the missing word back into the song.', levels: ['choose', 'choose4', 'half', 'hint', 'type', 'type-all'] },
     { id: 'compose', color: 'lime', group: 'music', name: 'Construct Your Song', href: 'compose/index.html', skills: ['songs', 'notes'],
-      about: 'Write a melody on guitar or piano and save it.', levels: ['guitar', 'piano'] }
+      about: 'Write a melody on guitar or piano and save it.', levels: ['guitar', 'piano'] },
+    { id: 'train', color: 'coral', group: 'music', name: 'Pattern Train', href: 'train/index.html', skills: ['songs', 'ear'],
+      about: 'Same tune or a new one? Build the song’s train!', levels: ['two', 'three', 'four', 'rondo', 'song', 'variation'] },
+    { id: 'safari', color: 'mint', group: 'music', name: 'Music Sign Safari', href: 'safari/index.html', skills: ['reading'],
+      about: 'Find the music signs hiding in the jungle!', levels: ['loud-soft', 'grow', 'long-short', 'hear', 'speed', 'clefs'] },
+    { id: 'passport', color: 'sun', group: 'music', name: 'Music Passport', href: 'passport/index.html', skills: ['instruments'],
+      about: 'Fly around the world and hear its instruments!', levels: ['tour1', 'tour2', 'which', 'where', 'how', 'world'] }
   ];
 
   /* Each game's levels, two for each difficulty. All of them make one path, Level 1 to 6:
@@ -70,16 +84,22 @@
     memory: { easy: ['tiny', 'easy'], medium: ['intermediate', 'difficult'], hard: ['advanced', 'mastery'] },
     missing: { easy: ['rock-easy', 'quartet-easy'], medium: ['orchestra-easy', 'rock-hard'], hard: ['quartet-hard', 'orchestra-hard'] },
     lyrics: { easy: ['choose', 'choose4'], medium: ['half', 'hint'], hard: ['type', 'type-all'] },
-    frog: { easy: ['leaps', 'bounce'], medium: ['steps', 'stay'], hard: ['same', 'tiny'], expert: ['intervals', 'triads', 'sevenths'] },
+    frog: { easy: ['leaps', 'bounce'], medium: ['steps', 'stay'], hard: ['same', 'tiny'], expert: ['intervals', 'triads', 'sevenths', 'altered'] },
     balloons: { easy: ['steady', 'longer'], medium: ['sneaky', 'party'], hard: ['quick', 'speedy'] },
-    chef: { easy: ['helper', 'helper2'], medium: ['major', 'sad'], hard: ['minor', 'surprise'], expert: ['sevenths', 'extended'] },
+    chef: { easy: ['helper', 'helper2'], medium: ['major', 'sad'], hard: ['minor', 'surprise'], expert: ['colours', 'sevenths', 'ninths', 'extended', 'altered'] },
     parrot: { easy: ['three', 'three-long'], medium: ['four', 'five'], hard: ['six', 'champion'] },
-    mood: { easy: ['speed', 'loud'], medium: ['volume', 'feeling'], hard: ['mixed', 'tricky'], expert: ['scales', 'modes'] },
-    turtle: { easy: ['meter', 'meter4'], medium: ['wobble', 'wobble6'], hard: ['ears', 'super-ears'] },
-    spider: { easy: ['two', 'three'], medium: ['four', 'web'], hard: ['across', 'giant'] },
+    mood: { easy: ['speed', 'loud'], medium: ['volume', 'feeling'], hard: ['mixed', 'tricky'], expert: ['scales', 'harmonic', 'modes'] },
     owl: { easy: ['low', 'more'], medium: ['all', 'quick'], hard: ['ledger', 'storm'] },
     snake: { easy: ['ta', 'ta-long'], medium: ['whole', 'hungry'], hard: ['rests', 'speedy'], expert: ['waltz', 'six-eight', 'twelve-eight'] },
-    dino: { easy: ['march', 'march-long'], medium: ['waltz', 'woods'], hard: ['switch', 'party'] }
+    dino: { easy: ['march', 'march-long'], medium: ['waltz', 'woods'], hard: ['switch', 'party'] },
+    glass: { easy: ['far', 'near'], medium: ['match', 'pour'], hard: ['scale', 'song'] },
+    garden: { easy: ['one', 'two'], medium: ['fix', 'three'], hard: ['fix2', 'recipe'] },
+    conductor: { easy: ['speed', 'loud'], medium: ['cue', 'both'], hard: ['story', 'ear'] },
+    bunny: { easy: ['sort', 'copy'], medium: ['stomp', 'copy4'], hard: ['mixed', 'copy6'] },
+    painter: { easy: ['paint', 'updown'], medium: ['shapes', 'steps'], hard: ['draw', 'master'] },
+    train: { easy: ['two', 'three'], medium: ['four', 'rondo'], hard: ['song', 'variation'] },
+    safari: { easy: ['loud-soft', 'grow'], medium: ['long-short', 'hear'], hard: ['speed', 'clefs'] },
+    passport: { easy: ['tour1', 'tour2'], medium: ['which', 'where'], hard: ['how', 'world'] }
   };
 
   var RANK = { easy: 0, medium: 1, hard: 2, expert: 3 };
@@ -213,7 +233,7 @@
 
   MG.SKILLS = [
     ['all', 'All games'], ['chords', 'Chords'], ['rhythm', 'Rhythm'], ['notes', 'Notes'],
-    ['ear', 'Ear training'], ['instruments', 'Instruments'], ['songs', 'Songs']
+    ['ear', 'Ear training'], ['instruments', 'Instruments'], ['songs', 'Songs'], ['reading', 'Reading music']
   ];
 
   /* A suggested order for beginners. Each step is done once it has a star. */
@@ -263,20 +283,22 @@
     { id: 'ear', title: 'Ear training', lessons: [
       { id: 'intervals', title: 'Intervals', practice: [['frog', 'intervals']],
         text: 'An interval is the distance between two notes. Each has its own sound: a perfect fifth is open and strong, a major third is sweet, a minor third is gentle and sad.' },
-      { id: 'qualities', title: 'Chord qualities', practice: [['frog', 'triads']],
-        text: 'Two minor thirds make a diminished chord, tense and dark. Two major thirds make an augmented chord, dreamy and unsettled. Learn to hear all four triads.' },
-      { id: 'by-ear', title: 'Melodies by ear', practice: [['echo', 'gentle'], ['parrot', 'five']],
+      { id: 'qualities', title: 'Chord qualities', practice: [['frog', 'triads'], ['chef', 'colours']],
+        text: 'Two minor thirds make a diminished chord, tense and dark. Two major thirds make an augmented chord, dreamy and unsettled. Sus chords swap the third for a second or a fourth, so they sound open, neither major nor minor.' },
+      { id: 'by-ear', title: 'Melodies by ear', practice: [['echo', 'gentle'], ['parrot', 'six']],
         text: 'Copying short tunes trains your memory and your ear together. Sing the tune quietly first, then find it on the strings.' }
     ] },
     { id: 'harmony', title: 'Harmony', lessons: [
       { id: 'sevenths', title: 'Seventh chords', practice: [['chef', 'sevenths'], ['frog', 'sevenths']],
-        text: 'Stack one more third on a triad and you get a seventh chord. The dominant seventh (1 3 5 ♭7) wants to move home; the major seventh (1 3 5 7) sounds soft and jazzy.' },
-      { id: 'extended', title: 'Extended and altered chords', practice: [['chef', 'extended']],
-        text: 'Sus chords swap the third for a second or a fourth. Ninth chords add the note a ninth above the root. Altered chords like 7♭9 bend a note by a semitone for extra tension.' }
+        text: 'Stack one more third on a triad and you get a seventh chord. The dominant seventh (1 3 5 ♭7) wants to move home; the major seventh (1 3 5 7) sounds soft and jazzy. The diminished seventh stacks three minor thirds.' },
+      { id: 'extended', title: 'Ninths, elevenths and thirteenths', practice: [['chef', 'ninths'], ['chef', 'extended']],
+        text: 'Keep stacking thirds above a seventh chord and you reach the ninth, the eleventh and the thirteenth. In a thirteenth chord the eleventh is usually left out, because it clashes with the third.' },
+      { id: 'altered', title: 'Altered dominants', practice: [['frog', 'altered'], ['chef', 'altered']],
+        text: 'An altered dominant bends the fifth or the ninth of a dominant seventh by a semitone: 7♭5, 7♯5, 7♭9 and 7♯9. In C7♯9 the raised ninth is D♯, which clashes with the E for a bluesy bite.' }
     ] },
     { id: 'scales', title: 'Scales and modes', lessons: [
-      { id: 'scales', title: 'Major and minor scales', practice: [['mood', 'scales']],
-        text: 'The major scale goes whole, whole, half, whole, whole, whole, half. The natural minor lowers the third, sixth and seventh. The harmonic minor raises the seventh again, for a strong pull home.' },
+      { id: 'scales', title: 'Major and minor scales', practice: [['mood', 'scales'], ['mood', 'harmonic']],
+        text: 'The major scale goes whole, whole, half, whole, whole, whole, half. The natural minor lowers the third, sixth and seventh. The harmonic minor raises the seventh again (F, G♯, A in A minor), for a strong pull home.' },
       { id: 'modes', title: 'Modes', practice: [['mood', 'modes']],
         text: 'A mode uses the notes of a scale from a different starting note. Dorian is a minor scale with a bright, major sixth: the sound of many funk and folk songs.' }
     ] },

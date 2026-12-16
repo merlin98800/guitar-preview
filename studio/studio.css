@@ -212,4 +212,6 @@ h1 em { display: block; font-style: normal; color: var(--peach); }
 .metro-next { min-height: 1.6em; padding: 2px 14px; border: var(--edge); border-radius: 999px; background: #fff; color: var(--ink); font: 700 1.05rem var(--display); }
 .metro-next:empty { visibility: hidden; }
 .metro-next.is-now { background: var(--mint); }
+.metro-timer { display: block; width: min(220px, 60vw); height: 10px; border: 3px solid var(--ink); border-radius: 999px; background: #fff; overflow: hidden; }
+.metro-timer i { display: block; height: 100%; background: linear-gradient(90deg, var(--coral), var(--gold)); transform-origin: left; transform: scaleX(1); }
 @media (prefers-reduced-motion: reduce) { .metro-dots i.pulse { animation: none; } }

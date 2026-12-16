@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Little Conductor | Guitarlessonslb</title>
+<meta name="description" content="Lead the orchestra: wave your baton for the speed, raise your hand for louder, point to bring players in.">
+<meta name="theme-color" content="#4a1d6e">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/game.css">
+<link rel="stylesheet" href="../shared/kids.css">
+<link rel="stylesheet" href="../shared/discover.css">
+<link rel="stylesheet" href="../shared/ages.css">
+</head>
+<body class="game-conductor">
+<header class="bar">
+  <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+  <button class="btn small" id="new" type="button" hidden title="Reset the game"><span aria-hidden="true">↺</span> Reset</button>
+  <div class="track"></div>
+  <div id="stats"></div>
+  <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
+</header>
+<main>
+<section class="wrap start" id="start-screen"></section>
+<section class="wrap" id="play" aria-label="Little Conductor" hidden>
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <div class="task-card" id="task" aria-live="polite"></div>
+  <div class="scene stage" id="stage">
+    <div class="sections" id="sections" role="group" aria-label="The orchestra: tap a group to bring it in or stop it"></div>
+  </div>
+  <div class="podium" id="podium">
+    <button class="baton" id="baton" type="button" aria-label="Baton: tap it on every beat">🪄<span id="speed">Tap the beat</span></button>
+    <div class="hand" id="hand" role="group" aria-label="Loudness">
+      <button class="btn small" id="louder" type="button" aria-label="Louder">✋⬆</button>
+      <div class="loud-meter" id="meter" aria-hidden="true"><i></i></div>
+      <button class="btn small" id="softer" type="button" aria-label="Softer">✋⬇</button>
+    </div>
+  </div>
+  <div class="play-row">
+    <button class="btn" id="example" type="button" hidden>🔊 Hear how it should sound</button>
+    <button class="btn primary big" id="done" type="button">🎉 Ta-da!</button>
+  </div>
+</section>
+</main>
+
+<script src="../shared/audio.js"></script>
+<script src="../shared/synth.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="../shared/tutorials.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="../shared/arcade.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

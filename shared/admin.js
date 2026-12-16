@@ -7,7 +7,7 @@
     { id: 'teens', name: 'Teens', range: '10–15', face: '🎧', about: 'A cooler look and harder levels' },
     { id: 'adults', name: 'Adults', range: '16+', face: '🎓', about: 'A calm look and a structured course' }
   ];
-  const GROUPS = [['fun', 'Play and learn'], ['guitar', 'Guitar'], ['music', 'Music skills']];
+  const GROUPS = [['fun', 'Ear training & theory'], ['music', 'Music & instruments'], ['guitar', 'Guitar games']];
   let users = [], games = [], free = [];
 
   function call(method, path, body) {

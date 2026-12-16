@@ -15,12 +15,14 @@
       if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), v);
       else node.setAttribute(k, v === true ? '' : v);
     });
-    for (var i = 2; i < arguments.length; i++) {
-      var c = arguments[i];
-      if (c !== null && c !== undefined) {
-        node.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c)));
+    // Children may be nodes, text, or arrays of them.
+    (function add(list) {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        if (Array.isArray(c)) add(c);
+        else if (c !== null && c !== undefined) node.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c)));
       }
-    }
+    })(Array.prototype.slice.call(arguments, 2));
     return node;
   };
 
@@ -419,5 +421,26 @@
         if (node.clientWidth !== last) { last = node.clientWidth; fn(); }
       }, 150);
     });
+  };
+
+  /* Reset the game: start this level again or from Level 1, from any moment of a game.
+     Stars and open levels are never touched. o: { level(), first() or null, cancel(), cancelText } */
+  MG.resetMenu = function (o) {
+    var el = MG.el, box = document.getElementById('reset-box');
+    if (!box) {
+      box = el('dialog', { id: 'reset-box', class: 'reset-box', 'aria-labelledby': 'reset-title' });
+      document.body.appendChild(box);
+    }
+    function done(fn) { return function () { box.close(); if (fn) fn(); }; }
+    box.oncancel = function (e) { e.preventDefault(); done(o.cancel)(); };
+    box.replaceChildren(
+      el('h2', { id: 'reset-title' }, '↺ Reset the game?'),
+      el('p', {}, 'Start again from the beginning. Your stars stay, and every level you have finished stays open.'),
+      el('div', { class: 'reset-row' },
+        el('button', { type: 'button', class: 'btn primary', id: 'reset-level', onclick: done(o.level) }, '↺ Restart this level'),
+        o.first ? el('button', { type: 'button', class: 'btn', id: 'reset-first', onclick: done(o.first) }, '⏮ Start from Level 1') : null,
+        el('button', { type: 'button', class: 'btn small', id: 'reset-cancel', onclick: done(o.cancel) }, o.cancelText || 'Keep playing')));
+    box.showModal();
+    MG.$('#reset-level', box).focus();
   };
 })();

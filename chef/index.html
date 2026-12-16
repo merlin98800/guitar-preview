@@ -22,7 +22,7 @@
 <body class="game-chef">
 <header class="bar">
   <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
-  <button class="btn small" id="new" type="button" hidden><span aria-hidden="true">🔁</span> Restart</button>
+  <button class="btn small" id="new" type="button" hidden title="Reset the game"><span aria-hidden="true">↺</span> Reset</button>
   <div class="track"></div>
   <div id="stats"></div>
   <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
@@ -38,6 +38,7 @@
     <div class="ladder" id="ladder" hidden></div>
     <p class="ladder-tip" id="ladder-tip" hidden></p>
   </div>
+  <div class="recipe-card" id="recipe" aria-live="polite" hidden></div>
   <div class="pantry" id="pantry" role="group" aria-label="Notes to put in the pot"></div>
   <div class="play-row">
     <button class="btn" id="empty" type="button">🥄 Empty the pot</button>

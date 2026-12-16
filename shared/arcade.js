@@ -64,8 +64,36 @@
     game.start(level, !!restart);
   }
 
+  function pauseGame() {
+    timers.pause();
+    MG.audio.pause();
+    if (game.pause) game.pause();
+  }
+  function resumeGame() {
+    timers.resume();
+    MG.audio.resume();
+    if (game.resume) game.resume();
+  }
+
+  /* Reset: during play, or from the result. Restart this level, or start from Level 1.
+     Stars are kept, so every finished level stays open. */
+  function askReset(fromResult) {
+    if (!current) return;
+    if (game.plainRestart) { play(current, true); return; }
+    if (fromResult) $('#result').close();
+    else pauseGame();
+    var first = game.levels[0];
+    MG.resetMenu({
+      level: function () { if (!fromResult) resumeGame(); play(current, true); },
+      first: first ? function () { if (!fromResult) resumeGame(); play(first, true); } : null,
+      cancel: fromResult ? function () { $('#result').showModal(); } : resumeGame,
+      cancelText: fromResult ? 'Back to my result' : 'Keep playing'
+    });
+  }
+
   /* options: { id, levels: [{ id, name, about }], start(level), stop(), extra: node }
-     pause() and resume() are optional, for anything that runs outside later() and the audio clock. */
+     pause() and resume() are optional, for anything that runs outside later() and the audio clock.
+     plainRestart: the Reset button starts again at once (for a tool with no levels to win). */
   function init(options) {
     game = options;
     var info = MG.GAMES.filter(function (g) { return g.id === options.id; })[0];
@@ -81,20 +109,12 @@
     document.body.appendChild(el('dialog', { id: 'result', 'aria-labelledby': 'result-title' }));
     // Escape closes the result and goes back to the levels.
     $('#result').addEventListener('cancel', function (e) { e.preventDefault(); showLevels(); });
-    $('#new').addEventListener('click', function () { if (current) play(current, true); });
+    $('#new').addEventListener('click', function () { askReset(false); });
     MG.guide.init({
       id: function () { return game.id; },
       playing: function () { return !!current; },
-      pause: function () {
-        timers.pause();
-        MG.audio.pause();
-        if (game.pause) game.pause();
-      },
-      resume: function () {
-        timers.resume();
-        MG.audio.resume();
-        if (game.resume) game.resume();
-      },
+      pause: pauseGame,
+      resume: resumeGame,
       /* One step back: a round, then the levels, then the main page. */
       back: function () {
         if (current) showLevels();
@@ -177,6 +197,7 @@
     row.appendChild(again);
     // The result covers the Back button at the top, so the way out is here too.
     row.appendChild(el('div', { class: 'result-exits' },
+      game.plainRestart ? null : el('button', { type: 'button', class: 'btn small', id: 'result-reset', onclick: function () { askReset(true); } }, el('span', { 'aria-hidden': 'true' }, '↺ '), 'Reset game'),
       el('button', { type: 'button', class: 'btn small', id: 'result-levels', onclick: showLevels }, el('span', { 'aria-hidden': 'true' }, '‹ '), 'All levels'),
       el('a', { class: 'btn small', id: 'result-home', href: MG.base + 'index.html#games' }, el('span', { 'aria-hidden': 'true' }, '🏠 '), 'All games')));
     box.replaceChildren(starRow(result.stars, 'big'), el('h2', { id: 'result-title' }, result.title), news(before, result.stars) || '',
@@ -213,6 +234,10 @@
     later: timers.later,
     /* Starts the level again. */
     restart: function () { if (current) play(current, true); },
+    /* The level being played, or null. */
+    level: function () { return current ? current.id : null; },
+    /* The Reset menu, as if the Reset button had been pressed. */
+    reset: function () { askReset($('#result').open); },
     /* The bar at the top of the screen. */
     progress: function (value, max, text) { if (current) MG.bar(value, max, text); },
     stats: function (values) {

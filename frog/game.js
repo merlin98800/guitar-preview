@@ -1,6 +1,9 @@
 /* Frog Pond Pitch: hear two notes, then tap the lily pad that shows where the second note went.
    Every answer names the interval that played ("C up to G is a perfect fifth").
-   Expert levels (teens and adults): name the interval, then the kind of chord. */
+   Expert levels (teens and adults): name the interval, then the kind of chord: triads, seventh
+   chords, then altered dominants. Each level starts on one root (C), so the chords are compared
+   like for like, then moves to other roots. Every answer names the chord and its notes, and a
+   wrong answer says how the chord you chose is different. */
 (function () {
   'use strict';
   var MG = window.MG, $ = MG.$, el = MG.el, T = MG.theory;
@@ -16,9 +19,12 @@
     same: { low: 1, high: 3, same: 0.25 },
     tiny: { low: 1, high: 2, same: 0.3 },
     intervals: { kind: 'interval', pool: [3, 4, 5, 7, 9, 12] },
-    triads: { kind: 'chord', pool: ['major', 'minor', 'dim', 'aug'] },
-    sevenths: { kind: 'chord', pool: ['maj7', 'dom7', 'min7', 'half'] }
+    triads: { kind: 'chord', pool: ['major', 'minor', 'dim', 'aug', 'sus2', 'sus4'] },
+    sevenths: { kind: 'chord', pool: ['dom7', 'maj7', 'min7', 'half', 'dim7', 'minmaj7', 'augmaj7'] },
+    altered: { kind: 'chord', pool: ['dom7b5', 'dom7s5', 'flat9', 'sharp9'] }
   };
+  // The first rounds of a level stay on this root; the rest move to other roots.
+  var SAME_ROOT = 5;
   var PADS = {
     higher: { x: 72, y: 24, text: 'Higher ⬆' },
     same: { x: 74, y: 54, text: 'Same ➡' },
@@ -29,19 +35,21 @@
   var HOME = { x: 20, y: 56 };
   var ROOTS = ['C', 'D', 'E♭', 'E', 'F', 'G', 'A', 'B♭'];
   var SHORT = { 3: 'Minor 3rd', 4: 'Major 3rd', 5: 'Perfect 4th', 7: 'Perfect 5th', 9: 'Major 6th', 12: 'Octave',
-    major: 'Major', minor: 'Minor', dim: 'Diminished', aug: 'Augmented', maj7: 'Major 7', dom7: 'Dominant 7', min7: 'Minor 7', half: 'Half-dim. 7' };
+    major: 'Major', minor: 'Minor', dim: 'Diminished', aug: 'Augmented', sus2: 'Sus 2', sus4: 'Sus 4',
+    maj7: 'Major 7', dom7: 'Dominant 7', min7: 'Minor 7', half: 'Half-dim. 7', dim7: 'Diminished 7', minmaj7: 'Minor-major 7', augmaj7: 'Aug. major 7',
+    dom7b5: '7♭5', dom7s5: '7♯5', flat9: '7♭9', sharp9: '7♯9' };
 
   function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 
   /* Returns { first, second, answer } with midi notes and 'higher', 'lower' or 'same';
      on Expert levels { notes, answer, choices, root, kind }. */
-  function makeRound(levelId) {
+  function makeRound(levelId, n) {
     var L = LEVELS[levelId];
     if (L.kind) {
       var answer = MG.pick(L.pool);
       var others = MG.shuffle(L.pool.filter(function (x) { return x !== answer; })).slice(0, 3);
       var choices = [answer].concat(others).sort(function (a, b) { return L.pool.indexOf(a) - L.pool.indexOf(b); });
-      var root = MG.pick(ROOTS), base = 57 + ((T.pc(root) - 9 + 12) % 12); // from A3 up to G♯4
+      var root = (n || 0) < SAME_ROOT ? 'C' : MG.pick(ROOTS), base = 57 + ((T.pc(root) - 9 + 12) % 12); // from A3 up to G♯4
       var notes = L.kind === 'interval' ? [base, base + answer] : T.CHORDS[answer].steps.map(function (s) { return base + s[0]; });
       return { kind: L.kind, root: root, notes: notes, answer: String(answer), choices: choices.map(String) };
     }
@@ -52,14 +60,26 @@
     if (second < 52 || second > 86) { dir = -dir; second = first + dir * size; }
     return { first: first, second: second, answer: size === 0 ? 'same' : dir > 0 ? 'higher' : 'lower' };
   }
+  /* After a wrong answer: what the chosen interval or chord would have been, and how it differs. */
+  function difference(r, chosen) {
+    if (r.kind === 'interval') {
+      var a = +r.answer, b = +chosen;
+      return 'You chose ' + (b === 12 ? 'an' : 'a') + ' ' + T.interval(b).name + ', ' + Math.abs(b - a) + ' semitone' + (Math.abs(b - a) === 1 ? '' : 's') + (b > a ? ' wider.' : ' narrower.');
+    }
+    if (r.kind === 'chord') return 'You chose ' + T.chordSymbol(r.root, chosen) + ': ' + T.chordNotes(r.root, chosen).join(', ') + '. ' + T.compare(r.root, r.answer, chosen);
+    return '';
+  }
   /* What played, in words: "C up to G is a perfect fifth." or "That was C minor: C, E♭, G." */
   function describe(r) {
     if (r.kind === 'interval') return T.describe(r.notes[0], r.notes[1]);
-    if (r.kind === 'chord') return 'That was ' + T.chordName(r.root, r.answer) + ': ' + T.chordNotes(r.root, r.answer).join(', ') + '.';
+    if (r.kind === 'chord') {
+      var alt = T.altered(r.root, r.answer);
+      return 'That was ' + T.chordSymbol(r.root, r.answer) + ', ' + T.chordName(r.root, r.answer) + ': ' + T.chordNotes(r.root, r.answer).join(', ') + '.' + (alt ? ' ' + alt : '');
+    }
     return T.describe(r.first, r.second);
   }
   function starsFor(right) { return right >= 9 ? 3 : right >= 7 ? 2 : right >= 5 ? 1 : 0; }
-  MG.frog = { LEVELS: LEVELS, makeRound: makeRound, describe: describe, starsFor: starsFor, ROUNDS: ROUNDS, current: function () { return round; } };
+  MG.frog = { LEVELS: LEVELS, makeRound: makeRound, describe: describe, difference: difference, SAME_ROOT: SAME_ROOT, starsFor: starsFor, ROUNDS: ROUNDS, current: function () { return round; } };
 
   var level = null, round = null, played = 0, right = 0, piano = null;
 
@@ -135,7 +155,8 @@
   }
 
   function newRound() {
-    round = makeRound(level.id);
+    round = makeRound(level.id, played);
+    $('#compare').hidden = true;
     var frog = $('#frog');
     frog.className = 'frog big-emoji';
     frog.style.transition = 'none';
@@ -178,9 +199,15 @@
         pad.classList.add('is-wrong');
         $('#pads [data-answer="' + round.answer + '"]').classList.add('is-glow');
         MG.audio.noise(900, 0.7, 0, 0.5, 1.2);
-        MG.say('Splash! ' + what + ' Listen again.', 'bad');
+        MG.say('Splash! ' + what + (r.kind ? ' ' + difference(r, kind) : ' Listen again.'), 'bad');
         MG.arcade.later(function () { if (round === r) listen(); }, 900);
         $('#next').hidden = false;
+        // Hear the right answer, then the one you chose, on the same root.
+        if (r.kind) {
+          compareWith = kind;
+          $('#compare').hidden = false;
+          $('#compare').textContent = '🔀 Compare with ' + SHORT[kind];
+        }
       }
       stats();
     }, 560);
@@ -198,6 +225,21 @@
     } else newRound();
   }
 
+  var compareWith = null;
+  /* The chord or interval that played, then the one the player chose. */
+  $('#compare').addEventListener('click', function () {
+    if (!round || !compareWith) return;
+    var r = round, other = { kind: r.kind, root: r.root, notes: null };
+    var base = r.notes[0];
+    other.notes = r.kind === 'interval' ? [base, base + Number(compareWith)] : T.CHORDS[compareWith].steps.map(function (s) { return base + s[0]; });
+    MG.audio.stopAll();
+    var secs = sound(r);
+    var ctx = MG.audio.context();
+    if (!ctx) return;
+    MG.arcade.later(function () { if (round === r) sound(other); }, Math.round((secs + 1.6) * 1000));
+    MG.say('First ' + (r.kind === 'interval' ? T.interval(+r.answer).name : T.chordSymbol(r.root, r.answer)) + ', the right answer. Then ' +
+      (r.kind === 'interval' ? T.interval(+compareWith).name : T.chordSymbol(r.root, compareWith)) + ', your answer.');
+  });
   $('#again').addEventListener('click', listen);
   $('#next').addEventListener('click', next);
 
@@ -211,8 +253,9 @@
       { id: 'same', name: 'Tiny steps', about: 'Very close notes, and sometimes the same note' },
       { id: 'tiny', name: 'Tiniest steps', about: 'The closest notes of all. Super ears!' },
       { id: 'intervals', name: 'Name the interval', about: 'Thirds, fourths, fifths, sixths and the octave' },
-      { id: 'triads', name: 'Chord types', about: 'Major, minor, diminished or augmented?' },
-      { id: 'sevenths', name: 'Seventh chords', about: 'Major 7, dominant 7, minor 7 or half-diminished?' }
+      { id: 'triads', name: 'Chord types', about: 'Major, minor, diminished, augmented, sus2 or sus4?' },
+      { id: 'sevenths', name: 'Seventh chords', about: 'Seven kinds of four-note chord, from dominant 7 to augmented-major 7' },
+      { id: 'altered', name: 'Altered dominants', about: 'C7♭5, C7♯5, C7♭9 and C7♯9: which note was raised or lowered?' }
     ].filter(function (l) { return MG.difficulty.tierOf('frog', l.id); }),
     start: function (which) {
       level = which;

@@ -775,3 +775,90 @@ a.total:hover, a.total:focus-visible { transform: translateY(-2px) rotate(-2deg)
   #grown .path { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .point-hand, .is-folded .fold-btn, .is-folded .peek-badge { animation: none !important; } }
+
+/* ---------- Easy-reading letters and colour-blind colours (the grown-ups corner) ---------- */
+/* Plain letters with more space between them, easier for early and dyslexic readers. */
+html.read-easy { --display: Verdana, Tahoma, "Segoe UI", sans-serif; --body: Verdana, Tahoma, "Segoe UI", sans-serif; }
+html.read-easy body { letter-spacing: .02em; word-spacing: .12em; line-height: 1.6; }
+html.read-easy h1, html.read-easy h2, html.read-easy h3 { letter-spacing: .01em; }
+/* Right is blue and wrong is orange, which every kind of colour vision can tell apart.
+   The ✓ and ✕ marks stay, so colour is never the only clue. */
+html.cb-safe { --mint: #56b4e9; --good: #0072b2; --bad: #d55e00; }
+html.cb-safe .feedback.is-good { background: #d6ebff; color: #003a66; }
+html.cb-safe .feedback.is-bad { background: #ffe2c2; color: #7a3300; }
+html.cb-safe .pick.is-right, html.cb-safe .choice.is-right, html.cb-safe .tile.is-right, html.cb-safe .key-pick.is-right,
+html.cb-safe .pkey.is-right, html.cb-safe .road-stop.is-right, html.cb-safe .choose.is-right { background: #d6ebff; box-shadow: 0 5px 0 var(--ink), 0 0 0 5px #56b4e9; }
+html.cb-safe .pick.is-wrong, html.cb-safe .choice.is-wrong, html.cb-safe .tile.is-wrong, html.cb-safe .key-pick.is-wrong,
+html.cb-safe .pkey.is-wrong, html.cb-safe .road-stop.is-wrong, html.cb-safe .choose.is-wrong, html.cb-safe .card.is-wrong .face { background: #ffd2a6; }
+html.cb-safe .score .is-hit * { fill: #0072b2; stroke: #0072b2; }
+html.cb-safe .score .is-miss * { fill: #d55e00; stroke: #d55e00; }
+html.cb-safe .recap .is-right .recap-mark { color: #0072b2; }
+html.cb-safe .recap .is-wrong .recap-mark { color: #d55e00; }
+
+/* ---------- My week: days played, the streak and the challenge (me.js) ---------- */
+.my-week { margin-top: 26px; }
+.week-card { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "streak days" "challenge challenge" "certs certs"; align-items: center; gap: 14px 20px;
+  padding: 16px 20px; border: var(--edge); border-radius: var(--r); background: #fff; box-shadow: var(--lift); }
+.streak { grid-area: streak; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; margin: 0; font: 700 1.1rem/1.2 var(--display); }
+.streak small { grid-column: 2; color: var(--ink-2); font: 600 .85rem var(--body); }
+.streak-fire { grid-row: span 2; font-size: 2rem; line-height: 1; animation: fire-flicker 1.6s ease-in-out infinite; }
+.streak-fire.is-cold { filter: grayscale(1); opacity: .45; animation: none; }
+@keyframes fire-flicker { 50% { transform: scale(1.12) rotate(-4deg); } }
+.week-days { grid-area: days; display: flex; justify-content: flex-end; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.week-days li { display: grid; justify-items: center; gap: 2px; }
+.week-days li span { display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid var(--ink); border-radius: 50%; background: var(--card-2); font-size: 1rem; }
+.week-days li.is-played span { background: #fff2a8; }
+.week-days li.is-today span { box-shadow: 0 0 0 4px var(--sun); }
+.week-days li.is-future span { border-style: dashed; opacity: .5; }
+.week-days small { font: 700 .75rem var(--display); color: var(--ink-2); }
+.challenge { grid-area: challenge; display: flex; align-items: center; gap: 14px; padding: 10px 14px; border: 3px dashed var(--ink); border-radius: 18px; background: #fff7d6; }
+.challenge.is-done { border-style: solid; background: #fff2a8; }
+.challenge-face { font-size: 2.2rem; line-height: 1; }
+.challenge-copy { display: grid; flex: 1; gap: 2px; }
+.challenge-copy small { color: var(--ink-2); font: 700 .8rem var(--body); text-transform: uppercase; letter-spacing: .04em; }
+.challenge-copy b { font: 700 1.05rem var(--display); }
+.challenge-bar { display: block; height: 12px; margin-top: 4px; overflow: hidden; border: 2px solid var(--ink); border-radius: 99px; background: #fff; }
+.challenge-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--sun), var(--coral)); transition: width .4s; }
+.challenge .challenge-count { text-transform: none; letter-spacing: 0; justify-self: end; }
+.cert-link { grid-area: certs; justify-self: center; }
+.cert-count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: 6px; padding: 0 6px; border-radius: 99px; background: var(--sun); color: var(--ink); font-size: .85rem; }
+@media (max-width: 560px) {
+  .week-card { grid-template-columns: 1fr; grid-template-areas: "streak" "days" "challenge" "certs"; padding: 14px; }
+  .week-days { justify-content: space-between; }
+  .week-days li span { width: 32px; height: 32px; }
+}
+
+/* ---------- The avatar ---------- */
+.avatar-btn { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.avatar { position: relative; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 3px 0 var(--ink); }
+.avatar.is-small { width: 46px; height: 46px; }
+.avatar.is-big { width: 150px; height: 150px; border-width: 5px; box-shadow: 0 6px 0 var(--ink); }
+.av-who { font-size: 1.7rem; line-height: 1; }
+.avatar.is-big .av-who { font-size: 5.2rem; }
+.av-hat { position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-8deg); font-size: 1.3rem; line-height: 1; }
+.avatar.is-big .av-hat { top: -38px; font-size: 3.6rem; }
+.av-inst { position: absolute; right: -8px; bottom: -6px; font-size: 1.1rem; line-height: 1; }
+.avatar.is-big .av-inst { right: -22px; bottom: -14px; font-size: 3rem; }
+#dress { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: clamp(20px, 4vw, 30px); border: var(--edge); border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 10px 0 var(--ink); }
+#dress::backdrop { background: rgb(43 26 79 / .6); }
+#dress .close { position: absolute; top: 12px; right: 12px; width: 46px; min-width: 46px; padding: 0; }
+#dress h2 { margin: 0 52px 6px 0; }
+#dress h3 { margin: 14px 0 6px; font-size: 1rem; }
+#dress .note { margin: 6px 0 0; color: var(--ink-2); text-align: center; }
+.dress-preview { display: grid; place-items: center; padding: 40px 0 18px; }
+.dress-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.dress-item { position: relative; display: grid; place-items: center; width: 54px; height: 54px; padding: 0; border: 3px solid var(--ink); border-radius: 16px; background: var(--card-2); font-size: 1.7rem; cursor: pointer; }
+.dress-item[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--sun); background: #fff2a8; }
+.dress-item.is-locked { cursor: default; opacity: .55; filter: grayscale(.8); }
+.dress-item.is-locked:not([data-part="bg"]) { font-size: 1.2rem; }
+.dress-lock { position: absolute; right: -6px; bottom: -8px; padding: 1px 4px; border-radius: 8px; background: var(--ink); color: #fff; font: 700 .62rem var(--display); }
+.age-adults .avatar-btn { display: none; }
+.age-teens .week-card, .age-teens .challenge { background: #1c1538; color: #f3edff; }
+.age-teens .week-days li span { background: #2a2050; }
+.age-teens .week-days li.is-played span { background: #5b3fb0; }
+/* Small phones: the avatar and the sticker counter need the room of the page links. */
+@media (max-width: 480px) {
+  .hub .bar nav a[href="#games"], .hub .bar nav a[href="#stickers"] { display: none; }
+  .avatar-btn { width: 46px; height: 46px; }
+  .avatar.is-small { width: 42px; height: 42px; }
+}

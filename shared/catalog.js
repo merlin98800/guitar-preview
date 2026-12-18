@@ -34,6 +34,14 @@
       about: 'Hop like the bunny or glide like the snail!', levels: ['sort', 'copy', 'stomp', 'copy4', 'mixed', 'copy6'] },
     { id: 'painter', color: 'ocean', group: 'fun', name: 'Melody Painter', href: 'painter/index.html', skills: ['ear', 'notes'],
       about: 'Draw a line and hear it sing!', levels: ['paint', 'updown', 'shapes', 'steps', 'draw', 'master'] },
+    { id: 'sing', color: 'berry', group: 'fun', name: 'Sing it Back', href: 'sing/index.html', skills: ['ear'],
+      about: 'The bird sings. Sing it back into the microphone!', levels: ['match', 'two', 'slide', 'three', 'tight', 'song'] },
+    { id: 'reader', color: 'sun', group: 'fun', name: 'Read and Tap', href: 'reader/index.html', skills: ['rhythm', 'reading'],
+      about: 'Read the rhythm, then tap it on the drum!', levels: ['quarters', 'halves', 'eighths', 'two', 'dotted', 'sync'] },
+    { id: 'journey', color: 'ocean', group: 'fun', name: 'Chord Journey', href: 'journey/index.html', skills: ['chords', 'ear'],
+      about: 'Chord I is home. Where do the chords travel?', levels: ['home', 'middle', 'build', 'minor', 'famous', 'keys', 'borrowed'] },
+    { id: 'keys', color: 'grape', group: 'fun', name: 'Sharps and Flats', href: 'keys/index.html', skills: ['notes', 'reading'],
+      about: 'Sharps, flats, key signatures and the circle of fifths.', levels: ['sharp', 'black', 'count', 'which', 'order', 'circle', 'relative', 'all'] },
 
     // Guitar games, on the 3D guitar
     { id: 'chords', color: 'coral', group: 'guitar', name: 'Chord Builder', href: 'guitar.html#chords', skills: ['chords'],
@@ -60,7 +68,9 @@
     { id: 'safari', color: 'mint', group: 'music', name: 'Music Sign Safari', href: 'safari/index.html', skills: ['reading'],
       about: 'Find the music signs hiding in the jungle!', levels: ['loud-soft', 'grow', 'long-short', 'hear', 'speed', 'clefs'] },
     { id: 'passport', color: 'sun', group: 'music', name: 'Music Passport', href: 'passport/index.html', skills: ['instruments'],
-      about: 'Fly around the world and hear its instruments!', levels: ['tour1', 'tour2', 'which', 'where', 'how', 'world'] }
+      about: 'Fly around the world and hear its instruments!', levels: ['tour1', 'tour2', 'which', 'where', 'how', 'world'] },
+    { id: 'loops', color: 'grape', group: 'music', name: 'Loop Station', href: 'loops/index.html', skills: ['songs', 'rhythm'],
+      about: 'Record loops and stack them into a song!', levels: ['beat', 'bass', 'melody', 'copy', 'build', 'four'] }
   ];
 
   /* Each game's levels, two for each difficulty. All of them make one path, Level 1 to 6:
@@ -99,7 +109,12 @@
     painter: { easy: ['paint', 'updown'], medium: ['shapes', 'steps'], hard: ['draw', 'master'] },
     train: { easy: ['two', 'three'], medium: ['four', 'rondo'], hard: ['song', 'variation'] },
     safari: { easy: ['loud-soft', 'grow'], medium: ['long-short', 'hear'], hard: ['speed', 'clefs'] },
-    passport: { easy: ['tour1', 'tour2'], medium: ['which', 'where'], hard: ['how', 'world'] }
+    passport: { easy: ['tour1', 'tour2'], medium: ['which', 'where'], hard: ['how', 'world'] },
+    sing: { easy: ['match', 'two'], medium: ['slide', 'three'], hard: ['tight', 'song'] },
+    reader: { easy: ['quarters', 'halves'], medium: ['eighths', 'two'], hard: ['dotted', 'sync'] },
+    journey: { easy: ['home', 'middle'], medium: ['build', 'minor'], hard: ['famous', 'keys'], expert: ['borrowed'] },
+    keys: { easy: ['sharp', 'black'], medium: ['count', 'which'], hard: ['order', 'circle'], expert: ['relative', 'all'] },
+    loops: { easy: ['beat', 'bass'], medium: ['melody', 'copy'], hard: ['build', 'four'] }
   };
 
   var RANK = { easy: 0, medium: 1, hard: 2, expert: 3 };
@@ -268,7 +283,11 @@
       { id: 'rests', title: 'Rests: playing silence', practice: [['balloons', 'sneaky'], ['snake', 'rests']],
         text: 'A rest is a beat of silence. The pulse goes on, but you do not play. Count rests in your head just like notes.' },
       { id: 'meter', title: 'Time signatures', practice: [['dino', 'waltz'], ['snake', 'waltz'], ['snake', 'six-eight'], ['snake', 'twelve-eight']],
-        text: 'The top number of a time signature is how many counts a bar has; the bottom number is the note that gets one count. 3/4 is a waltz. In 6/8 and 12/8 the eighth notes are felt in groups of three.' }
+        text: 'The top number of a time signature is how many counts a bar has; the bottom number is the note that gets one count. 3/4 is a waltz. In 6/8 and 12/8 the eighth notes are felt in groups of three.' },
+      { id: 'read-rhythm', title: 'Reading rhythms', practice: [['reader', 'quarters'], ['reader', 'eighths'], ['reader', 'dotted'], ['reader', 'sync']],
+        text: 'Say the rhythm before you play it: ta for a quarter note, ti-ti for two eighths, ta-a for a half note. A dot makes a note half as long again, and syncopation puts the accent between the beats.' },
+      { id: 'articulation', title: 'Short and smooth notes', practice: [['bunny', 'sort'], ['bunny', 'mixed']],
+        text: 'Staccato notes (a dot above the note) are short and bouncy. Legato notes (a curved line) are smooth and joined. An accent (>) means play that note louder.' }
     ] },
     { id: 'chords', title: 'Chords', lessons: [
       { id: 'triads', title: 'How a chord is built', practice: [['chef', 'major']],
@@ -286,7 +305,11 @@
       { id: 'qualities', title: 'Chord qualities', practice: [['frog', 'triads'], ['chef', 'colours']],
         text: 'Two minor thirds make a diminished chord, tense and dark. Two major thirds make an augmented chord, dreamy and unsettled. Sus chords swap the third for a second or a fourth, so they sound open, neither major nor minor.' },
       { id: 'by-ear', title: 'Melodies by ear', practice: [['echo', 'gentle'], ['parrot', 'six']],
-        text: 'Copying short tunes trains your memory and your ear together. Sing the tune quietly first, then find it on the strings.' }
+        text: 'Copying short tunes trains your memory and your ear together. Sing the tune quietly first, then find it on the strings.' },
+      { id: 'singing', title: 'Singing in tune', practice: [['sing', 'match'], ['sing', 'three'], ['sing', 'tight']],
+        text: 'Singing a note before you play it is the fastest way to a good ear. Hum softly first, listen for the note to lock in, then hold it steady.' },
+      { id: 'contour', title: 'The shape of a melody', practice: [['painter', 'steps'], ['painter', 'draw']],
+        text: 'Melodies move up and down by steps (next-door notes) and leaps (bigger jumps). Drawing the shape of a tune helps you remember it and write it down.' }
     ] },
     { id: 'harmony', title: 'Harmony', lessons: [
       { id: 'sevenths', title: 'Seventh chords', practice: [['chef', 'sevenths'], ['frog', 'sevenths']],
@@ -294,19 +317,31 @@
       { id: 'extended', title: 'Ninths, elevenths and thirteenths', practice: [['chef', 'ninths'], ['chef', 'extended']],
         text: 'Keep stacking thirds above a seventh chord and you reach the ninth, the eleventh and the thirteenth. In a thirteenth chord the eleventh is usually left out, because it clashes with the third.' },
       { id: 'altered', title: 'Altered dominants', practice: [['frog', 'altered'], ['chef', 'altered']],
-        text: 'An altered dominant bends the fifth or the ninth of a dominant seventh by a semitone: 7♭5, 7♯5, 7♭9 and 7♯9. In C7♯9 the raised ninth is D♯, which clashes with the E for a bluesy bite.' }
+        text: 'An altered dominant bends the fifth or the ninth of a dominant seventh by a semitone: 7♭5, 7♯5, 7♭9 and 7♯9. In C7♯9 the raised ninth is D♯, which clashes with the E for a bluesy bite.' },
+      { id: 'progressions', title: 'Chord progressions', practice: [['journey', 'build'], ['journey', 'minor'], ['journey', 'famous']],
+        text: 'Roman numerals name chords by their place in the key, so a progression works in every key. I is home, IV moves away gently and V pulls back home. I–V–vi–IV is in hundreds of pop songs.' },
+      { id: 'borrowed', title: 'Borrowed chords', practice: [['journey', 'borrowed']],
+        text: 'A borrowed chord comes from the minor key with the same home note. In C major, B♭ (♭VII) gives a rock sound and F minor (iv) a bittersweet one.' }
     ] },
     { id: 'scales', title: 'Scales and modes', lessons: [
       { id: 'scales', title: 'Major and minor scales', practice: [['mood', 'scales'], ['mood', 'harmonic']],
         text: 'The major scale goes whole, whole, half, whole, whole, whole, half. The natural minor lowers the third, sixth and seventh. The harmonic minor raises the seventh again (F, G♯, A in A minor), for a strong pull home.' },
       { id: 'modes', title: 'Modes', practice: [['mood', 'modes']],
-        text: 'A mode uses the notes of a scale from a different starting note. Dorian is a minor scale with a bright, major sixth: the sound of many funk and folk songs.' }
+        text: 'A mode uses the notes of a scale from a different starting note. Dorian is a minor scale with a bright, major sixth: the sound of many funk and folk songs.' },
+      { id: 'keys', title: 'Key signatures and the circle of fifths', practice: [['keys', 'which'], ['keys', 'order'], ['keys', 'circle'], ['keys', 'relative']],
+        text: 'The sharps always come in the order F C G D A E B, and the flats in the reverse order. Each step clockwise round the circle of fifths adds one sharp. Every major key shares its key signature with a relative minor, three semitones lower.' }
     ] },
     { id: 'reading', title: 'Reading and writing music', lessons: [
       { id: 'reading', title: 'Reading notes', practice: [['owl', 'low'], ['comets', 'read']],
         text: 'Guitar music is written on the treble staff, one octave higher than it sounds. Learn the lines (E G B D F) and the spaces (F A C E).' },
+      { id: 'signs', title: 'Music signs', practice: [['safari', 'loud-soft'], ['safari', 'long-short'], ['safari', 'speed'], ['safari', 'clefs']],
+        text: 'Dynamics tell you how loud to play: p is soft, f is loud, and the hairpins mean getting louder or softer. A fermata holds a note, and repeat signs send you back to play a part again.' },
+      { id: 'form', title: 'Song form', practice: [['train', 'rondo'], ['train', 'song'], ['train', 'variation']],
+        text: 'Songs are built from parts. Label the first part A, and every new tune with the next letter. A rondo goes A B A C A; a pop song swaps verses and choruses.' },
       { id: 'songwriting', title: 'Write your own song', practice: [['compose', 'guitar']],
-        text: 'A melody that moves mostly by step, with a few leaps, is easy to sing. Start and end on the home note, and repeat your best idea.' }
+        text: 'A melody that moves mostly by step, with a few leaps, is easy to sing. Start and end on the home note, and repeat your best idea.' },
+      { id: 'layers', title: 'Building a song in layers', practice: [['loops', 'build'], ['loops', 'four']],
+        text: 'Producers build a track one layer at a time: drums first for the groove, then the bass, then chords and a melody on top. Leave some space: not every layer has to play all the time.' }
     ] }
   ];
   MG.course = {
@@ -399,6 +434,137 @@
       MG.store.set('last', '');
     }
   };
+  /* ---------- Days played, the streak and the weekly challenge ---------- */
+  /* Every finished level is written down by day, so the main page can show the days played this
+     week, how many days in a row, and the challenge of the week. Saved with the stars. */
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function dayId(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function weekStart(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+    x.setDate(x.getDate() - (x.getDay() + 6) % 7);
+    return x;
+  }
+  var CHALLENGES = [
+    { id: 'rhythm', skill: 'rhythm', need: 6, text: 'Win 6 stars in rhythm games', face: '🥁' },
+    { id: 'games', kind: 'games', need: 4, text: 'Play 4 different games', face: '🎮' },
+    { id: 'ear', skill: 'ear', need: 6, text: 'Win 6 stars in ear training games', face: '👂' },
+    { id: 'days', kind: 'days', need: 3, text: 'Play on 3 different days', face: '📅' },
+    { id: 'chords', skill: 'chords', need: 5, text: 'Win 5 stars in chord games', face: '🎸' },
+    { id: 'shiny', kind: 'shiny', need: 2, text: 'Win 3 stars in a level twice', face: '✨' },
+    { id: 'notes', skill: 'notes', need: 6, text: 'Win 6 stars in note games', face: '🎵' },
+    { id: 'reading', skill: 'reading', need: 5, text: 'Win 5 stars in music reading games', face: '📖' }
+  ];
+  MG.activity = {
+    today: function () { return dayId(new Date()); },
+    dayId: dayId,
+    /* { '2026-12-18': levels finished that day } */
+    days: function () { var d = MG.store.get('days', {}); return d && typeof d === 'object' ? d : {}; },
+    /* This week: { id (its Monday), stars: { skill: stars won }, games: [ids], shiny } */
+    week: function () {
+      var id = dayId(weekStart(new Date())), w = MG.store.get('week', null);
+      return w && w.id === id ? w : { id: id, stars: {}, games: [], shiny: 0 };
+    },
+    log: function (game, level, stars) {
+      var days = MG.activity.days(), today = dayId(new Date()), keep = {};
+      days[today] = (days[today] || 0) + 1;
+      // Only the last ten weeks are kept.
+      var oldest = new Date();
+      oldest.setDate(oldest.getDate() - 70);
+      Object.keys(days).forEach(function (k) { if (k >= dayId(oldest)) keep[k] = days[k]; });
+      MG.store.set('days', keep);
+      var w = MG.activity.week(), info = MG.ALL_GAMES.filter(function (g) { return g.id === game; })[0];
+      if (w.games.indexOf(game) < 0) w.games.push(game);
+      if (stars === 3) w.shiny++;
+      if (info && stars > 0) info.skills.forEach(function (k) { w.stars[k] = (w.stars[k] || 0) + stars; });
+      MG.store.set('week', w);
+    },
+    /* Days in a row up to today (or up to yesterday, if today has no game yet). */
+    streak: function () {
+      var days = MG.activity.days(), d = new Date(), n = 0;
+      if (!days[dayId(d)]) d.setDate(d.getDate() - 1);
+      while (days[dayId(d)]) { n++; d.setDate(d.getDate() - 1); }
+      return n;
+    },
+    /* Monday to Sunday of this week: [{ id, label, played, today, future }] */
+    thisWeek: function () {
+      var days = MG.activity.days(), start = weekStart(new Date()), today = dayId(new Date()), out = [];
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(start);
+        d.setDate(start.getDate() + i);
+        var id = dayId(d);
+        out.push({ id: id, label: 'MTWTFSS'[i], name: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i], played: !!days[id], today: id === today, future: id > today });
+      }
+      return out;
+    },
+    /* The challenge of this week, the same for everyone, from the skills this player can practise. */
+    challenge: function () {
+      var can = CHALLENGES.filter(function (c) { return !c.skill || MG.GAMES.some(function (g) { return g.skills.indexOf(c.skill) >= 0; }); });
+      var weeks = Math.floor(weekStart(new Date()).getTime() / (7 * 864e5));
+      var c = can[((weeks % can.length) + can.length) % can.length], w = MG.activity.week();
+      var got = c.skill ? w.stars[c.skill] || 0 : c.kind === 'games' ? w.games.length : c.kind === 'shiny' ? w.shiny
+        : MG.activity.thisWeek().filter(function (d) { return d.played; }).length;
+      return { id: c.id, text: c.text, face: c.face, need: c.need, got: Math.min(got, c.need), done: got >= c.need, week: w.id };
+    },
+    CHALLENGES: CHALLENGES
+  };
+  var saveStars = MG.progress.save;
+  MG.progress.save = function (game, level, stars) {
+    var best = saveStars(game, level, stars);
+    MG.activity.log(game, level, stars);
+    return best;
+  };
+
+  /* ---------- Music badges ---------- */
+  /* Stickers climb a ladder of music badges: the main page, the avatar and the certificates use them. */
+  var RANKS = [
+    { at: 0, face: '🌱', name: 'Music Seed' },
+    { at: 1, face: '🌿', name: 'Music Sprout' },
+    { at: 5, face: '🎵', name: 'Little Musician' },
+    { at: 12, face: '🥁', name: 'Rhythm Buddy' },
+    { at: 25, face: '🎸', name: 'Junior Rocker' },
+    { at: 45, face: '🎤', name: 'Music Star' },
+    { at: 70, face: '🏅', name: 'Super Star' },
+    { at: 100, face: '👑', name: 'Music Legend' }
+  ];
+  MG.ranks = {
+    list: RANKS,
+    of: function (n) { var r = RANKS[0]; RANKS.forEach(function (x) { if (n >= x.at) r = x; }); return r; },
+    /* Stickers won: levels with at least one star. */
+    stickers: function () { var n = 0; MG.GAMES.forEach(function (g) { g.levels.forEach(function (l) { if (MG.progress.stars(g.id, l) > 0) n++; }); }); return n; }
+  };
+
+  /* ---------- Certificates ---------- */
+  /* One for each music badge, and a champion certificate for each skill once half of its
+     levels have a sticker. They are printed from certificate.html. */
+  MG.certificates = function () {
+    var got = 0, bySkill = {};
+    MG.GAMES.forEach(function (g) {
+      g.levels.forEach(function (l) {
+        var on = MG.progress.stars(g.id, l) > 0;
+        if (on) got++;
+        g.skills.forEach(function (k) {
+          var s = bySkill[k] = bySkill[k] || { levels: 0, got: 0 };
+          s.levels++;
+          if (on) s.got++;
+        });
+      });
+    });
+    var out = [];
+    RANKS.slice(1).forEach(function (r) {
+      out.push({ id: 'badge-' + r.at, face: r.face, title: r.name, kind: 'badge', earned: got >= r.at,
+        why: 'for collecting ' + r.at + (r.at === 1 ? ' sticker' : ' stickers') + ' in the music games', need: r.at + (r.at === 1 ? ' sticker' : ' stickers'), got: got });
+    });
+    var FACES = { chords: '🎸', rhythm: '🥁', notes: '🎵', ear: '👂', instruments: '🎻', songs: '🎤', reading: '📖' };
+    MG.SKILLS.forEach(function (k) {
+      var s = bySkill[k[0]];
+      if (!s || k[0] === 'all') return;
+      var need = Math.ceil(s.levels / 2);
+      out.push({ id: 'skill-' + k[0], face: FACES[k[0]] || '⭐', title: k[1] + ' Champion', kind: 'skill', earned: s.got >= need,
+        why: 'for winning ' + need + ' levels in ' + k[1].toLowerCase() + ' games', need: need + ' ' + k[1].toLowerCase() + ' stickers', got: s.got });
+    });
+    return out;
+  };
+
   /* ---------- What this player may open ---------- */
   /* On the game server, the admin chooses each player's games (MG.user.games; null means all).
      The others are left out everywhere: the main page, the sticker book and the guitar page.

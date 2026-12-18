@@ -211,3 +211,18 @@
 .reset-box p { margin: 0 0 16px; color: var(--ink-2, #5b4b63); }
 .reset-row { display: grid; gap: 10px; }
 .reset-row .btn { width: 100%; justify-content: center; }
+
+/* ---------- Two players on one tablet (arcade.js) ---------- */
+.duo-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-top: 18px; }
+.duo-row small { color: var(--ink-2); font-weight: 700; }
+.duo-toggle[aria-pressed="true"] { background: #fff2a8; box-shadow: 0 0 0 4px var(--sun), 0 4px 0 var(--ink); }
+.duo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; max-width: 720px; margin: 0 auto 12px; padding: 8px 12px; border: var(--edge); border-radius: 18px; background: #fff; color: var(--ink); }
+.duo-player { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 3px solid transparent; border-radius: 99px; font: 700 1rem var(--display); opacity: .6; transition: opacity .2s, transform .2s; }
+.duo-player.is-turn { border-color: var(--ink); background: #fff2a8; opacity: 1; transform: scale(1.06); }
+.duo-player.is-scored b { animation: pop .5s; }
+.duo-face { font-size: 1.5rem; line-height: 1; }
+.duo-player b { min-width: 1.6em; padding: 0 6px; border-radius: 99px; background: var(--ink); color: #fff; text-align: center; }
+.duo-turn { flex-basis: 100%; text-align: center; font: 700 .95rem var(--display); color: var(--ink-2); }
+.duo-result { margin: 6px 0 0; font: 700 1.2rem var(--display); }
+.age-teens .duo-bar { background: #1c1538; color: #f3edff; border-color: var(--neon); }
+.age-teens .duo-player.is-turn { background: #5b3fb0; }

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sing it Back | Guitarlessonslb</title>
+<meta name="description" content="The bird sings a note. Sing it back into the microphone and keep the bird in the nest!">
+<meta name="theme-color" content="#5a2a7a">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/game.css">
+<link rel="stylesheet" href="../shared/kids.css">
+<link rel="stylesheet" href="../shared/discover.css">
+<link rel="stylesheet" href="../shared/ages.css">
+</head>
+<body class="game-sing">
+<header class="bar">
+  <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+  <button class="btn small" id="new" type="button" hidden title="Reset the game"><span aria-hidden="true">↺</span> Reset</button>
+  <div class="track"></div>
+  <div id="stats"></div>
+  <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
+</header>
+<main>
+<section class="wrap start" id="start-screen"></section>
+<section class="wrap" id="play" aria-label="Sing it Back" hidden>
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <div class="scene singer" id="singer">
+    <div class="bird" id="bird" aria-hidden="true">🐦</div>
+    <div class="sky-ladder" aria-hidden="true">
+      <div class="nest" id="nest">🪺</div>
+      <div class="voice" id="voice">🐤</div>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </div>
+  <div class="hold-bar" id="hold-bar" aria-hidden="true"><i></i></div>
+  <div class="play-dots sing-dots" id="sing-dots" aria-label="The notes to sing"></div>
+  <div class="mic-off" id="mic-off" hidden>
+    <p>🎤 This game listens to your voice. Nothing is recorded or sent anywhere.</p>
+    <button class="btn primary big" id="mic-on" type="button">🎤 Turn on the microphone</button>
+  </div>
+  <div class="play-row">
+    <button class="btn" id="again" type="button">🔊 Hear it again</button>
+    <button class="btn" id="help-me" type="button">🔁 Help me</button>
+  </div>
+</section>
+</main>
+
+<script src="../shared/audio.js"></script>
+<script src="../shared/synth.js"></script>
+<script src="../shared/listen.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="../shared/tutorials.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="../shared/arcade.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

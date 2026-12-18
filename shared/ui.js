@@ -308,6 +308,9 @@
   (function () {
     var root = document.documentElement;
     root.classList.add('age-' + MG.age);
+    // Settings from the grown-ups corner: plainer letters, and colours for colour-blind players.
+    root.classList.toggle('read-easy', MG.store.get('readEasy', false) === true);
+    root.classList.toggle('cb-safe', MG.store.get('cbSafe', false) === true);
     if (account && !account.canReset) root.classList.add('no-reset');
     if (account) root.classList.add('signed-in');
   })();

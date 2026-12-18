@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Certificates | Guitarlessonslb</title>
+<meta name="description" content="Certificates for music badges and skills won in the Guitarlessonslb music games, ready to print.">
+<meta name="theme-color" content="#4a1d4e">
+<link rel="icon" href="assets/logo-mark.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="shared/styles.css">
+<link rel="stylesheet" href="shared/game.css">
+<link rel="stylesheet" href="shared/ages.css">
+<link rel="stylesheet" href="shared/certificate.css">
+</head>
+<body class="cert-page">
+<header class="bar">
+  <a class="btn small" href="index.html"><span aria-hidden="true">‹</span> All games</a>
+  <a class="brand" href="index.html" aria-label="Guitarlessonslb games"><img src="assets/logo-mark.png" alt="" width="21" height="46"><span>Certificates</span></a>
+</header>
+<main class="wrap">
+  <section class="cert-top">
+    <h1>📜 My certificates</h1>
+    <p class="lead">Win stickers in the games to earn certificates. Tap one you have earned to see it big, then print it!</p>
+    <label class="cert-name-row" for="cert-name">Name on the certificates <input id="cert-name" type="text" maxlength="40" autocomplete="off" placeholder="Your name"></label>
+  </section>
+  <ul class="cert-list" id="cert-list"></ul>
+</main>
+<!-- The certificate to print: only this is printed. -->
+<dialog id="cert-view" aria-labelledby="cert-title"></dialog>
+<footer class="foot"><div class="wrap"><p>Certificates use the stickers saved for this player.</p><a href="index.html">All games</a></div></footer>
+<script>window.MG = { base: "" };</script>
+<script src="shared/audio.js"></script>
+<script src="shared/ui.js"></script>
+<script src="shared/catalog.js"></script>
+<script src="shared/certificate.js"></script>
+</body>
+</html>

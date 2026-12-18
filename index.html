@@ -25,6 +25,8 @@
   <nav aria-label="On this page"><a href="course.html" id="nav-course" hidden>Course</a><a href="#games">Games</a><a href="#stickers">Stickers</a></nav>
   <!-- Reading the games aloud when pointed at, for children who cannot read yet. Off until pressed. -->
   <button class="say-btn" id="say-names" type="button" aria-pressed="false" title="Read to me"><span aria-hidden="true">🦻</span><span class="say-word">Read to me</span></button>
+  <!-- The player's little musician: tap to dress it up. -->
+  <button class="avatar-btn" id="avatar-btn" type="button" aria-label="Dress up my musician" data-say="Dress up!" hidden></button>
   <a class="total" id="total" href="#stickers"></a>
 </header>
 <main>
@@ -125,6 +127,16 @@
     </section>
   </section>
 
+  <!-- This week: the days played, the days in a row and the challenge of the week. -->
+  <section class="wrap my-week" id="my-week" aria-labelledby="week-title" hidden>
+    <h2 class="sr" id="week-title">My week</h2>
+    <div class="week-card">
+      <p class="streak" id="streak"></p>
+      <ol class="week-days" id="week-days" aria-label="Days played this week"></ol>
+      <div class="challenge" id="challenge"></div>
+      <a class="btn small cert-link" id="cert-link" href="certificate.html" data-say="My certificates.">📜 My certificates</a>
+    </div>
+  </section>
   <!-- One sticker for each level with a star; three stars make it shiny. Stickers climb the
        music badges. The book shows one game's page at a time, like a real book. It folds
        away to a single row with the badge, and opens with a tap. -->
@@ -171,6 +183,7 @@
 <dialog id="pick" aria-labelledby="pick-title"></dialog>
 <dialog id="grown" aria-labelledby="grown-title"></dialog>
 <dialog id="ages" aria-labelledby="ages-title"></dialog>
+<dialog id="dress" aria-labelledby="dress-title"></dialog>
 <script>window.MG = { base: "" };</script>
 <script src="shared/audio.js"></script>
 <script src="shared/ui.js"></script>
@@ -178,5 +191,6 @@
 <script src="shared/catalog.js"></script>
 <script src="shared/tutorials.js"></script>
 <script src="hub.js"></script>
+<script src="me.js"></script>
 </body>
 </html>

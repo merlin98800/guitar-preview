@@ -16,6 +16,37 @@
   /* What was played in this round, for the recap on the result: [{ text, good, replay }] */
   var heard = [];
 
+  /* ---------- Two players on one tablet ---------- */
+  /* Fox and Panda take turns: every answer (each sound in "What you heard") is one turn, and a
+     right answer scores a point. Games that play in rounds of questions can do this. */
+  var DUO_GAMES = ['frog', 'chef', 'mood', 'glass', 'garden', 'conductor', 'bunny', 'painter', 'train', 'safari', 'passport', 'sing', 'reader', 'journey', 'keys'];
+  var PLAYERS = [['🦊', 'Fox'], ['🐼', 'Panda']];
+  var duo = null; // while two are playing: { turn, score: [fox, panda] }
+  function duoCan() { return !!game && DUO_GAMES.indexOf(game.id) >= 0 && MG.age !== 'adults'; }
+  function duoOn() { return duoCan() && MG.store.get('duo', false) === true; }
+  function duoToggle() {
+    var b = el('button', { type: 'button', class: 'btn duo-toggle', id: 'duo-toggle', 'aria-pressed': duoOn() ? 'true' : 'false' });
+    function label() { b.replaceChildren(el('span', { 'aria-hidden': 'true' }, '👥 '), 'Two players: ', el('b', {}, duoOn() ? 'On' : 'Off')); b.setAttribute('aria-pressed', duoOn() ? 'true' : 'false'); }
+    b.addEventListener('click', function () { MG.store.set('duo', !duoOn()); label(); });
+    label();
+    return el('div', { class: 'duo-row' }, b, el('small', {}, PLAYERS[0][0] + ' and ' + PLAYERS[1][0] + ' take turns on this device'));
+  }
+  function drawDuo(scored) {
+    var bar = $('#duo-bar');
+    if (!duo) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = el('div', { class: 'duo-bar', id: 'duo-bar', role: 'status', 'aria-live': 'polite' }); $('#play').prepend(bar); }
+    bar.replaceChildren.apply(bar, PLAYERS.map(function (p, i) {
+        return el('span', { class: 'duo-player' + (duo.turn === i ? ' is-turn' : '') + (scored === i ? ' is-scored' : '') },
+          el('span', { class: 'duo-face', 'aria-hidden': 'true' }, p[0]), el('span', { class: 'duo-name' }, p[1]), el('b', {}, String(duo.score[i])));
+      }).concat([el('span', { class: 'duo-turn' }, PLAYERS[duo.turn][0] + ' ' + PLAYERS[duo.turn][1] + '’s turn!')]));
+  }
+  function duoResult() {
+    if (!duo) return '';
+    var a = duo.score[0], b = duo.score[1];
+    return el('p', { class: 'duo-result' }, a === b ? '🤝 A draw, ' + a + ' to ' + b + '! Well played, both of you!'
+      : '🏆 ' + PLAYERS[a > b ? 0 : 1][0] + ' ' + PLAYERS[a > b ? 0 : 1][1] + ' wins, ' + Math.max(a, b) + ' to ' + Math.min(a, b) + '!');
+  }
+
   /* The level to play now: the first open level without a star, from the chosen difficulty on. */
   function nextLevel() {
     var id = MG.difficulty.has(game.id) ? MG.difficulty.current(game.id)
@@ -32,6 +63,8 @@
   function showLevels() {
     timers.clear();
     current = null;
+    duo = null;
+    drawDuo();
     game.stop();
     if ($('#result').open) $('#result').close();
     drawLevels();
@@ -51,6 +84,8 @@
     MG.streak.reset();
     MG.voice.stop();
     heard = [];
+    duo = duoOn() ? { turn: 0, score: [0, 0] } : null;
+    drawDuo();
     MG.progress.played(game.id);
     MG.difficulty.follow(game.id, level.id);
     // This runs from a tap, so it is the moment to allow sound.
@@ -104,6 +139,7 @@
     if (options.extra) choose.appendChild(options.extra);
     choose.appendChild(el('div', { id: 'chooser-slot' }));
     if (options.after) choose.appendChild(options.after);
+    if (duoCan()) choose.appendChild(duoToggle());
     screen.appendChild(choose);
 
     document.body.appendChild(el('dialog', { id: 'result', 'aria-labelledby': 'result-title' }));
@@ -200,7 +236,7 @@
       game.plainRestart ? null : el('button', { type: 'button', class: 'btn small', id: 'result-reset', onclick: function () { askReset(true); } }, el('span', { 'aria-hidden': 'true' }, '↺ '), 'Reset game'),
       el('button', { type: 'button', class: 'btn small', id: 'result-levels', onclick: showLevels }, el('span', { 'aria-hidden': 'true' }, '‹ '), 'All levels'),
       el('a', { class: 'btn small', id: 'result-home', href: MG.base + 'index.html#games' }, el('span', { 'aria-hidden': 'true' }, '🏠 '), 'All games')));
-    box.replaceChildren(starRow(result.stars, 'big'), el('h2', { id: 'result-title' }, result.title), news(before, result.stars) || '',
+    box.replaceChildren(starRow(result.stars, 'big'), el('h2', { id: 'result-title' }, result.title), duoResult(), news(before, result.stars) || '',
       up || '', el('p', {}, result.text), recap(), row);
     box.showModal();
     if (result.stars) MG.fx.confetti();
@@ -253,7 +289,16 @@
     gentle: gentle,
     /* Remembers one sound of the round for the recap: what it was, if the answer was right,
        and how to play it again. */
-    heard: function (text, good, replay) { heard.push({ text: text, good: !!good, replay: replay || null }); },
+    heard: function (text, good, replay) {
+      heard.push({ text: text, good: !!good, replay: replay || null });
+      if (!duo) return;
+      var who = duo.turn;
+      if (good) duo.score[who]++;
+      duo.turn = 1 - who;
+      drawDuo(good ? who : -1);
+    },
+    /* Two players: { turn, score } or null. */
+    duo: function () { return duo ? { turn: duo.turn, score: duo.score.slice() } : null; },
     gentleStars: gentleStars,
     /* Hearts for the stats, or nothing in a gentle round. */
     hearts: function (lives, max) {

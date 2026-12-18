@@ -1041,6 +1041,141 @@
     }
   });
 
+  /* Phase one games: Sing it Back, Read and Tap, Chord Journey, Sharps and Flats, Loop Station. */
+  function sky() { return rect(0, 0, 320, 190, '#5b3a8c') + rect(0, 160, 320, 30, '#3d2766'); }
+  function ladder(nestY, birdY) {
+    var out = '';
+    for (var k = 0; k < 7; k++) out += line(150, 22 + k * 22, 210, 22 + k * 22, 'rgba(255,255,255,.25)', 3);
+    return out + emoji(180, nestY + 10, '🪺', 30) + emoji(180, birdY + 10, '🐤', 30);
+  }
+  function desk() { return rect(0, 0, 320, 190, '#fff6e0') + rect(0, 150, 320, 40, '#e8c48a'); }
+  /* Notes on a one-line staff: 'q' quarter, 'h' half, 'e' eighth pair, 'r' rest. */
+  function rhythmArt(list, lit) {
+    var out = line(20, 80, 300, 80, INK, 3), x = 40;
+    list.forEach(function (n, i) {
+      var c = i === lit ? CORAL : INK;
+      if (n === 'r') out += words(x, 92, '𝄽', 40, c);
+      else if (n === 'e') out += circle(x, 80, 8, c) + circle(x + 26, 80, 8, c) + line(x + 7, 80, x + 7, 40, c, 3) + line(x + 33, 80, x + 33, 40, c, 3) + line(x + 7, 40, x + 33, 40, c, 6);
+      else out += circle(x, 80, 8, n === 'h' ? '#fff6e0' : c, 'stroke="' + c + '" stroke-width="3"') + line(x + 7, 80, x + 7, 40, c, 3);
+      x += n === 'e' ? 70 : n === 'h' ? 90 : 52;
+    });
+    return out;
+  }
+  function road() { return rect(0, 0, 320, 190, '#9ad7ff') + '<path d="M0 150Q160 110 320 150V190H0Z" fill="#7cc576"/>' + '<path d="M0 168Q160 128 320 168" fill="none" stroke="#c99a5c" stroke-width="14"/>'; }
+  function chordStop(x, y, label, color, lit) {
+    return g(x, y, rect(-26, -22, 52, 44, color, 12, EDGE + (lit ? ' style="filter:drop-shadow(0 0 8px #ffcf33)"' : '')) + words(0, 8, label, 20, INK));
+  }
+  var KEYCOL = { I: '#ffc46b', IV: '#8ff0b0', V: '#ff9f80', vi: '#c79bff', ii: '#74c7ff', '?': '#fff' };
+  function journeyArt(list, lit) {
+    var out = road();
+    list.forEach(function (c, i) { out += chordStop(50 + i * (220 / Math.max(1, list.length - 1)), 70, c, KEYCOL[c] || '#ffd7e8', i === lit); });
+    return out + (list[0] === 'I' ? emoji(50, 28, '🏠', 26) : '');
+  }
+  function pianoArt(lit, sym) {
+    var out = rect(0, 0, 320, 190, '#3a1240'), whites = 7, w = 36, x0 = 34;
+    for (var i = 0; i < whites; i++) out += rect(x0 + i * w, 60, w - 3, 110, lit && lit.indexOf('w' + i) >= 0 ? GOLD : '#fff', 4);
+    [0, 1, 3, 4, 5].forEach(function (k) { out += rect(x0 + k * w + 23, 60, 22, 66, lit && lit.indexOf('b' + k) >= 0 ? CORAL : INK, 3); });
+    return out + (sym ? words(160, 42, sym, 26, WHITE) : '');
+  }
+  function sigArt(n, flats) {
+    var out = rect(0, 0, 320, 190, '#3a1240') + rect(40, 40, 240, 110, '#fff6e0', 12);
+    for (var k = 0; k < 5; k++) out += line(56, 66 + k * 14, 264, 66 + k * 14, INK, 2);
+    out += words(80, 128, '𝄞', 78, INK);
+    var sh = [66, 87, 59, 80, 101, 73, 94], fl = [94, 73, 101, 80, 108, 87, 115];
+    for (var j = 0; j < n; j++) out += words(122 + j * 18, (flats ? fl : sh)[j] + 7, flats ? '♭' : '♯', 26, INK);
+    return out;
+  }
+  function circleArt(lit) {
+    var out = rect(0, 0, 320, 190, '#3a1240') + circle(160, 95, 78, 'none', 'stroke="' + SOFT + '" stroke-width="3"');
+    ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'].forEach(function (k, i) {
+      var a = i / 12 * Math.PI * 2 - Math.PI / 2, x = 160 + Math.cos(a) * 78, y = 95 + Math.sin(a) * 78;
+      out += circle(x, y, 13, k === lit ? GOLD : '#fff', EDGE) + words(x, y + 5, k, 12, INK);
+    });
+    return out;
+  }
+  function stationArt(rows, now) {
+    var out = rect(0, 0, 320, 190, '#1d1a4a'), cols = ['#ff7a59', '#74c7ff', '#ffc46b', '#8ff0b0'];
+    rows.forEach(function (r, k) {
+      out += words(26, 44 + k * 34, r[0], 20, WHITE);
+      for (var s = 0; s < 16; s++) out += rect(48 + s * 16, 26 + k * 34, 13, 24, r[1].indexOf(s) >= 0 ? cols[k % 4] : s === now ? '#4b4690' : '#2c2870', 3);
+    });
+    return out;
+  }
+
+  Object.assign(MG.TUTORIALS, {
+    sing: [
+      { text: 'The bird sings a note. Listen, then sing the same note into the microphone.', art: function () { return sky() + emoji(80, 100, '🐦', 54) + anim('t-pulse', words(130, 60, '♪', 34, GOLD)) + emoji(250, 110, '🎤', 44); } },
+      { text: 'Your little chick moves up when you sing higher and down when you sing lower.', art: function () { return sky() + ladder(40, 120) + words(90, 90, '⬆ Higher!', 20, GOLD); } },
+      { text: 'Get the chick into the nest and hold the note until the bar fills up!', art: function () { return sky() + ladder(70, 70) + rect(60, 168, 200, 12, '#2c1a4a', 6) + rect(60, 168, 140, 12, '#8ff0b0', 6); } }
+    ],
+    reader: [
+      { text: 'Each note shows how long a sound lasts. A crotchet is one beat.', art: function () { return desk() + rhythmArt(['q', 'q', 'h']) + words(160, 140, 'ta  ta  ta-a', 20, INK); } },
+      { text: 'Press Listen to hear the rhythm. Each note lights up as it plays.', art: function () { return desk() + rhythmArt(['q', 'e', 'q', 'r'], 1) + button(160, 140, 120, '🔊 Listen', GOLD); } },
+      { text: 'Press Go, wait for the count, and tap the drum on every note!', art: function () { return desk() + rhythmArt(['q', 'q', 'q', 'q'], 2) + emoji(250, 150, '🥁', 40) + hand(262, 150); } }
+    ],
+    journey: [
+      { text: 'Every key has a home chord, chord I. Songs often end at home.', art: function () { return journeyArt(['I', 'IV', 'V', 'I'], 3); } },
+      { text: 'Listen to the chords travel, then answer where they went.', art: function () { return journeyArt(['I', '?', 'V', 'I'], 1) + emoji(270, 30, '🔊', 30); } },
+      { text: 'Later you build the journey yourself from chord cards.', art: function () { return journeyArt(['I', 'vi', 'IV', 'V'], -1) + hand(160, 90); } }
+    ],
+    keys: [
+      { text: 'A sharp ♯ means the next key up. A flat ♭ means the next key down.', art: function () { return pianoArt(['w0', 'b0'], 'C → C♯'); } },
+      { text: 'A key signature shows the sharps or flats at the start of every line.', art: function () { return sigArt(2, false) + words(160, 176, 'D major: F♯ and C♯', 16, WHITE); } },
+      { text: 'The circle of fifths puts the keys in order, one more sharp each step.', art: function () { return circleArt('G'); } }
+    ],
+    loops: [
+      { text: 'Choose an instrument and try its pads. The loop goes round and round.', art: function () { return stationArt([['🥁', [0, 4, 8, 12]]], 4); } },
+      { text: 'Press Record. After the count, play the pads: your notes become a layer.', art: function () { return stationArt([['🥁', [0, 4, 8, 12]], ['🎸', [0, 6]]], 6) + words(260, 170, '⏺ Recording', 16, CORAL); } },
+      { text: 'Stack up to four layers to finish the goal and make a song!', art: function () { return stationArt([['🥁', [0, 4, 8, 12]], ['🎸', [0, 6, 8, 12]], ['🔔', [2, 5, 10, 14]]], -1) + emoji(290, 170, '🎉', 24); } }
+    ]
+  });
+
+  Object.assign(LEVEL_ART, {
+    sing: {
+      match: function () { return sky() + ladder(80, 80); },
+      two: function () { return sky() + ladder(60, 60) + words(80, 80, '♪ ♪', 30, GOLD); },
+      slide: function () { return sky() + '<path d="M70 150Q120 40 240 40" fill="none" stroke="' + GOLD + '" stroke-width="8" stroke-linecap="round"/>' + emoji(240, 50, '🐤', 30); },
+      three: function () { return sky() + words(160, 100, '♪ ♪ ♪', 44, GOLD); },
+      tight: function () { return sky() + ladder(80, 80) + emoji(80, 100, '🎯', 40); },
+      song: function () { return sky() + emoji(90, 110, '🐦', 50) + emoji(220, 110, '🐤', 44) + words(160, 50, '♫ ♪ ♫', 30, GOLD); }
+    },
+    reader: {
+      quarters: function () { return desk() + rhythmArt(['q', 'q', 'q', 'q']); },
+      halves: function () { return desk() + rhythmArt(['h', 'q', 'q']); },
+      eighths: function () { return desk() + rhythmArt(['e', 'q', 'e']); },
+      two: function () { return desk() + rhythmArt(['q', 'q', 'h']) + words(160, 140, '× 2 bars', 20, INK); },
+      dotted: function () { return desk() + rhythmArt(['h', 'q']) + circle(64, 74, 4, INK) + words(160, 140, 'dotted notes', 20, INK); },
+      sync: function () { return desk() + rhythmArt(['e', 'r', 'e']) + words(160, 140, 'off the beat!', 20, CORAL); }
+    },
+    journey: {
+      home: function () { return journeyArt(['V', 'I'], 1); },
+      middle: function () { return journeyArt(['I', '?', 'I'], 1); },
+      build: function () { return journeyArt(['I', 'IV', 'V'], -1); },
+      minor: function () { return journeyArt(['I', 'vi', 'IV', 'V'], 1); },
+      famous: function () { return journeyArt(['I', 'V', 'vi', 'IV'], -1) + emoji(280, 30, '⭐', 26); },
+      keys: function () { return journeyArt(['G', 'C', 'D', 'G'], -1); },
+      borrowed: function () { return journeyArt(['I', '♭VII', 'iv', 'I'], 1); }
+    },
+    keys: {
+      sharp: function () { return pianoArt(['w0', 'b0'], 'C♯'); },
+      black: function () { return pianoArt(['b0', 'b1', 'b2', 'b3', 'b4']); },
+      count: function () { return sigArt(3, false); },
+      which: function () { return sigArt(2, true) + words(160, 176, 'Which key?', 16, WHITE); },
+      order: function () { return rect(0, 0, 320, 190, '#3a1240') + words(160, 104, 'F C G D A E B', 30, GOLD); },
+      circle: function () { return circleArt('C'); },
+      relative: function () { return circleArt('A') + words(160, 100, 'C ↔ Am', 18, WHITE); },
+      all: function () { return sigArt(6, true); }
+    },
+    loops: {
+      beat: function () { return stationArt([['🥁', [0, 4, 8, 12]]], -1); },
+      bass: function () { return stationArt([['🥁', [0, 4, 8, 12]], ['🎸', [0, 6, 8]]], -1); },
+      melody: function () { return stationArt([['🥁', [0, 8]], ['🎸', [0, 8]], ['🔔', [2, 4, 6, 10, 12]]], -1); },
+      copy: function () { return stationArt([['🔊', [0, 4, 8, 12]], ['🥁', [0, 4]]], 6); },
+      build: function () { return stationArt([['🥁', [0, 8]], ['🎸', [4]], ['🔔', [12]]], 0); },
+      four: function () { return stationArt([['🥁', [0, 8]], ['👏', [4, 12]], ['🎸', [0, 6]], ['🔔', [2, 10]]], -1); }
+    }
+  });
+
   MG.levelArt = function (game, level) {
     var draw = (LEVEL_ART[game] || {})[level];
     return '<svg viewBox="0 0 320 190">' + (draw ? draw() : '') + '</svg>';

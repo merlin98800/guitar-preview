@@ -255,22 +255,7 @@
      Stickers climb a ladder of music badges, so each one is a step towards the next badge.
      The book shows one game's page at a time: turn the pages with the arrows, a swipe or the
      little pictures above. Tapping a sticker makes it wiggle and says what it is. */
-  var RANKS = [
-    { at: 0, face: '🌱', name: 'Music Seed' },
-    { at: 1, face: '🌿', name: 'Music Sprout' },
-    { at: 5, face: '🎵', name: 'Little Musician' },
-    { at: 12, face: '🥁', name: 'Rhythm Buddy' },
-    { at: 25, face: '🎸', name: 'Junior Rocker' },
-    { at: 45, face: '🎤', name: 'Music Star' },
-    { at: 70, face: '🏅', name: 'Super Star' },
-    { at: 100, face: '👑', name: 'Music Legend' }
-  ];
-  function rankOf(n) {
-    var r = RANKS[0];
-    RANKS.forEach(function (x) { if (n >= x.at) r = x; });
-    return r;
-  }
-  MG.ranks = { list: RANKS, of: rankOf };
+  var RANKS = MG.ranks.list, rankOf = MG.ranks.of;
 
   /* Every sticker won: { 'game/level': 1, or 3 when shiny } */
   function stickerMap() {
@@ -594,7 +579,7 @@
     if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) clearTimeout(sayTimer);
   });
 
-  var PRESS = '.tile-card a, .world, .book-tab, .next-up, .just-play a, .total, .say-btn, .book-toggle, .turn, .page-play, #to-book';
+  var PRESS = '.tile-card a, .world, .book-tab, .next-up, .just-play a, .total, .say-btn, .book-toggle, .turn, .page-play, #to-book, .avatar-btn, .cert-link';
   function pop() {
     if (!MG.audio || !MG.audio.context()) return;
     MG.audio.unlock().then(function (ctx) { MG.audio.tone(420, ctx.currentTime, 0.07, 0.05, 'sine', 760); }).catch(function () { /* no sound */ });
@@ -788,6 +773,10 @@
       MG.voice.can() ? toggle('set-voice', 'Read words aloud (tutorials and results)', MG.voice.on(), MG.voice.set) : null,
       MG.voice.can() ? voicePicker() : null,
       toggle('set-vibrate', 'Buzz on phones for right and wrong answers', MG.store.get('vibrate', true) !== false, function (on) { MG.store.set('vibrate', on); }),
+      toggle('set-read-easy', 'Easy-reading letters (plainer and more spaced out)', MG.store.get('readEasy', false) === true,
+        function (on) { MG.store.set('readEasy', on); document.documentElement.classList.toggle('read-easy', on); }),
+      toggle('set-cb-safe', 'Colour-blind friendly colours (blue for right, orange for wrong)', MG.store.get('cbSafe', false) === true,
+        function (on) { MG.store.set('cbSafe', on); document.documentElement.classList.toggle('cb-safe', on); }),
       el('p', { class: 'note' }, 'Start one game again from the beginning:'),
       MG.user && !MG.user.canReset ? el('p', { class: 'note' }, 'Resetting stars is turned off for this player.') : resetOne(),
       MG.user && !MG.user.canReset ? null : resetAll(),
@@ -799,7 +788,7 @@
         el('h3', {}, '🎸 Real guitar lessons'),
         el('p', {}, 'These games are a start. Guitarlessonslb teaches children and adults to play for real.'),
         el('a', { class: 'btn primary', id: 'lessons-link', href: MG.LESSONS, target: '_blank', rel: 'noopener' }, 'Find out about lessons')),
-      el('p', { class: 'row grown-links' }, el('a', { href: 'lyrics/index.html' }, 'Teachers: add song lyrics'), el('a', { href: 'credits.html' }, 'Credits')));
+      el('p', { class: 'row grown-links' }, el('a', { href: 'certificate.html' }, 'Print certificates'), el('a', { href: 'lyrics/index.html' }, 'Teachers: add song lyrics'), el('a', { href: 'credits.html' }, 'Credits')));
     fillGrown();
     box.showModal();
     box.scrollTop = 0;

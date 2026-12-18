@@ -830,14 +830,14 @@ html.cb-safe .recap .is-wrong .recap-mark { color: #d55e00; }
 
 /* ---------- The avatar ---------- */
 .avatar-btn { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.avatar { position: relative; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 3px 0 var(--ink); }
+.avatar { position: relative; display: block; border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 3px 0 var(--ink); }
 .avatar.is-small { width: 46px; height: 46px; }
 .avatar.is-big { width: 150px; height: 150px; border-width: 5px; box-shadow: 0 6px 0 var(--ink); }
-.av-who { position: relative; display: inline-block; font-size: 1.7rem; line-height: 1; }
-.avatar.is-big .av-who { font-size: 5.2rem; }
-.av-hat { position: absolute; bottom: 64%; left: 50%; transform: translateX(-50%) rotate(-8deg); font-size: .66em; line-height: 1; pointer-events: none; }
-.av-inst { position: absolute; right: -8px; bottom: -6px; font-size: 1.1rem; line-height: 1; }
-.avatar.is-big .av-inst { right: -22px; bottom: -14px; font-size: 3rem; }
+/* One drawing for the character, hat and instrument (shared/avatar-art.js); the hat and
+   instrument may reach outside the circle. */
+.av-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dress-art { display: grid; place-items: center; width: 100%; height: 100%; }
+.dress-art .av-icon { width: 44px; height: 44px; overflow: visible; }
 #dress { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: clamp(20px, 4vw, 30px); border: var(--edge); border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 10px 0 var(--ink); }
 #dress::backdrop { background: rgb(43 26 79 / .6); }
 #dress .close { position: absolute; top: 12px; right: 12px; width: 46px; min-width: 46px; padding: 0; }

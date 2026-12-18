@@ -43,28 +43,37 @@
   }
 
   /* ---------- The avatar ---------- */
+  /* Characters, hats and instruments are drawings (shared/avatar-art.js): [id, unlock at, name]. */
+  var ART = MG.avatarArt;
+  function parts(list) { return list.map(function (x) { return [x[0], x[2], x[1]]; }); }
   var PARTS = {
-    who: [['🧒', 0], ['👧', 0], ['👦', 0], ['🐱', 1], ['🐶', 5], ['🦊', 12], ['🐼', 25], ['🦄', 45], ['🐲', 70]],
-    hat: [['', 0], ['🧢', 1], ['🎀', 5], ['🎩', 12], ['👒', 25], ['🎓', 45], ['👑', 100]],
-    inst: [['', 0], ['🎸', 0], ['🥁', 5], ['🎹', 12], ['🎺', 25], ['🎻', 45], ['🪕', 70], ['🎷', 100]],
-    bg: [['#ffb199', 0], ['#9ad7ff', 0], ['#a8f5c8', 0], ['#d9c2ff', 5], ['#ff8ad8', 12], ['#ffcf33', 70], ['rainbow', 100]]
+    who: parts(ART.WHO),
+    hat: parts(ART.HAT),
+    inst: parts(ART.INST),
+    bg: [['#ffb199', 0], ['#9ad7ff', 0], ['#a8f5c8', 0], ['#ffe9a8', 3], ['#d9c2ff', 5], ['#ff8ad8', 12], ['#7ee0d2', 18], ['#ffd0e6', 35], ['#ffcf33', 70], ['rainbow', 100]]
   };
   var NAMES = { who: 'Who', hat: 'Hat', inst: 'Instrument', bg: 'Colour' };
-  var DEFAULT = { who: '🧒', hat: '', inst: '🎸', bg: '#ffb199' };
+  var DEFAULT = { who: 'sami', hat: '', inst: 'guitar', bg: '#ffb199' };
   function stickers() { return MG.ranks.stickers(); }
   function open(part, value, got) { var p = PARTS[part].filter(function (x) { return x[0] === value; })[0]; return !!p && got >= p[1]; }
-  /* The saved look, with anything not unlocked (any more) put back to the default. */
+  /* The saved look, with anything not unlocked (any more) put back to the default.
+     Looks saved when the avatar was made of emoji are turned into the drawings. */
   function look() {
     var saved = MG.store.get('avatar', null) || {}, got = stickers(), out = {};
-    Object.keys(DEFAULT).forEach(function (k) { out[k] = typeof saved[k] === 'string' && open(k, saved[k], got) ? saved[k] : DEFAULT[k]; });
+    Object.keys(DEFAULT).forEach(function (k) {
+      var v = typeof saved[k] === 'string' && ART.OLD[saved[k]] ? ART.OLD[saved[k]] : saved[k];
+      out[k] = typeof v === 'string' && open(k, v, got) ? v : DEFAULT[k];
+    });
     return out;
   }
   function bgStyle(bg) { return bg === 'rainbow' ? 'background:conic-gradient(#ff8a80,#ffcf33,#a8f5c8,#9ad7ff,#d9c2ff,#ff8a80)' : 'background:' + bg; }
-  /* The avatar as a picture: size is 'small' (the top bar) or 'big' (the dress-up box). */
+  function svgSpan(cls, markup) { var s = el('span', { class: cls }); s.innerHTML = markup; return s; }
+  /* The avatar as a picture: size is 'small' (the top bar) or 'big' (the dress-up box).
+     One drawing holds the character, the hat and the instrument, so they always line up. */
   function avatar(l, size) {
-    return el('span', { class: 'avatar is-' + size, style: bgStyle(l.bg), 'aria-hidden': 'true' },
-      // The hat is inside the face, so it sits on the head whatever the size.
-      el('span', { class: 'av-who' }, l.who, l.hat ? el('span', { class: 'av-hat' }, l.hat) : null), l.inst ? el('span', { class: 'av-inst' }, l.inst) : null);
+    var a = el('span', { class: 'avatar is-' + size, style: bgStyle(l.bg), 'aria-hidden': 'true' });
+    a.innerHTML = ART.picture(l);
+    return a;
   }
   MG.avatar = { look: look, PARTS: PARTS, draw: avatar };
 
@@ -93,10 +102,10 @@
             PARTS[part].map(function (p) {
               var locked = got < p[1], on = l[part] === p[0];
               return el('button', { type: 'button', class: 'dress-item' + (locked ? ' is-locked' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-part': part, 'data-value': p[0],
-                'aria-label': (part === 'bg' ? 'Colour ' + (PARTS.bg.indexOf(p) + 1) : p[0] || 'None') + (locked ? ', unlocks at ' + p[1] + ' stickers' : ''),
+                'aria-label': (part === 'bg' ? 'Colour ' + (PARTS.bg.indexOf(p) + 1) : p[2]) + (locked ? ', unlocks at ' + p[1] + ' stickers' : ''), title: part === 'bg' ? null : p[2],
                 style: part === 'bg' ? bgStyle(p[0]) : null, disabled: locked,
                 onclick: function () { choose(part, p[0]); } },
-                part === 'bg' ? '' : p[0] || '✖', locked ? el('small', { class: 'dress-lock' }, '🔒' + p[1]) : null);
+                part === 'bg' ? '' : p[0] ? svgSpan('dress-art', ART.icon(part, p[0])) : '✖', locked ? el('small', { class: 'dress-lock' }, '🔒' + p[1]) : null);
             })));
         })));
     }

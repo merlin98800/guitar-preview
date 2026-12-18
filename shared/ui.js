@@ -37,6 +37,43 @@
 
   MG.pick = function (list) { return list[Math.floor(Math.random() * list.length)]; };
 
+  /* ---------- Drawn cartoon faces ----------
+     One friendly style everywhere a thing has a face (balloons, chords): dark shiny eyes,
+     pink cheeks and a soft mouth. faceArt gives SVG shapes in a box from -50 to 50, to put
+     inside any SVG; faceSvg gives a whole <svg>. Moods: happy, sad, sleepy. ink: the colour
+     of the eyes and mouth (light on dark things). */
+  MG.faceArt = function (mood, ink) {
+    ink = ink || '#3a1240';
+    function eye(x) {
+      return '<ellipse cx="' + x + '" cy="-4" rx="8" ry="10" fill="' + ink + '"/>' +
+        '<circle cx="' + (x + 3) + '" cy="-8" r="3.4" fill="#fff"/><circle cx="' + (x - 3) + '" cy="1" r="1.6" fill="#fff"/>';
+    }
+    var cheeks = '<ellipse cx="-30" cy="12" rx="9" ry="5.5" fill="#ff6f9c" opacity=".55"/><ellipse cx="30" cy="12" rx="9" ry="5.5" fill="#ff6f9c" opacity=".55"/>';
+    var line = 'fill="none" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"';
+    if (mood === 'sleepy') {
+      return '<path d="M-27 -2 Q-18 7 -9 -2 M9 -2 Q18 7 27 -2" ' + line + '/>' + cheeks +
+        '<ellipse cx="0" cy="17" rx="5" ry="6" fill="' + ink + '"/>';
+    }
+    if (mood === 'sad') {
+      return eye(-18) + eye(18) + '<path d="M-26 -20 Q-19 -24 -11 -19 M11 -19 Q19 -24 26 -20" ' + line + ' stroke-width="4"/>' + cheeks +
+        '<path d="M-9 21 Q0 13 9 21" ' + line + '/>';
+    }
+    return eye(-18) + eye(18) + cheeks +
+      '<path d="M-12 10 Q0 27 12 10 Z" fill="' + ink + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M-6 19 Q0 15 6 19 Q0 23 -6 19 Z" fill="#ff6f9c"/>';
+  };
+  MG.faceSvg = function (mood, ink) {
+    return '<svg class="drawn-face" viewBox="-40 -36 80 80" aria-hidden="true" focusable="false">' + MG.faceArt(mood, ink) + '</svg>';
+  };
+  /* The same face as an element, for MG.el. */
+  MG.face = function (mood, ink) {
+    var s = document.createElement('span');
+    s.className = 'drawn-face-box';
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = MG.faceSvg(mood, ink);
+    return s;
+  };
+
   /* ---------- Read aloud ---------- */
   /* Young players may not read yet, so tutorials, results and the message line can be spoken.
      Browsers only speak after the player has tapped the page; before that, nothing happens.

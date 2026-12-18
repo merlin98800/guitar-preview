@@ -38,7 +38,7 @@
   var LEVELS = { speed: ['speed'], loud: ['volume'], volume: ['speed', 'volume'], feeling: ['feeling'], mixed: ['speed', 'volume', 'feeling'], tricky: ['feeling'],
     scales: ['scale'], harmonic: ['harmonic'], modes: ['mode'] };
   // How a melody can feel. Any answer is right: feelings are personal.
-  var FEELINGS = [['bright', '☀️', 'Bright'], ['sad', '🌧️', 'Sad'], ['tense', '😬', 'Tense'], ['calm', '🌊', 'Calm'], ['mysterious', '🌙', 'Mysterious']];
+  var FEELINGS = [['bright', '☀️', 'Bright'], ['sad', '🌧️', 'Sad'], ['tense', '⚡', 'Tense'], ['calm', '🌊', 'Calm'], ['mysterious', '🌙', 'Mysterious']];
   /* Short melodies as scale degrees (0 is the first note, 7 the octave), all in the same rhythm
      of beats, so only the scale changes. Each one uses the third, sixth and seventh, the notes
      that tell the scales apart. */

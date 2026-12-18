@@ -16,6 +16,7 @@
   cursor: pointer; box-shadow: 0 5px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
 .chord-btn b { font: 700 clamp(1.3rem, 4vw, 1.8rem)/1.1 var(--display); }
 .chord-btn span { font-size: 1.2rem; }
+.chord-btn .drawn-face { width: 2.3rem; height: 2.3rem; }
 .chord-btn.is-open b { font-size: clamp(.95rem, 2.6vw, 1.1rem); line-height: 1.6; }
 .chord-btn kbd { position: absolute; top: 4px; right: 4px; min-width: 0; padding: 0 4px; border-width: 1px; font-size: .65rem; opacity: .6; }
 .chord-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--ink); }

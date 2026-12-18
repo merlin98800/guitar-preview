@@ -76,7 +76,7 @@
     var s = size || 1;
     return g(x, y, '<g transform="scale(' + s + ')">' + line(0, 26, 0, 60, INK, 2) +
       '<ellipse cx="0" cy="0" rx="22" ry="27" fill="' + color + '" stroke="' + INK + '" stroke-width="3"' + (face === '😏' ? ' stroke-dasharray="6 4"' : '') + '/>' +
-      emoji(0, 9, face, 22) + '</g>');
+      '<g transform="translate(0 3) scale(.38)">' + MG.faceArt(face === '🤫' ? 'sleepy' : 'happy', face === '🤫' ? '#fff3e6' : null) + '</g></g>');
   }
   function pot(x, y, foods, soup) {
     return g(x, y, rect(-70, 0, 140, 80, '#4b5a78', 14, 'stroke="' + INK + '" stroke-width="4"') +
@@ -993,7 +993,7 @@
     },
     conductor: {
       speed: function () { return stageArt() + emoji(110, 120, '🐢', 50) + emoji(210, 120, '🐇', 50); },
-      loud: function () { return stageArt() + emoji(110, 120, '🤫', 50) + emoji(210, 120, '📣', 50); },
+      loud: function () { return stageArt() + emoji(110, 120, '🐭', 50) + emoji(210, 120, '📣', 50); },
       cue: function () { return stageArt() + ['🎻', '🪈', '🎺', '🥁'].map(function (f, i) { return emoji(76 + i * 56, 116, f, 40); }).join(''); },
       both: function () { return stageArt() + emoji(110, 120, '⛈️', 50) + emoji(210, 120, '🌙', 50); },
       story: function () { return stageArt() + emoji(160, 120, '🎪', 64); },

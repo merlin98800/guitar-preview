@@ -861,3 +861,7 @@ html.cb-safe .recap .is-wrong .recap-mark { color: #d55e00; }
   .avatar-btn { width: 46px; height: 46px; }
   .avatar.is-small { width: 42px; height: 42px; }
 }
+
+/* ---------- Drawn cartoon faces (MG.face) ---------- */
+.drawn-face-box { display: inline-grid; place-items: center; line-height: 0; }
+.drawn-face { display: block; width: 1.6em; height: 1.6em; overflow: visible; }

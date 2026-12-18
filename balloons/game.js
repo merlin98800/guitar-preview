@@ -68,7 +68,7 @@
     events = makeEvents(level.id).map(function (ev, i) {
       if (ev.rest) quiet[ev.beat] = true;
       var node = el('div', { class: 'balloon' + (ev.rest ? ' is-rest' : '') },
-        el('b', {}, ev.rest ? '🤫' : '😊'), el('i'));
+        el('b', {}, ev.rest ? MG.face('sleepy', '#fff3e6') : MG.face('happy')), el('i'));
       node.style.setProperty('--c', COLORS[i % COLORS.length]);
       node.style.left = (14 + ((i * 37) % 72)) + '%';
       return { t: start + ev.beat * beat, rest: ev.rest, node: node };
@@ -102,7 +102,7 @@
           // A rest kept quiet is a good rest.
           kept++;
           ev.node.classList.add('is-kept');
-          burst(ev, '🤫 Good rest!');
+          burst(ev, '💤 Good rest!');
           stats();
         }
       }

@@ -13,13 +13,13 @@
   /* frets: for each string, low to high; null = not played. fingers: which finger presses it. */
   var CHORDS = [
     { id: 'open', name: 'Open', label: 'Open strings', face: '🎵', color: '#c9b8ff', frets: [0, 0, 0, 0, 0, 0], fingers: [0, 0, 0, 0, 0, 0] },
-    { id: 'G', name: 'G', label: 'G major', face: '😊', color: '#3ddc97', frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3] },
-    { id: 'C', name: 'C', label: 'C major', face: '😊', color: '#ff5c5c', frets: [null, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0] },
-    { id: 'D', name: 'D', label: 'D major', face: '😊', color: '#ff9f43', frets: [null, null, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2] },
-    { id: 'Em', name: 'Em', label: 'E minor', face: '😢', color: '#4c9bff', frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0] },
-    { id: 'Am', name: 'Am', label: 'A minor', face: '😢', color: '#b37bff', frets: [null, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0] },
-    { id: 'E', name: 'E', label: 'E major', face: '😊', color: '#ffd93d', frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0] },
-    { id: 'A', name: 'A', label: 'A major', face: '😊', color: '#3ddcc8', frets: [null, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0] }
+    { id: 'G', name: 'G', label: 'G major', face: 'happy', color: '#3ddc97', frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3] },
+    { id: 'C', name: 'C', label: 'C major', face: 'happy', color: '#ff5c5c', frets: [null, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0] },
+    { id: 'D', name: 'D', label: 'D major', face: 'happy', color: '#ff9f43', frets: [null, null, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2] },
+    { id: 'Em', name: 'Em', label: 'E minor', face: 'sad', color: '#4c9bff', frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0] },
+    { id: 'Am', name: 'Am', label: 'A minor', face: 'sad', color: '#b37bff', frets: [null, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0] },
+    { id: 'E', name: 'E', label: 'E major', face: 'happy', color: '#ffd93d', frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0] },
+    { id: 'A', name: 'A', label: 'A major', face: 'happy', color: '#3ddcc8', frets: [null, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0] }
   ];
   var chord = CHORDS[0], showNames = MG.store.get('strumNames', true) !== false;
   var strings = [], ready = null, strums = 0;
@@ -40,9 +40,9 @@
       var on = c === chord;
       return el('button', {
         type: 'button', role: 'radio', class: 'chord-btn' + (c.id === 'open' ? ' is-open' : ''), 'aria-checked': String(on), 'data-chord': c.id,
-        tabindex: on ? '0' : '-1', style: '--c:' + c.color, 'aria-label': c.label + (c.face === '😢' ? ', a sad chord' : c.face === '😊' ? ', a happy chord' : ''),
+        tabindex: on ? '0' : '-1', style: '--c:' + c.color, 'aria-label': c.label + (c.face === 'sad' ? ', a sad chord' : c.face === 'happy' ? ', a happy chord' : ''),
         onclick: function () { pick(c, true); }
-      }, el('b', {}, c.name), el('span', { 'aria-hidden': 'true' }, c.face), el('kbd', { 'aria-hidden': 'true' }, i + 1));
+      }, el('b', {}, c.name), c.face.length > 2 ? MG.face(c.face) : el('span', { 'aria-hidden': 'true' }, c.face), el('kbd', { 'aria-hidden': 'true' }, i + 1));
     }));
   }
 
@@ -78,7 +78,7 @@
     if (say) {
       $('[data-chord="' + c.id + '"]').focus({ preventScroll: true });
       MG.say(c.id === 'open' ? 'Open strings: no fingers needed. Strum!'
-        : c.label + (c.face === '😢' ? ': a sad chord.' : ': a happy chord.') + ' Now strum!');
+        : c.label + (c.face === 'sad' ? ': a sad chord.' : ': a happy chord.') + ' Now strum!');
     }
   }
 

@@ -45,6 +45,7 @@
 .balloon { position: absolute; z-index: 2; width: 64px; margin-left: -32px; translate: 0 -40px; text-align: center; pointer-events: none; will-change: transform; }
 .balloon b { display: grid; place-items: center; width: 64px; height: 78px; border: var(--edge); border-radius: 50% 50% 48% 48%; background: radial-gradient(circle at 35% 30%, #fff8 0 12%, transparent 13%), var(--c, #ff5c8a); font-size: 1.6rem; }
 .balloon i { display: block; width: 2px; height: 46px; margin: 0 auto; background: var(--ink); }
+.balloon b .drawn-face { width: 54px; height: 54px; }
 .balloon.is-rest b { --c: #1d1420; background: radial-gradient(circle at 35% 30%, #fff5 0 10%, transparent 11%), #1d1420; }
 .balloon.is-kept { opacity: .45; }
 .balloon.is-popped b { animation: pop-out .3s forwards; }

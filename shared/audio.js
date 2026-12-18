@@ -12,6 +12,15 @@
   var cache = {};
   var active = [];
   var playToken = 0;
+  /* When the sounds played so far end (audio clock), and when the last one was started.
+     Games use it to keep the answers closed until the question has been heard. The
+     right/wrong chimes and the metronome do not count (quiet). */
+  var busyEnd = 0, startedAt = 0, quiet = 0;
+  function mark(when, len) {
+    if (quiet || !ctx || ctx.state !== 'running') return; // a sound that cannot be heard holds nothing
+    busyEnd = Math.max(busyEnd, when + Math.min(Math.max(len || 0, 0.2), 1.5));
+    startedAt = Date.now();
+  }
 
   var NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
@@ -36,6 +45,7 @@
   function unlock() {
     var c = getContext();
     if (!c) return Promise.reject(new Error('Web Audio is not available'));
+    loadChimes();
     return c.state === 'running' ? Promise.resolve(c) : c.resume().then(function () { return c; });
   }
 
@@ -89,6 +99,7 @@
       try { n.stop(); } catch (e) { /* already stopped */ }
     });
     active = [];
+    busyEnd = 0;
   }
 
   function envelope(when, dur, peak, release) {
@@ -111,6 +122,7 @@
     src.connect(envelope(when, opts.dur, opts.gain == null ? 0.9 : opts.gain, 0.08));
     src.start(when);
     if (opts.dur) src.stop(when + opts.dur + 0.1);
+    mark(when, opts.dur || buffer.duration / (opts.rate || 1));
     return track(src);
   }
 
@@ -152,6 +164,7 @@
     osc.connect(envelope(when, dur, 0.35 * (gain == null ? 1 : gain), 0.05));
     osc.start(when);
     osc.stop(when + dur + 0.06);
+    mark(when, dur);
     return track(osc);
   }
 
@@ -206,15 +219,49 @@
     else { burst(3300, 5, when, 0.07, 3); tone(2100, when, 0.04, 0.25); }
   }
 
+  /* Right, wrong and "level done" are real instruments, never a beep: a music-box chime
+     (glockenspiel) for right, a soft wooden "uh-oh" (xylophone, down a fourth) for wrong,
+     and a little glockenspiel run when a level is won. Until the notes have loaded, a
+     quiet bell stands in. */
+  var chimes = null;
+  function loadChimes() {
+    if (chimes || !getContext()) return;
+    chimes = {};
+    ['glockenspiel/C6', 'glockenspiel/E6', 'glockenspiel/G6', 'xylophone/C5', 'xylophone/G5'].forEach(function (p) {
+      load(p + '.mp3').then(function (b) { if (b) chimes[p] = b; });
+    });
+  }
+  function ding(path, when, gain, rate) {
+    quiet++;
+    try {
+      if (chimes && chimes[path]) playBuffer(chimes[path], { when: when, gain: gain, rate: rate || 1, dur: 1.1 });
+      else {
+        var hz = { 'glockenspiel/C6': 1047, 'glockenspiel/E6': 1319, 'glockenspiel/G6': 1568, 'xylophone/C5': 523, 'xylophone/G5': 784 }[path] * (rate || 1);
+        tone(hz, when, 0.9, gain * 0.25, 'sine');
+      }
+    } finally { quiet--; }
+  }
   function feedback(good) {
     if (!ctx || ctx.state !== 'running') return;
+    loadChimes();
     var t = ctx.currentTime + 0.01;
     if (good) {
-      tone(659, t, 0.18, 0.18, 'triangle');
-      tone(988, t + 0.12, 0.3, 0.18, 'triangle');
+      ding('glockenspiel/E6', t, 0.32);
+      ding('glockenspiel/G6', t + 0.11, 0.32);
     } else {
-      tone(262, t, 0.25, 0.16, 'triangle', 220);
+      ding('xylophone/G5', t, 0.3);
+      ding('xylophone/C5', t + 0.16, 0.3);
     }
+  }
+  /* A level won: C, E, G and the high C, like a music box. */
+  function win() {
+    if (!ctx || ctx.state !== 'running') return;
+    loadChimes();
+    var t = ctx.currentTime + 0.02;
+    ding('glockenspiel/C6', t, 0.3);
+    ding('glockenspiel/E6', t + 0.12, 0.3);
+    ding('glockenspiel/G6', t + 0.24, 0.3);
+    ding('glockenspiel/C6', t + 0.38, 0.34, 2);
   }
 
   /* Plays an instrument's identification clip. Resolves true if it sounded,
@@ -264,11 +311,16 @@
     /* Silences everything without stopping the audio clock, so games keep their timing. */
     mute: function (on) { if (getContext()) volume.gain.value = on ? 0 : 1; }, pause: pause, resume: resume, load: load, stopAll: stopAll,
     loadPlayable: loadPlayable, playPitch: playPitch, playInstrument: playInstrument,
-    click: click, action: action, feedback: feedback,
+    click: click, action: action, feedback: feedback, win: win,
+    /* Seconds until the question sounds already started have been heard (0 when quiet). */
+    busy: function () { return ctx && ctx.state === 'running' ? Math.max(0, busyEnd - ctx.currentTime) : 0; },
+    /* When (Date.now()) the last such sound started; mark() is for sound code built elsewhere. */
+    startedAt: function () { return startedAt; },
+    mark: function (when, len) { mark(when, len); },
     /* A simple synthesised sound: tone(frequency, when, seconds, volume, wave, endFrequency) */
-    tone: function (freq, when, dur, peak, type, endFreq) { if (getContext()) tone(freq, Math.max(when || 0, ctx.currentTime), dur, peak, type, endFreq); },
+    tone: function (freq, when, dur, peak, type, endFreq) { if (getContext()) { when = Math.max(when || 0, ctx.currentTime); tone(freq, when, dur, peak, type, endFreq); mark(when, dur); } },
     /* A filtered noise burst, for pops and splashes. */
-    noise: function (freq, q, when, dur, peak) { if (getContext()) burst(freq, q, Math.max(when || 0, ctx.currentTime), dur, peak); },
+    noise: function (freq, q, when, dur, peak) { if (getContext()) { when = Math.max(when || 0, ctx.currentTime); burst(freq, q, when, dur, peak); mark(when, dur); } },
     heardTime: heardTime, eventTime: eventTime, midiToName: midiToName
   };
 })();

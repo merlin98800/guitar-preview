@@ -190,8 +190,11 @@
     /* Reads a result. A title full of numbers ("You popped 17 of 24") has no recording,
        so the recorded voice cheers for the stars instead; the title is still on the screen. */
     result: function (title, stars, up) {
-      var say = MG.voice.has(title) || !recorded() ? title : RESULT_CHEERS[Math.max(0, Math.min(3, stars || 0))];
-      MG.voice.speak(say + (up ? '. ' + up : ''));
+      if (!recorded()) { MG.voice.speak(title + (up ? '. ' + up : '')); return; }
+      // Only the storyteller reads a result: a part without a recording is left out, never
+      // read by the device's robot voice.
+      var say = MG.voice.has(title) ? title : RESULT_CHEERS[Math.max(0, Math.min(3, stars || 0))];
+      MG.voice.speak(say + (up && MG.voice.has(up) ? '. ' + up : ''));
     },
     stop: function () {
       stopClips();
@@ -318,7 +321,7 @@
   /* Free play pages the admin has not opened for this player go back to the main page. */
   (function () {
     if (!account || !account.games) return;
-    var free = { 'strum/index.html': 'play-guitar', 'strum/': 'play-guitar', 'piano/index.html': 'play-piano', 'piano/': 'play-piano' };
+    var free = { 'strum/index.html': 'play-guitar', 'strum/': 'play-guitar', 'piano/index.html': 'play-piano', 'piano/': 'play-piano', 'painter/studio.html': 'painter' };
     var page = location.pathname.replace(/^.*\/music-games\//, '');
     if (free[page] && account.games.indexOf(free[page]) < 0) location.replace('../index.html#not-open');
   })();

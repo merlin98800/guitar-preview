@@ -497,7 +497,7 @@
       user.role === 'admin' ? el('a', { href: 'admin.html', id: 'manage-users' }, '👑 Manage users') : null,
       el('button', { type: 'button', class: 'link', id: 'log-out', onclick: function () { if (MG.account) MG.account.logout(); } }, 'Log out'));
     // Free play the admin has not opened for this player
-    [['play-strum', 'play-guitar'], ['play-piano', 'play-piano'], ['play-3d', 'play-3d']].forEach(function (x) {
+    [['play-strum', 'play-guitar'], ['play-piano', 'play-piano'], ['play-3d', 'play-3d'], ['play-paint', 'painter']].forEach(function (x) {
       $('#' + x[0]).hidden = !MG.allowed(x[1]);
     });
     $('.just-play').hidden = !$$('.just-play a').some(function (a) { return !a.hidden; });

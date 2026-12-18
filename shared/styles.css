@@ -833,10 +833,9 @@ html.cb-safe .recap .is-wrong .recap-mark { color: #d55e00; }
 .avatar { position: relative; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 3px 0 var(--ink); }
 .avatar.is-small { width: 46px; height: 46px; }
 .avatar.is-big { width: 150px; height: 150px; border-width: 5px; box-shadow: 0 6px 0 var(--ink); }
-.av-who { font-size: 1.7rem; line-height: 1; }
+.av-who { position: relative; display: inline-block; font-size: 1.7rem; line-height: 1; }
 .avatar.is-big .av-who { font-size: 5.2rem; }
-.av-hat { position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-8deg); font-size: 1.3rem; line-height: 1; }
-.avatar.is-big .av-hat { top: -38px; font-size: 3.6rem; }
+.av-hat { position: absolute; bottom: 64%; left: 50%; transform: translateX(-50%) rotate(-8deg); font-size: .66em; line-height: 1; pointer-events: none; }
 .av-inst { position: absolute; right: -8px; bottom: -6px; font-size: 1.1rem; line-height: 1; }
 .avatar.is-big .av-inst { right: -22px; bottom: -14px; font-size: 3rem; }
 #dress { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: clamp(20px, 4vw, 30px); border: var(--edge); border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 10px 0 var(--ink); }

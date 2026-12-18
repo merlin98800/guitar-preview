@@ -1013,7 +1013,9 @@
       shapes: function () { return paper() + shapeLine(30, 40, 110, 110, [2, 6, 10, 6, 2]) + shapeLine(180, 40, 110, 110, [10, 6, 2, 6, 10], '#ff8fc8'); },
       steps: function () { return paper() + shapeLine(30, 40, 110, 110, [4, 5, 6, 7, 8]) + shapeLine(180, 40, 110, 110, [0, 3, 6, 9, 11], '#ff8fc8'); },
       draw: function () { return paper() + shapeLine(40, 40, 240, 110, [3, 6, 3, 6, 3]) + emoji(290, 40, '✏️', 28); },
-      master: function () { return paper() + shapeLine(30, 40, 260, 110, [5, 7, 4, 4, 8, 6, 9]) + emoji(296, 30, '🏆', 24); }
+      fix: function () { return paper() + shapeLine(30, 40, 240, 110, [4, 5, 7, 6, 5, 4]) + circle(174, 94, 14, 'none', 'stroke="#ff5c5c" stroke-width="5"') + emoji(290, 40, '🔍', 30); },
+      master: function () { return paper() + shapeLine(30, 40, 260, 110, [5, 7, 4, 4, 8, 6, 9]) + emoji(296, 30, '🏆', 24); },
+      mirror: function () { return paper() + shapeLine(24, 30, 120, 80, [5, 6, 8, 7, 9]) + shapeLine(176, 30, 120, 80, [5, 4, 2, 3, 1], '#ff8fc8') + emoji(160, 160, '🪞', 30); }
     },
     train: {
       two: function () { return trainArt(['A', 'B'], -1); },

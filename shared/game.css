@@ -226,3 +226,20 @@
 .duo-result { margin: 6px 0 0; font: 700 1.2rem var(--display); }
 .age-teens .duo-bar { background: #1c1538; color: #f3edff; border-color: var(--neon); }
 .age-teens .duo-player.is-turn { background: #5b3fb0; }
+
+/* ---------- Listen first: answers wait until the question's sound has been heard ---------- */
+#play .is-wait { opacity: .5; filter: saturate(.4); cursor: progress; transition: opacity .2s, filter .2s; }
+#play .is-nudge { animation: wait-nudge .45s ease; }
+@keyframes wait-nudge { 20% { transform: translateX(-6px) rotate(-2deg); } 45% { transform: translateX(6px) rotate(2deg); } 70% { transform: translateX(-3px); } }
+.listen-pill { position: fixed; z-index: 40; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 8px 18px; border: 3px solid var(--ink, #2b2140);
+  border-radius: 999px; background: #fff7d6; color: var(--ink, #2b2140); font-weight: 800; font-size: 1.05rem; box-shadow: 0 4px 0 var(--ink, #2b2140);
+  pointer-events: none; animation: pill-in .25s ease-out; }
+.listen-pill span { display: inline-block; animation: ear-wiggle 1s ease-in-out infinite; }
+@keyframes pill-in { from { transform: translate(-50%, 20px); opacity: 0; } }
+@keyframes ear-wiggle { 50% { transform: rotate(-14deg) scale(1.15); } }
+.wait-hint { position: absolute; z-index: 41; transform: translate(-50%, -100%); padding: 6px 12px; border: 2px solid var(--ink, #2b2140); border-radius: 14px;
+  background: #fff; color: var(--ink, #2b2140); font-weight: 800; white-space: nowrap; pointer-events: none; animation: hint-up 1.5s ease forwards; }
+@keyframes hint-up { 0% { opacity: 0; margin-top: 6px; } 12%, 75% { opacity: 1; margin-top: 0; } 100% { opacity: 0; margin-top: -10px; } }
+.age-teens .listen-pill, .age-teens .wait-hint { background: #1c1538; color: #f3edff; border-color: var(--neon, #8b5cf6); box-shadow: none; }
+.age-adults .listen-pill, .age-adults .wait-hint { box-shadow: none; border-width: 1px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { #play .is-nudge, .listen-pill span, .listen-pill { animation: none; } }

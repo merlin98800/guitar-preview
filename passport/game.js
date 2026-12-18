@@ -149,6 +149,7 @@
     stats();
     MG.say(L.ask === 'country' ? 'Listen to the music. Which country is it from?' : L.ask === 'how' ? 'Listen. Is this instrument plucked, hit or blown?' :
       L.show ? 'Welcome to ' + r.place.country + '! Listen. Which instrument is playing?' : 'Listen. Which instrument is playing?');
+    MG.arcade.wait();
     MG.arcade.later(function () { if (round === r) listen(); }, 1100);
   }
 

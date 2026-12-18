@@ -153,7 +153,14 @@
 .canvas-box canvas { display: block; width: 100%; height: auto; aspect-ratio: 2; touch-action: none; cursor: crosshair; }
 .paint-hint { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 8px 16px; border-radius: 99px; background: rgb(255 255 255 / .9); font: 700 1.1rem var(--display); pointer-events: none; text-align: center; }
 .canvas-box.is-quiz canvas { aspect-ratio: 4; }
-.canvas-box.is-quiz::after { content: "👂 🎵"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 3rem; pointer-events: none; }
+/* The note beads of Wrong note detective: tap one, here or on the canvas. */
+.bead-picks { gap: 10px; }
+.bead-picks .bead-pick { flex: 0 0 auto; width: 58px; height: 58px; min-height: 0; padding: 0; border-radius: 50%; background: var(--bead, #fff); font: 800 1.4rem var(--display); color: #1d1633; }
+.bead-picks .bead-pick.is-right { box-shadow: 0 0 0 5px #3ddc97; }
+.bead-picks .bead-pick.is-wrong { box-shadow: 0 0 0 5px #ff5c5c; }
+.mirror-pick small { font-size: 1rem; }
+/* Melody Painter's way to the Paint Studio, on its start screen. */
+.studio-link { display: flex; width: fit-content; margin: 0 auto 14px; background: linear-gradient(90deg, #ffd1e3, #fff2b3, #c9f7df, #c9e8ff); }
 .shapes .shape-pick { flex: 1 1 150px; max-width: 220px; min-height: 130px; color: #13507a; }
 .shape-pick svg { width: 100%; max-width: 150px; height: auto; }
 .shape-pick small { font: 700 .95rem var(--display); }
@@ -339,3 +346,25 @@
 .age-teens .singer, .age-teens .key-hall, .age-teens .station { background: linear-gradient(#1c1538, #0f0b22); }
 .age-teens .read-desk { background: #f4f0ff; }
 .age-adults .singer, .age-adults .key-hall, .age-adults .station { background: #3a1240; }
+
+/* ---------- The Paint Studio (painter/studio.html) ---------- */
+.studio-page .play-main { max-width: 1080px; }
+.studio-canvas { border-radius: 24px; }
+.studio-tools, .studio-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.studio-choice[style*="--brush"] span { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--brush); }
+.studio-choice[style*="--brush"][aria-checked=true] { background: #fff; box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--brush), 0 0 0 9px var(--ink); }
+.studio-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; }
+#play.is-on { background: linear-gradient(#ff9a9a, #ff5c5c); }
+.studio-ideas h2, .studio-gallery h2 { margin: 0 0 8px; font: 700 1.25rem var(--display); text-align: center; }
+.gallery-head { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px; }
+.gallery-head h2 { margin: 0; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.gallery li { position: relative; }
+.gallery-open { display: block; width: 100%; padding: 0; border: var(--edge); border-radius: 16px; background: none; cursor: pointer; overflow: hidden; box-shadow: 0 4px 0 var(--ink); }
+.gallery-open svg { display: block; width: 100%; height: auto; }
+.gallery-delete { position: absolute; top: -8px; right: -8px; width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; font-weight: 800; cursor: pointer; }
+.gallery-empty { margin: 0; text-align: center; color: var(--ink-2); }
+@media (max-width: 600px) {
+  .studio-actions .btn:not(.big) { padding-inline: 12px; font-size: .95rem; }
+  .bead-picks .bead-pick { width: 46px; height: 46px; font-size: 1.15rem; }
+}

@@ -47,6 +47,72 @@
       : '🏆 ' + PLAYERS[a > b ? 0 : 1][0] + ' ' + PLAYERS[a > b ? 0 : 1][1] + ' wins, ' + Math.max(a, b) + ' to ' + Math.min(a, b) + '!');
   }
 
+  /* ---------- Listen first ---------- */
+  /* In the games where a sound asks the question, the answers stay closed until it has been
+     heard to the end: from the start of each question (wait()) until its sound has played,
+     and again while "Listen again" plays. A tap on a closed answer gets a wobble and a hint.
+     The answers for each game: */
+  var LISTEN = {
+    mood: '#picks .pick', glass: '#glasses .choose', bunny: '.kind-pick', painter: '.shape-pick, .bead-pick',
+    train: '.car-pick', safari: '.sign-card', passport: '.trip-pick', journey: '#picks .pick'
+  };
+  var waitFrom = 0, wasLocked = false;
+  function listenSel() { return game && current && LISTEN[game.id]; }
+  function locked() {
+    var sel = listenSel();
+    if (!sel || !MG.arcade.patient || $('#result').open) return false;
+    // Only while there are answers to give (after an answer the game closes them itself).
+    var open = Array.prototype.some.call($('#play').querySelectorAll(sel), function (b) { return !b.disabled; });
+    if (!open) return false;
+    if (MG.audio.busy() > 0.05) return true;
+    if (!waitFrom) return false;
+    // The question's sound has started since wait() and (busy is 0) ended: open.
+    if (MG.audio.startedAt() >= waitFrom) { waitFrom = 0; return false; }
+    // No sound at all (blocked by the browser, or it failed to load): open after a while.
+    if (Date.now() - waitFrom < 6000) return true;
+    waitFrom = 0;
+    return false;
+  }
+  function watchListen() {
+    var sel = listenSel(), on = locked(), play = $('#play');
+    if (!play) return;
+    if (sel && (on || wasLocked)) play.querySelectorAll(sel).forEach(function (b) {
+      b.classList.toggle('is-wait', on);
+      if (on) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    });
+    if (on !== wasLocked) {
+      play.classList.toggle('is-listening', on);
+      var pill = $('#listen-pill');
+      if (on && !pill) document.body.appendChild(el('div', { class: 'listen-pill', id: 'listen-pill', role: 'status' }, el('span', { 'aria-hidden': 'true' }, '👂 '), 'Listen…'));
+      else if (!on && pill) pill.remove();
+    }
+    wasLocked = on;
+  }
+  function nudge(b) {
+    b.classList.remove('is-nudge');
+    void b.offsetWidth;
+    b.classList.add('is-nudge');
+    var old = $('.wait-hint');
+    if (old) old.remove();
+    var r = b.getBoundingClientRect();
+    var hint = el('div', { class: 'wait-hint', 'aria-hidden': 'true' }, '👂 Listen to the end first!');
+    hint.style.left = Math.round(r.left + r.width / 2 + window.scrollX) + 'px';
+    hint.style.top = Math.round(r.top + window.scrollY - 8) + 'px';
+    document.body.appendChild(hint);
+    setTimeout(function () { hint.remove(); }, 1500);
+  }
+  document.addEventListener('click', function (e) {
+    var sel = listenSel();
+    if (!sel || !e.target.closest) return;
+    var b = e.target.closest(sel);
+    if (!b || !$('#play').contains(b) || !locked()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    nudge(b);
+    watchListen();
+  }, true);
+  setInterval(watchListen, 150);
+
   /* The level to play now: the first open level without a star, from the chosen difficulty on. */
   function nextLevel() {
     var id = MG.difficulty.has(game.id) ? MG.difficulty.current(game.id)
@@ -63,6 +129,8 @@
   function showLevels() {
     timers.clear();
     current = null;
+    waitFrom = 0;
+    watchListen();
     duo = null;
     drawDuo();
     game.stop();
@@ -304,6 +372,12 @@
     hearts: function (lives, max) {
       return gentle() ? null : new Array(lives + 1).join('❤️') + new Array(max - lives + 1).join('🤍');
     },
-    calm: calm
+    calm: calm,
+    /* A new question whose sound is about to play: its answers wait until it has been heard. */
+    wait: function () { waitFrom = Date.now(); watchListen(); },
+    /* True while the answers are waiting for the sound. */
+    waiting: function () { return locked(); },
+    /* false lets answers be tapped at once (the automatic tests). */
+    patient: true
   };
 })();

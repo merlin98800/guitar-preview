@@ -123,6 +123,7 @@
           card(s), el('b', {}, SIGNS[s].short), el('small', {}, SIGNS[s].name));
       }));
       MG.say('Listen! The animal plays a tune. Which sign is it following?');
+      MG.arcade.wait();
       MG.arcade.later(function () { if (round === r) listen(); }, 700);
     }
     stats();

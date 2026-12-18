@@ -63,7 +63,8 @@
   /* The avatar as a picture: size is 'small' (the top bar) or 'big' (the dress-up box). */
   function avatar(l, size) {
     return el('span', { class: 'avatar is-' + size, style: bgStyle(l.bg), 'aria-hidden': 'true' },
-      el('span', { class: 'av-who' }, l.who), l.hat ? el('span', { class: 'av-hat' }, l.hat) : null, l.inst ? el('span', { class: 'av-inst' }, l.inst) : null);
+      // The hat is inside the face, so it sits on the head whatever the size.
+      el('span', { class: 'av-who' }, l.who, l.hat ? el('span', { class: 'av-hat' }, l.hat) : null), l.inst ? el('span', { class: 'av-inst' }, l.inst) : null);
   }
   MG.avatar = { look: look, PARTS: PARTS, draw: avatar };
 

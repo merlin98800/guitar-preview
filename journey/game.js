@@ -172,6 +172,7 @@
     stats();
     MG.say(L.kind === 'end' ? 'Listen. Does the music end at home, or is it still travelling?' : L.kind === 'middle' ? 'Home, away, home. Was the middle chord IV or V?' :
       L.kind === 'famous' ? 'Listen. Which famous chord progression is it?' : 'Listen. It starts at home, chord I. Which chords come next?');
+    MG.arcade.wait();
     MG.arcade.later(function () { if (round === r) listen(); }, 700);
   }
 

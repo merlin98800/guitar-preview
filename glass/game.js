@@ -184,6 +184,7 @@
     stats();
     MG.say(ASK[k]());
     var r = round;
+    MG.arcade.wait();
     MG.arcade.later(function () { if (round === r) listen(); }, 500);
   }
 

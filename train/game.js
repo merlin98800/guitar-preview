@@ -127,6 +127,7 @@
     var n = round.form.length;
     MG.say('Listen to the song. It has ' + n + ' parts. The first part is A. Then choose a car for each part!');
     var r = round;
+    MG.arcade.wait();
     MG.arcade.later(function () { if (round === r) listen(); }, 600);
   }
   function listen() { A.unlock().then(function () { playSong(round, light); }).catch(function () {}); }

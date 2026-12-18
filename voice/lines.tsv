@@ -143,6 +143,7 @@ d6264bbc	Awesome!
 b48d1e13	B major soup!
 01c885bf	B minor soup!
 e70c2de5	B!
+6eabd115	Backwards!
 9c30133f	Balloon Beat Pop.
 dbdf7574	Balloons float up to the dotted line, right on the beat.
 03876ca2	Beat Garden.
@@ -186,6 +187,7 @@ b9025595	Check that the sound is on.
 9629de2e	Check the connection, then try again.
 0eb29b78	Chef’s kiss!
 a70bdead	Choo choo!
+c6c0fb24	Choose a brush, then draw from left to right.
 6238980c	Choose a chord at the bottom.
 40c0a6b1	Choose a note length, then tap a fret or key.
 39ee3749	Choose a song, then choose a level.
@@ -206,6 +208,7 @@ e8691c73	Cleared.
 27cb3b23	Close!
 d8565d60	come in!
 c9de453d	Composers draw melodies just like this.
+111ae8bb	Composers like Bach turn melodies upside down and backwards.
 e4c68972	Conductors lead with speed, loudness and cues, just like you.
 ec788d7a	Construct Your Song.
 29047886	Cook chord soup with the right three notes!
@@ -382,6 +385,7 @@ adc7f90c	Great timing!
 d5a9eb94	Guitar games.
 b1c09f8d	Guitar picks fly to the glowing ring.
 70a18f0a	Happy or sad?
+313e22c1	Happy: the major scale.
 5a1383a7	Hard levels are open now.
 785b248e	Harder levels ask: soft or loud?
 b8649bef	Hear the example again, delete your layer and try again.
@@ -413,6 +417,7 @@ c6d530a3	Here is the recipe: G sharp, B, D sharp.
 693b4f42	Here is the recipe: G, A sharp, D.
 5a1d3e53	Here is the recipe: G, B, D.
 f45ae1e0	Here is the recipe.
+004d1e9c	Here is your painting.
 908c55c5	Here they come!
 f6727d6a	Higher or lower?
 ff93794e	Higher!
@@ -519,6 +524,7 @@ a232166b	Later you build the journey yourself from chord cards.
 e806fc40	Let’s play some music together.
 b343b029	Let’s ride and listen.
 df984371	Level up your
+bde43444	Lines above each other play together.
 72b35dd1	Lines are E G B D F: Every Good Bird Does Fly.
 42d504a5	Lines: Every Good Bird Does Fly.
 9d35d5de	Listen again or choose a slower tempo, then have another go!
@@ -539,13 +545,13 @@ ab95dc50	Listen to it!
 1657f625	Listen to the bird, then sing it back.
 ff92f90e	Listen to the chord…
 ab4c8309	Listen to the chords travel, then answer where they went.
+86042ebf	Listen to the end first!
 f87621e8	Listen to the example beat first.
 ab3c62ca	Listen to the example.
 e7a6bdc2	Listen to the loop, plant the same flowers, then press Check!
 8d55e60f	Listen to the music.
 9d61f1b1	Listen to the right glass and the magic note.
 c85ada15	Listen to the song.
-7fb549c2	Listen to the tune.
 428f6c5f	Listen to the two notes…
 adcf1eef	Listen to your song…
 dd717de5	Listen, count and play: games for your ears and music theory.
@@ -570,6 +576,7 @@ b80c2304	Lots of extra hops!
 f3a3fcda	Lovely!
 c082c540	Lullaby: slow and soft, only the flutes.
 c220c10f	Made a mistake?
+a7441365	Magic: five notes that always sound good together.
 8e915c2f	Make the music fast.
 f9929c38	Make the music slow.
 3fe33544	Match pairs and hear each instrument!
@@ -640,6 +647,7 @@ b6b5f091	Now there are 6.
 b5b5eefe	Now there are 7.
 b0b5e71f	Now there are 8.
 afb5e58c	Now there are 9.
+15169d4f	Now you can hear it!
 38c5396b	Now you can play songs by ear!
 e48b1c6a	Now you know the key of a song at a glance!
 2ea0fc35	On Easy, mistakes are free!
@@ -659,6 +667,10 @@ bbce7730	Or copy: tap the pad for short, hold it for long.
 8f63a91a	Ouch!
 57eb6e4d	Over the rock!
 7bd640bf	Owl’s Night Catch.
+695a4854	Paint a line first!
+88993cc0	Paint music!
+440e196a	Paint some music!
+03b637e2	Paint something first, then save it!
 92c64146	Parade: walking speed, loud, everyone plays!
 b8726fd3	Parrot Says.
 89bf3cdb	Pattern Train.
@@ -720,13 +732,16 @@ f74acbf1	pop each happy balloon when it touches the line!
 286e13f9	Press Listen to hear the rhythm.
 45282a0f	Press Peek if you are stuck.
 3b0299ac	Press Play again to make another one.
+b25327c0	Press Play to hear your painting.
 7ef60da5	Press Play to hear your song.
+3421c4a6	Press Play!
 b0818e8d	Press Record and play the pads!
 f3ac6c19	Press Record.
 c5bb4d9b	Press Strum to hear your chord.
 d9b06892	Press Tap it when you are ready, or � Hear it first.
 7c96b7c2	Press the hand up for louder and down for softer.
 69f45dff	Press Undo if you want your song back.
+f79888d0	Press Undo or Clean to paint more.
 56960557	Press Undo to get the last one back.
 29e84d4a	Press Undo.
 146564cc	Pretty bird!
@@ -759,9 +774,11 @@ ca6bc1b3	Right on the beat!
 bdc56ad9	Right: the frog jumps!
 78e32de5	Right!
 f01cbb76	Run to the music and jump on beat 1!
+1ea4d12f	Sad: the minor scale.
 270ecd08	Same scale, new speed.
 930f33d9	Same tune or a new one?
 74359dcc	Save your jumps for beat 1.
+e2339f44	Saved!
 e544610b	Say each name aloud while the curtain is open.
 b2a7d1c1	Sharps and Flats.
 13172fa1	Sharps, flats, key signatures and the circle of fifths.
@@ -829,6 +846,7 @@ eca16e10	Tap glasses of water.
 7b9b8018	Tap its left end.
 6eceb9da	Tap its picture.
 d88fbe2c	Tap JUMP right on beat 1!
+800bd484	Tap Play again.
 60883985	Tap POP!
 b2ec5dbd	Tap the baton on the beat.
 74abc88c	Tap the bottom one.
@@ -913,6 +931,7 @@ bb6d06d2	The animal plays a tune.
 d06d97d5	The baby is sleeping.
 5ba5e0e0	The bird sings a note.
 86e686b7	The bird sings.
+69f546bd	The canvas is full!
 121055f9	The chords change for you!
 ca98bb23	The circle of fifths puts the keys in order, one more sharp each step.
 4d0c2200	The circles show your fingers for one second.
@@ -964,6 +983,7 @@ a7b96868	The parrot wants to be your band mate!
 f1d20f12	The rabbit is racing!
 26c84e53	the recording starts at the next loop.
 09bc30f9	The right notes make a yummy soup and a lovely chord!
+5e3de507	The same painting sounds different!
 5f9684ba	The sky is clear!
 5d49b559	The snake bit its tail.
 386bec10	The snake needs a rest
@@ -975,16 +995,19 @@ e88eabde	The tune gets one note longer.
 104d964f	Then choose a car for each part!
 b11bade7	Then copy it on the pad: tap for short, hold for long.
 e6825c87	Then copy it: tap for a bunny hop, hold for a snail glide.
-c3ae3675	Then draw its shape from left to right.
+98b6918c	Then draw.
 36942d1b	Then listen to your melody.
 f4ed9cb6	Then name your song and save it!
 3a1c9cf5	Then play a whole song!
+7d77f3c9	Then press Play.
 a9cb3953	Then press Ta-da!
 ae326766	Then press Tap to Practice.
+02e9f42f	Then tap the wrong note.
 12bbb9fa	Then your snake sings it!
 45077785	They turn back over.
 45d23b75	This adjusts for your device or headphones.
 8ae89622	This browser could not save the song.
+13902f29	This browser could not start the sound.
 94a0d3ab	This game needs sound.
 14159329	This game needs the microphone.
 74dd3fdf	This glass is full: it cannot go lower.
@@ -997,7 +1020,6 @@ f25c14b8	Time for bed.
 8257fa5f	Tip: chord V sounds like a question; chord I sounds like the answer.
 e3467f94	Tip: count “1 and 2 and 3 and 4 and” while the light moves, and listen to one sound at a time.
 aab8c478	Tip: count out loud and jump on every ONE.
-ffd7bed5	Tip: follow the tune with your finger in the air: up for higher notes, down for lower ones.
 9aa60b1a	Tip: hum the first part.
 7a4be173	Tip: hum the note quietly first, then sing it on “la”.
 21582bc0	Tip: less water means a higher note.
@@ -1024,8 +1046,8 @@ b5113c80	Try with no mistakes for three stars!
 d3cb5d9c	Two stars!
 e007be74	Type a word first.
 7b45330e	Type the missing word, then press Check.
-bad372d3	Up and down: a melody hill!
 27d2a8b5	Up on the page is a higher note.
+fd3c5ca1	Upside down!
 9d5ca652	Use one more try or hint to win 1.
 53d37c56	Use Undo to make room.
 54e8ed83	Violins and flutes, please.
@@ -1049,13 +1071,13 @@ df5a4cab	What great ears!
 1100c39b	when a happy balloon touches the line.
 b7dff48f	When a part comes, ask: is it the same tune, or a new one?
 4f3ca333	Where do the chords travel?
+47f721af	Where your line went up, it goes down now.
 c0a4accf	Which country is it from?
 997d5af3	Which instrument is playing?
 89ff319f	Which interval was it?
 e426c657	Which kind of chord was it?
 2988185b	Which music sign was it following?
 acc6bdbe	Which one is missing?
-db3ae675	Which picture shows its shape?
 ee723cc9	Which sign is it following?
 04b84d72	Which word is missing?
 5cecf5e5	Who is missing?
@@ -1272,11 +1294,11 @@ fa4590f9	You tuned the glasses!
 7c2f420e	You wrote a whole song!
 2d7c784b	Your ears will warm up!
 2180eebc	Your garden grooves!
+9a09fa23	Your last line plays from the end to the start.
 260fd7ae	Your left-hand fingers have numbers.
-6b239d11	Your line went down, so the notes went lower!
-30e23d34	Your line went up, so the notes went higher!
 50fd0c0e	Your little chick moves up when you sing higher and down when you sing lower.
 d87abb23	Your next game.
+ee26ca4a	Your painting is in your gallery.
 514576cb	Your song has reached 32 measures.
 3bfbc616	Your song is ready!
 8817581f	Your song is still here.

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paint Studio | Guitarlessonslb</title>
+<meta name="description" content="Paint music: every line you draw is a melody. Choose an instrument, a mood and a speed, and play your painting.">
+<meta name="theme-color" content="#13507a">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/play.css">
+<link rel="stylesheet" href="../shared/discover.css">
+<link rel="stylesheet" href="../shared/ages.css">
+</head>
+<body class="free-play-page studio-page">
+<header class="bar">
+  <a class="btn small" href="index.html"><span aria-hidden="true">‹</span> Back</a>
+  <h1 class="play-title"><span aria-hidden="true">🎨</span> Paint Studio</h1>
+  <button class="btn small toggle" id="loop" type="button" aria-pressed="false" title="Play again and again"><span aria-hidden="true">🔁</span> Loop</button>
+</header>
+<main class="wrap play-main">
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+
+  <!-- The brushes: each colour is an instrument. -->
+  <div class="studio-tools" role="radiogroup" aria-label="Brush" id="brushes"></div>
+
+  <div class="scene canvas-box studio-canvas" id="canvas-box">
+    <canvas id="paint" width="960" height="420" aria-label="Paint music: draw lines from left to right. Higher is a higher note; a line further right plays later."></canvas>
+    <div class="paint-hint" id="paint-hint" aria-hidden="true">✏️ Draw from left to right!</div>
+  </div>
+
+  <div class="play-row studio-actions">
+    <button class="btn primary big" id="play" type="button"><span aria-hidden="true">▶</span> Play</button>
+    <button class="btn" id="undo" type="button"><span aria-hidden="true">↶</span> Undo</button>
+    <button class="btn" id="flip" type="button" title="Turn the last line upside down"><span aria-hidden="true">🙃</span> Upside down</button>
+    <button class="btn" id="reverse" type="button" title="Play the last line backwards"><span aria-hidden="true">↩️</span> Backwards</button>
+    <button class="btn" id="clean" type="button"><span aria-hidden="true">🧽</span> Clean</button>
+  </div>
+
+  <div class="studio-options">
+    <div class="studio-group" role="radiogroup" aria-label="Mood" id="moods"></div>
+    <div class="studio-group" role="radiogroup" aria-label="Speed" id="speeds"></div>
+  </div>
+
+  <section class="studio-ideas" aria-labelledby="ideas-title">
+    <h2 id="ideas-title">✨ Try a painting</h2>
+    <div class="studio-group" id="examples"></div>
+  </section>
+
+  <section class="studio-gallery" aria-labelledby="gallery-title">
+    <div class="gallery-head">
+      <h2 id="gallery-title">🖼️ My paintings</h2>
+      <button class="btn small primary" id="save" type="button"><span aria-hidden="true">💾</span> Save</button>
+    </div>
+    <ul class="gallery" id="gallery"></ul>
+    <p class="gallery-empty" id="gallery-empty">Paint something, then press Save to keep it here.</p>
+  </section>
+
+  <p class="keys-help">Tip: lift your pen to start a new note. A short tap paints one note. Lines that are above each other play together!</p>
+</main>
+<script src="../shared/audio.js"></script>
+<script src="../shared/synth.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="canvas.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

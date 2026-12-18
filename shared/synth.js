@@ -257,7 +257,9 @@
     play: function (voice, midi, when, dur, gain) {
       var c = A.context();
       if (!c || !VOICES[voice]) return false;
-      VOICES[voice](c, midi, Math.max(when || 0, c.currentTime), dur || 0.4, gain == null ? 0.8 : gain);
+      var at = Math.max(when || 0, c.currentTime);
+      VOICES[voice](c, midi, at, dur || 0.4, gain == null ? 0.8 : gain);
+      if (A.mark) A.mark(at, dur || 0.4);
       return true;
     },
     /* A singing note that lasts until stop() is called: for pressing and holding a pad. */

@@ -218,6 +218,7 @@
     $('#picks').classList.toggle('has-many', opts.length > 2);
     MG.say(q.kind === 'speed' ? 'Is this music slow or fast?' : q.kind === 'volume' ? 'Is this music soft or loud?'
       : q.scale ? 'How does it feel to you? Then: which scale is it?' : 'Does this music sound happy or sad?');
+    MG.arcade.wait();
     listen();
   }
 

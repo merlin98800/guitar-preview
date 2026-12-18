@@ -136,7 +136,7 @@ export function mute() {
   A.action('legs', ctx.currentTime);
 }
 
-export const good = () => A.feedback(true);
+export const good = () => A.win();
 export const bad = () => A.feedback(false);
 
 /* Schedules a count-in and the backing band. start = audio time of the count-in. */

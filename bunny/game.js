@@ -152,6 +152,7 @@
       MG.say(L.show ? 'Listen and watch. Then copy it: tap for a bunny hop, hold for a snail glide.' : 'Listen. Then copy it on the pad: tap for short, hold for long.');
     }
     stats();
+    MG.arcade.wait();
     MG.arcade.later(function () { if (round === r) listen(); }, 700);
   }
   function listen() {

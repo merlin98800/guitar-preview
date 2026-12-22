@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harmonize It | Guitarlessonslb</title>
+<meta name="description" content="Choose the chords that fit a melody, bar by bar.">
+<meta name="theme-color" content="#140f2b">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/game.css">
+<link rel="stylesheet" href="../shared/kids.css">
+<link rel="stylesheet" href="../shared/discover.css">
+<link rel="stylesheet" href="../shared/ages.css">
+<link rel="stylesheet" href="../shared/pro.css">
+</head>
+<body class="game-harmony game-pro">
+<header class="bar">
+  <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+  <button class="btn small" id="new" type="button" hidden title="Reset the game"><span aria-hidden="true">↺</span> Reset</button>
+  <div class="track"></div>
+  <div id="stats"></div>
+  <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
+</header>
+<main>
+<section class="wrap start" id="start-screen"></section>
+<section class="wrap" id="play" aria-label="Harmonize It" hidden>
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <p class="key-line" id="key"></p>
+  <p class="ask-line" id="ask"></p>
+  <div class="h-bars" id="bars"></div>
+  <div class="chord-picks" id="chord-picks"></div>
+  <div class="play-row">
+    <button class="btn" id="listen" type="button">🔊 Melody</button><button class="btn" id="with-chords" type="button">▶ With my chords</button>
+    <button class="btn primary" id="check" type="button">✔ Check</button>
+  </div>
+  <p class="fact" id="fact" hidden></p>
+</section>
+</main>
+
+<script src="../shared/audio.js"></script>
+<script src="../shared/synth.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/theory.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="../shared/tutorials.js"></script>
+<script src="../shared/pro-art.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="../shared/arcade.js"></script>
+<script src="../shared/pro.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

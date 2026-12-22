@@ -42,6 +42,16 @@
       about: 'Chord I is home. Where do the chords travel?', levels: ['home', 'middle', 'build', 'minor', 'famous', 'keys', 'borrowed'] },
     { id: 'keys', color: 'grape', group: 'fun', name: 'Sharps and Flats', href: 'keys/index.html', skills: ['notes', 'reading'],
       about: 'Sharps, flats, key signatures and the circle of fifths.', levels: ['sharp', 'black', 'count', 'which', 'order', 'circle', 'relative', 'all'] },
+    // For teens (and adults)
+    { id: 'groove', color: 'berry', group: 'fun', ages: ['teens', 'adults'], name: 'Groove Hero', href: 'groove/index.html', skills: ['rhythm'],
+      about: 'Hit kick, snare and hi-hat in time with real grooves.', levels: ['basic', 'rock', 'halftime', 'disco', 'funk', 'shuffle'] },
+    { id: 'tempo', color: 'sky', group: 'fun', ages: ['teens', 'adults'], name: 'BPM Challenge', href: 'tempo/index.html', skills: ['rhythm', 'ear'],
+      about: 'Tap, guess and name the tempo of the music.', levels: ['faster', 'tap', 'guess', 'words', 'set', 'steady'] },
+    // For adults
+    { id: 'dictation', color: 'mint', group: 'fun', ages: ['adults'], name: 'Melody Dictation', href: 'dictation/index.html', skills: ['ear', 'reading'],
+      about: 'Hear a melody, then write it on the staff.', levels: ['steps', 'skips', 'five', 'rhythm', 'both', 'minor'] },
+    { id: 'harmony', color: 'sun', group: 'fun', ages: ['adults'], name: 'Harmonize It', href: 'harmony/index.html', skills: ['chords', 'ear'],
+      about: 'Choose the chords that fit a melody.', levels: ['two', 'three', 'four', 'passing', 'keys', 'minor'] },
 
     // Guitar games, on the 3D guitar
     { id: 'chords', color: 'coral', group: 'guitar', name: 'Chord Builder', href: 'guitar.html#chords', skills: ['chords'],
@@ -52,6 +62,14 @@
       about: 'Find each note on the neck before its comet lands.', levels: ['open', 'first', 'far', 'sharp', 'read', 'read-far'] },
     { id: 'echo', color: 'grape', group: 'guitar', name: 'Echo Me', href: 'guitar.html#echo', skills: ['ear', 'notes'],
       about: 'Listen to a melody, then play it back.', levels: ['gentle', 'middle', 'all', 'peek', 'ear', 'ear-all'] },
+    { id: 'jam', color: 'coral', group: 'guitar', ages: ['teens', 'adults'], name: 'Pentatonic Jam', href: 'jam/index.html', skills: ['notes', 'ear'],
+      about: 'Solo over the band with the five notes of the pentatonic box.', levels: ['root', 'box', 'answer', 'rhythm', 'box2', 'blind'] },
+    { id: 'caged', color: 'lime', group: 'guitar', ages: ['adults'], name: 'CAGED Map', href: 'caged/index.html', skills: ['chords', 'notes'],
+      about: 'One chord, five shapes along the whole neck.', levels: ['roots', 'name', 'order', 'build', 'move', 'connect'] },
+    { id: 'capo', color: 'pink', group: 'guitar', ages: ['adults'], name: 'Capo & Key', href: 'capo/index.html', skills: ['chords', 'songs'],
+      about: 'Where does the capo go? Move songs into new keys.', levels: ['steps', 'capo', 'where', 'shapes', 'transpose', 'ear'] },
+    { id: 'tab', color: 'sky', group: 'guitar', ages: ['adults'], name: 'Tab Reader', href: 'tab/index.html', skills: ['reading', 'notes'],
+      about: 'Read guitar tab, then play it on the neck in time.', levels: ['read', 'line', 'chords', 'time', 'tech', 'riff'] },
 
     // Music knowledge and instruments
     { id: 'memory', color: 'mint', group: 'music', name: 'Instrument Memory', href: 'memory/index.html', skills: ['instruments', 'ear'],
@@ -70,7 +88,11 @@
     { id: 'passport', color: 'sun', group: 'music', name: 'Music Passport', href: 'passport/index.html', skills: ['instruments'],
       about: 'Fly around the world and hear its instruments!', levels: ['tour1', 'tour2', 'which', 'where', 'how', 'world'] },
     { id: 'loops', color: 'grape', group: 'music', name: 'Loop Station', href: 'loops/index.html', skills: ['songs', 'rhythm'],
-      about: 'Record loops and stack them into a song!', levels: ['beat', 'bass', 'melody', 'copy', 'build', 'four'] }
+      about: 'Record loops and stack them into a song!', levels: ['beat', 'bass', 'melody', 'copy', 'build', 'four'] },
+    { id: 'genre', color: 'grape', group: 'music', ages: ['teens', 'adults'], name: 'Genre Detective', href: 'genre/index.html', skills: ['ear', 'songs'],
+      about: 'Rock, reggae, funk or swing? Name the style and its clue.', levels: ['three', 'feel', 'dance', 'latin', 'all', 'clues'] },
+    { id: 'mixer', color: 'ocean', group: 'music', ages: ['teens', 'adults'], name: 'Mixer Desk', href: 'mixer/index.html', skills: ['ear', 'instruments'],
+      about: 'Be the sound engineer: balance the band.', levels: ['loud', 'fader', 'side', 'place', 'tone', 'match'] }
   ];
 
   /* Each game's levels, two for each difficulty. All of them make one path, Level 1 to 6:
@@ -114,7 +136,17 @@
     reader: { easy: ['quarters', 'halves'], medium: ['eighths', 'two'], hard: ['dotted', 'sync'] },
     journey: { easy: ['home', 'middle'], medium: ['build', 'minor'], hard: ['famous', 'keys'], expert: ['borrowed'] },
     keys: { easy: ['sharp', 'black'], medium: ['count', 'which'], hard: ['order', 'circle'], expert: ['relative', 'all'] },
-    loops: { easy: ['beat', 'bass'], medium: ['melody', 'copy'], hard: ['build', 'four'] }
+    loops: { easy: ['beat', 'bass'], medium: ['melody', 'copy'], hard: ['build', 'four'] },
+    groove: { easy: ['basic', 'rock'], medium: ['halftime', 'disco'], hard: ['funk', 'shuffle'] },
+    tempo: { easy: ['faster', 'tap'], medium: ['guess', 'words'], hard: ['set', 'steady'] },
+    genre: { easy: ['three', 'feel'], medium: ['dance', 'latin'], hard: ['all', 'clues'] },
+    mixer: { easy: ['loud', 'fader'], medium: ['side', 'place'], hard: ['tone', 'match'] },
+    jam: { easy: ['root', 'box'], medium: ['answer', 'rhythm'], hard: ['box2', 'blind'] },
+    dictation: { easy: ['steps', 'skips'], medium: ['five', 'rhythm'], hard: ['both', 'minor'] },
+    harmony: { easy: ['two', 'three'], medium: ['four', 'passing'], hard: ['keys', 'minor'] },
+    caged: { easy: ['roots', 'name'], medium: ['order', 'build'], hard: ['move', 'connect'] },
+    capo: { easy: ['steps', 'capo'], medium: ['where', 'shapes'], hard: ['transpose', 'ear'] },
+    tab: { easy: ['read', 'line'], medium: ['chords', 'time'], hard: ['tech', 'riff'] }
   };
 
   var RANK = { easy: 0, medium: 1, hard: 2, expert: 3 };
@@ -330,6 +362,22 @@
         text: 'A mode uses the notes of a scale from a different starting note. Dorian is a minor scale with a bright, major sixth: the sound of many funk and folk songs.' },
       { id: 'keys', title: 'Key signatures and the circle of fifths', practice: [['keys', 'which'], ['keys', 'order'], ['keys', 'circle'], ['keys', 'relative']],
         text: 'The sharps always come in the order F C G D A E B, and the flats in the reverse order. Each step clockwise round the circle of fifths adds one sharp. Every major key shares its key signature with a relative minor, three semitones lower.' }
+    ] },
+    { id: 'musician', title: 'Working musician', lessons: [
+      { id: 'tab', title: 'Reading tab', practice: [['tab', 'read'], ['tab', 'chords'], ['tab', 'time']],
+        text: 'Tab shows the six strings as lines, thin high E at the top. A number is the fret to press on that line; 0 is the open string. Numbers stacked in one column are played together as a chord.' },
+      { id: 'caged', title: 'The CAGED system', practice: [['caged', 'roots'], ['caged', 'name'], ['caged', 'move']],
+        text: 'Every major chord can be played with the five open shapes C, A, G, E and D, moved up the neck. The shapes always come in that order and join up, so one chord covers the whole fingerboard.' },
+      { id: 'capo', title: 'Capo and transposing', practice: [['capo', 'capo'], ['capo', 'where'], ['capo', 'transpose']],
+        text: 'A capo raises every string by one semitone per fret, so the shapes you know sound higher. Shapes in G with the capo on fret 2 sound in A. To transpose, move every chord by the same number of semitones.' },
+      { id: 'dictation', title: 'Writing down what you hear', practice: [['dictation', 'steps'], ['dictation', 'five'], ['dictation', 'both']],
+        text: 'Find the first note, then follow the shape: does it step to the next note or skip? Write the pitches first, then tap the beat and fit the rhythm to it.' },
+      { id: 'harmonize', title: 'Harmonizing a melody', practice: [['harmony', 'three'], ['harmony', 'four'], ['harmony', 'passing']],
+        text: 'A chord fits a bar when the melody notes on the strong beats belong to it. Notes between the beats can pass from one chord note to the next. Try I, IV and V first, then vi.' },
+      { id: 'improvise', title: 'Improvising with the pentatonic', practice: [['jam', 'box'], ['jam', 'answer']],
+        text: 'The minor pentatonic scale has five notes, and none of them clash with a blues or rock backing in its key. Play short phrases, leave space, and end on the home note.' },
+      { id: 'groove', title: 'Grooves and styles', practice: [['groove', 'rock'], ['genre', 'feel'], ['tempo', 'words']],
+        text: 'A style is mostly in the drums and the bass: reggae plays chords on the off-beats, swing bounces in long-short pairs, and a waltz counts in three. Tempo is measured in beats per minute (BPM).' }
     ] },
     { id: 'reading', title: 'Reading and writing music', lessons: [
       { id: 'reading', title: 'Reading notes', practice: [['owl', 'low'], ['comets', 'read']],
@@ -570,8 +618,13 @@
      The others are left out everywhere: the main page, the sticker book and the guitar page.
      Opening one of their pages goes back to the main page. Free play pages have their own names. */
   MG.ALL_GAMES = MG.GAMES;
-  MG.allowed = function (id) { return !MG.user || !MG.user.games || MG.user.games.indexOf(id) >= 0; };
-  if (MG.user && MG.user.games) {
+  /* A game with ages is only for those age groups (Groove Hero for teens and adults, for example). */
+  MG.forAge = function (game) { return !game.ages || !MG.age || game.ages.indexOf(MG.age) >= 0; };
+  MG.allowed = function (id) {
+    var g = MG.ALL_GAMES.filter(function (x) { return x.id === id; })[0];
+    return (!g || MG.forAge(g)) && (!MG.user || !MG.user.games || MG.user.games.indexOf(id) >= 0);
+  };
+  if (MG.ALL_GAMES.some(function (g) { return !MG.allowed(g.id); })) {
     MG.GAMES = MG.GAMES.filter(function (g) { return MG.allowed(g.id); });
     MG.PATH = MG.PATH.filter(function (step) { return MG.allowed(step.game); });
     var page = location.pathname.replace(/^.*\/music-games\//, '');

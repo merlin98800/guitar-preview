@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Melody Dictation | Guitarlessonslb</title>
+<meta name="description" content="Hear a short melody and write it on the staff: pitch, rhythm, then both.">
+<meta name="theme-color" content="#140f2b">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@500..900&amp;display=swap">
+<link rel="stylesheet" href="../shared/styles.css">
+<link rel="stylesheet" href="../shared/game.css">
+<link rel="stylesheet" href="../shared/kids.css">
+<link rel="stylesheet" href="../shared/discover.css">
+<link rel="stylesheet" href="../shared/ages.css">
+<link rel="stylesheet" href="../shared/pro.css">
+</head>
+<body class="game-dictation game-pro">
+<header class="bar">
+  <button class="btn small go-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+  <button class="btn small" id="new" type="button" hidden title="Reset the game"><span aria-hidden="true">↺</span> Reset</button>
+  <div class="track"></div>
+  <div id="stats"></div>
+  <button class="btn small help" type="button" aria-label="How to play" title="How to play">?</button>
+</header>
+<main>
+<section class="wrap start" id="start-screen"></section>
+<section class="wrap" id="play" aria-label="Melody Dictation" hidden>
+  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  <p class="ask-line" id="ask"></p>
+  <div class="paper"><div id="staff" class="staff"></div><div id="answer-staff" class="staff" hidden></div></div>
+  <div class="play-row dur-row" id="dur-row" role="group" aria-label="Note length" hidden>
+    <button class="btn small" type="button" data-units="4">♩ Quarter</button><button class="btn small" type="button" data-units="2">♪ Eighth</button><button class="btn small" type="button" data-units="8">𝅗𝅥 Half</button>
+  </div>
+  <div class="note-picks" id="note-picks"></div>
+  <div class="play-row">
+    <button class="btn" id="listen" type="button">🔊 Listen</button><button class="btn" id="mine" type="button">▶ Mine</button>
+    <button class="btn" id="undo" type="button">↶ Undo</button><button class="btn primary" id="check" type="button">✔ Check</button>
+  </div>
+  <p class="fact" id="fact" hidden></p>
+</section>
+</main>
+
+<script src="../shared/audio.js"></script>
+<script src="../shared/synth.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="../shared/tutorials.js"></script>
+<script src="../shared/pro-art.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="../shared/arcade.js"></script>
+<script src="../shared/pro.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -54,7 +54,8 @@
      The answers for each game: */
   var LISTEN = {
     mood: '#picks .pick', glass: '#glasses .choose', bunny: '.kind-pick', painter: '.shape-pick, .bead-pick',
-    train: '.car-pick', safari: '.sign-card', passport: '.trip-pick', journey: '#picks .pick'
+    train: '.car-pick', safari: '.sign-card', passport: '.trip-pick', journey: '#picks .pick',
+    genre: '#picks .pick', tempo: '#picks .pick', capo: '#picks .pick'
   };
   var waitFrom = 0, wasLocked = false;
   function listenSel() { return game && current && LISTEN[game.id]; }

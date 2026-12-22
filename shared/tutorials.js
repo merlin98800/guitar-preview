@@ -1178,6 +1178,11 @@
     }
   });
 
+  /* For other files (shared/pro-art.js): add level pictures, and draw with the same helpers. */
+  MG.addLevelArt = function (more) { Object.assign(LEVEL_ART, more); };
+  MG.artKit = { g: g, anim: anim, rect: rect, line: line, circle: circle, words: words, button: button, hand: hand, emoji: emoji, bead: bead, star: star,
+    colors: { WHITE: WHITE, SOFT: SOFT, CORAL: CORAL, GOLD: GOLD, VIOLET: VIOLET, MINT: MINT, INK: INK, RED: RED, LINE: LINE, STRINGS: STRINGS } };
+
   MG.levelArt = function (game, level) {
     var draw = (LEVEL_ART[game] || {})[level];
     return '<svg viewBox="0 0 320 190">' + (draw ? draw() : '') + '</svg>';
